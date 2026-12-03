@@ -1,0 +1,421 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+HEIST4D — Console Edition (v2.1)
+Текстовая версия игры на чистом Python (stdlib, без зависимостей):
+ночной город, кражи, казино, трафик, магазин инструментов, полиция,
+тюрьма, побег туннелем, чёрный рынок и новости NEWS 4D.
+
+Запуск:
+    python3 heist4d_console.py            # играть
+    python3 heist4d_console.py --selftest # самопроверка
+
+Команды:
+    W/A/S/D — движение    E — действие (грабить/продать/купить)
+    B — магазин инструментов (если рядом)   I — инвентарь
+    N — новости NEWS 4D   M — карта района   F — выстрел (нужен пистолет)
+    H — помощь            Q — выход и сохранение
+"""
+import json
+import os
+import random
+import sys
+
+SAVE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "heist4d_console_save.json")
+GOAL = 15000
+WORLD = 9
+
+LOOT_DB = {
+    "Кошелёк": 60, "Телефон": 220, "Ноутбук": 900, "Телевизор": 500,
+    "Игровая приставка": 700, "Видеокарта": 1400, "Процессор": 1100,
+    "Оперативка": 650, "Ювелирное кольцо": 1200, "Золотая цепь": 950,
+    "Шуба": 800, "Ружьё": 1300, "Сейф (малый)": 2000,
+    "Чемодан денег": 3000, "Банковские слитки": 4000, "Антиквариат": 1600,
+    "Коллекционный винил": 500, "Элитный алкоголь": 700, "Медтехника": 900,
+    "Электрогитара": 1000,
+    "Фишки казино (стопка)": 900, "VIP-фишка (золотая)": 1800,
+    "Касса казино": 3500, "Рулеточное колесо": 1200,
+    "Дорогой коньяк XO": 1100, "Сигары (хьюмидор)": 1400,
+    "Золотая карта казино": 2000, "Джекпот-кубок": 2600,
+    "Автомат-слот (мини)": 2200, "Платиновая цепь": 2400,
+    "Стопка евро": 2800, "Хрустальный графин": 1300,
+}
+SHOP_KINDS = {
+    "супермаркет": ["Еда (партия)", "Кошелёк", "Телефон"],
+    "техника": ["Ноутбук", "Телевизор", "Игровая приставка", "Видеокарта", "Оперативка"],
+    "ювелир": ["Ювелирное кольцо", "Золотая цепь", "Антиквариат", "Сейф (малый)"],
+    "банк": ["Чемодан денег", "Банковские слитки", "Сейф (малый)"],
+    "казино": ["Фишки казино (стопка)", "VIP-фишка (золотая)", "Рулеточное колесо",
+               "Дорогой коньяк XO", "Сигары (хьюмидор)", "Золотая карта казино",
+               "Джекпот-кубок", "Автомат-слот (мини)", "Платиновая цепь",
+               "Стопка евро", "Хрустальный графин"],
+}
+TOOLS = [
+    {"id": "lockpick", "name": "Отмычка", "price": 150},
+    {"id": "crowbar", "name": "Лом", "price": 300},
+    {"id": "medkit", "name": "Аптечка", "price": 300},
+    {"id": "shovel", "name": "Лопата (туннель)", "price": 250},
+    {"id": "pistol", "name": "Пистолет", "price": 1200},
+]
+HOT = ("банк", "ювелир", "казино")
+
+rng = random.Random()
+
+
+def clamp(v, a, b):
+    return max(a, min(b, v))
+
+
+class Building:
+    def __init__(self, x, y, kind):
+        self.x, self.y = x, y
+        self.kind = kind
+        self.locked = kind != "рынок"
+        self.lock = rng.randint(1, 3) if kind in HOT else (1 if rng.random() < .7 else 0)
+        self.looted = False
+
+    @property
+    def label(self):
+        return {"дом": "ДОМ", "богатый дом": "ОСОБНЯК", "рынок": "ЧЁРНЫЙ РЫНОК",
+                "tv": "NEWS 4D", "инструменты": "ИНСТРУМЕНТЫ"}.get(self.kind, self.kind.upper())
+
+
+class Game:
+    def __init__(self):
+        self.money = 0
+        self.rep = 0
+        self.heat = 0
+        self.bag = []
+        self.bag_cap = 6
+        self.inv = {"lockpick": 1, "crowbar": 0, "medkit": 0, "shovel": 0, "pistol": 0}
+        self.px, self.py = 2, 2
+        self.won = False
+        self.jail_escapes = 0
+        self.news = ["NEWS 4D в эфире: следим за Ночным Городом"]
+        self.buildings = []
+        self.make_city()
+        self.load()
+
+    # ---------- город ----------
+    def make_city(self):
+        kinds = ["дом", "дом", "дом", "богатый дом", "супермаркет", "техника",
+                 "ювелир", "банк", "казино", "инструменты"]
+        cells = [(x, y) for x in range(WORLD) for y in range(WORLD)]
+        rng.shuffle(cells)
+        used = {(self.px, self.py)}
+        placed = 0
+        for x, y in cells:
+            if placed >= 16:
+                break
+            if (x, y) in used or abs(x - self.px) + abs(y - self.py) < 2:
+                continue
+            self.buildings.append(Building(x, y, rng.choice(kinds)))
+            used.add((x, y))
+            placed += 1
+        self.buildings.append(Building(4, 4, "рынок"))
+        self.buildings.append(Building(6, 4, "tv"))
+        self.b = {(b.x, b.y): b for b in self.buildings}
+
+    def here(self):
+        return self.b.get((self.px, self.py))
+
+    def push_news(self, text, hot=False):
+        self.news.insert(0, ("🔥 " if hot else "📰 ") + text)
+        del self.news[10:]
+
+    # ---------- сохранение ----------
+    def save(self):
+        try:
+            with open(SAVE_PATH, "w", encoding="utf-8") as f:
+                json.dump({"money": self.money, "rep": self.rep, "inv": self.inv,
+                           "px": self.px, "py": self.py}, f)
+        except OSError:
+            pass
+
+    def load(self):
+        try:
+            with open(SAVE_PATH, encoding="utf-8") as f:
+                d = json.load(f)
+            self.money = d.get("money", 0)
+            self.rep = d.get("rep", 0)
+            self.inv.update(d.get("inv", {}))
+            self.px = clamp(d.get("px", 2), 0, WORLD - 1)
+            self.py = clamp(d.get("py", 2), 0, WORLD - 1)
+        except (OSError, ValueError):
+            pass
+
+    # ---------- действия ----------
+    def rob(self, b):
+        if b.kind in ("рынок", "tv", "инструменты"):
+            return False
+        if b.looted:
+            print("  Здесь уже всё вынесли.")
+            return False
+        if b.locked and b.lock > 0:
+            if not self.lockpick_game(b):
+                return False
+        self.do_loot(b)
+        return True
+
+    def lockpick_game(self, b):
+        tries = 3 + (2 if self.inv.get("lockpick") else 0) + (2 if self.inv.get("crowbar") else 0)
+        code = rng.randint(1, 9)
+        print(f"  🔐 Замок ({b.lock} сигнализ.): угадай код 1–9. Попыток: {tries}. Отмычка/лом дают попытки.")
+        for i in range(tries):
+            try:
+                g = int(input("  код> ").strip())
+            except ValueError:
+                print("  Это не число. Попробуй ещё.")
+                continue
+            if g == code:
+                print("  ✅ Замок открыт!")
+                return True
+            print("  ❌ Мимо! Код " + ("больше." if g < code else "меньше."))
+        print("  🚨 Сигнализация! Ты в розыске.")
+        self.heat = min(100, self.heat + 30)
+        if self.heat >= 50:
+            self.street_cops()
+        return False
+
+    def do_loot(self, b):
+        b.looted = True
+        pool = SHOP_KINDS.get(b.kind, list(LOOT_DB))
+        n = 2 if b.kind == "дом" else 3 if b.kind == "богатый дом" else 4
+        n = min(n, self.bag_cap - len(self.bag))
+        for _ in range(n):
+            self.bag.append(rng.choice(pool))
+        self.heat = min(100, self.heat + (25 if b.kind in HOT else 12))
+        val = sum(LOOT_DB.get(i, 200) for i in self.bag)
+        self.push_news(f"Кража в городе: {b.kind.upper()} обчистили! Пропало товаров на ${val}",
+                       b.kind in HOT)
+        print(f"  🎒 В сумке: {', '.join(self.bag[-n:])}")
+        if self.heat >= 50:
+            self.street_cops()
+
+    def sell(self):
+        if not self.bag:
+            print("  Сумка пуста.")
+            return
+        total = sum(LOOT_DB.get(i, 100) for i in self.bag)
+        bonus = total * self.rep // 200
+        self.money += total + bonus
+        self.rep = min(100, self.rep + len(self.bag))
+        self.push_news(f"Чёрный рынок: скуплена партия на ${total + bonus} (бонус репутации +${bonus})")
+        print(f"  💰 Продано на ${total + bonus}. Наличные: ${self.money}")
+        self.bag = []
+        if self.money >= GOAL and not self.won:
+            self.won = True
+            self.push_news(f"СЕНСАЦИЯ: в Ночном Городе появился легендарный вор — собрано ${GOAL}", True)
+            print("  🏆 ЛЕГЕНДА ГОРОДА! Цель ${} достигнута. Город у твоих ног.".format(GOAL))
+        self.save()
+
+    def tool_shop(self):
+        order = [t for t in TOOLS if self.inv.get(t["id"], 0) == 0]
+        if not order:
+            if self.inv.get("medkit", 0) < 3:
+                order = [next(t for t in TOOLS if t["id"] == "medkit")]
+            else:
+                print("  Арсенал полный. Вперёд — дело.")
+                return
+        t = order[0]
+        if self.money < t["price"]:
+            print(f"  Не хватает денег на {t['name']} (${t['price']}).")
+            return
+        self.money -= t["price"]
+        self.inv[t["id"]] = self.inv.get(t["id"], 0) + 1
+        print(f"  🛠 Куплено: {t['name']} за ${t['price']}.")
+        self.save()
+
+    def fire(self):
+        if not self.inv.get("pistol"):
+            print("  Нет оружия. Купи пистолет в магазине инструментов.")
+            return
+        if rng.random() < .5:
+            self.heat = min(100, self.heat + 10)
+            self.push_news("Стрельба в районе: патрули рассеяны, но розыск усилен", True)
+            print("  🔫 Патрули рассеяны! Жар +10.")
+        else:
+            self.busted()
+            print("  🔫 Промах! Наряд подъехал внезапно...")
+
+    def street_cops(self):
+        if rng.random() < .45:
+            self.busted()
+        else:
+            print("  👮 Сирены вдалеке... уходи с улицы, жар спадает со временем.")
+
+    def busted(self):
+        fine = 300 * (1 + self.heat // 40)
+        print(f"\n🚔 АРЕСТ! Изъяты товары на сумму в сумке. Залог: ${fine}")
+        self.bag = []
+        self.heat = 0
+        self.money = max(0, self.money - fine)
+        self.push_news("Ночная облава: полиция задержала подозреваемого. Весь loot изъят", True)
+        if self.money >= fine and rng.random() < .5:
+            self.money -= fine
+            print("  Залог внесён автоматически — ты на свободе.")
+        else:
+            self.jail()
+
+    def jail(self):
+        if self.inv.get("shovel") or self.inv.get("crowbar"):
+            print("  🪓 В камере нашлась лопата/лом... ТУННЕЛЬ!")
+            code = rng.randint(1, 3)
+            try:
+                g = int(input("  Вырой направление (1–3)> ").strip())
+            except (ValueError, EOFError):
+                g = 0
+            if g == code or rng.random() < .3:
+                self.jail_escapes += 1
+                self.push_news("ПОБЕГ ИЗ СИЗО! Узник ушёл через туннель. Розыск усилен", True)
+                print("  🎉 ПОБЕГ УДАЛСЯ! Но розыск усилен.")
+                return
+            print("  ⛏ Копание услышали. Срок +ночь. Отбываешь...")
+        print("  🌙 Ты отбыл срок. Город ждёт.")
+        self.push_news("Из СИЗО вышел отсидевший вор — за ним следят")
+
+    # ---------- цикл ----------
+    def status(self):
+        b = self.here()
+        print(f"\n📍 [{self.px},{self.py}]  💵 ${self.money}/${GOAL}  🔥 {int(self.heat)}%  ⭐ {'★' * (1 + int(self.heat // 34))}  Реп:{self.rep}"
+              + (f"  🏢 {b.label}" if b else ""))
+        print("  [WASD] ход  [E] действие  [B] магазин  [I] сумка  [N] новости  [M] карта  [F] огонь  [H] помощь  [Q] выход")
+
+    def map(self):
+        grid = [["·"] * WORLD for _ in range(WORLD)]
+        for b in self.buildings:
+            grid[b.y][b.x] = {"дом": "д", "богатый дом": "Б", "рынок": "$", "tv": "T",
+                              "инструменты": "И", "казино": "К", "банк": "Б",
+                              "ювелир": "Ю", "техника": "Т", "супермаркет": "С"}.get(b.kind, "?")
+        if grid[self.py][self.px] == "·":
+            grid[self.py][self.px] = "@"
+        print("   " + " ".join(str(x) for x in range(WORLD)))
+        for y, row in enumerate(grid):
+            print(f"  {y} " + " ".join(row))
+
+    def action(self):
+        b = self.here()
+        if not b:
+            print("  Здесь ничего нет. Ищи здания на карте [M].")
+            return
+        if b.kind == "рынок":
+            self.sell()
+        elif b.kind == "tv":
+            print("  📺 NEWS 4D | " + (self.news[0] if self.news else "эфир пуст"))
+        elif b.kind == "инструменты":
+            self.tool_shop()
+        else:
+            self.rob(b)
+
+    def move(self, dx, dy):
+        nx, ny = clamp(self.px + dx, 0, WORLD - 1), clamp(self.py + dy, 0, WORLD - 1)
+        if (nx, ny) == (self.px, self.py):
+            print("  Дальше — край города. Другой путь.")
+            return
+        self.px, self.py = nx, ny
+        if self.heat > 0:
+            self.heat = max(0, self.heat - 4)
+        r = rng.random()
+        if r < .12:
+            print("  🚗 Машина сигналит: не стой на дороге!")
+        elif r < .2:
+            print("  📻 Из окна машины: «NEWS 4D FM — " + (self.news[0] if self.news else "эфир") + "»")
+        if self.heat >= 50 and rng.random() < .2:
+            self.street_cops()
+
+    def help(self):
+        print("""
+  WASD — движение по городу. Ищи здания: Б — богатый дом, К — казино,
+  ювелир/техника/супермаркет — магазины, $ — чёрный рынок (продажа),
+  T — NEWS 4D (телевизор), И — магазин инструментов.
+  E — действие на клетке. Замки — мини-игра на угадывание кода.
+  F — выстрел (нужен пистолет). Жар 50%+ — патрули. Арест — залог/тюрьма/туннель.
+  Цель: собрать ${} и стать Легендой Города.""".format(GOAL))
+
+    def run(self):
+        print("=" * 62)
+        print("  HEIST4D — Console Edition v2.1 · Ночной Город ждёт.")
+        print("=" * 62)
+        self.help()
+        self.status()
+        while True:
+            try:
+                cmd = input(">> ").strip().lower()
+            except (EOFError, KeyboardInterrupt):
+                print("\nСохранение...")
+                self.save()
+                break
+            if cmd in ("q", "й"):
+                self.save()
+                print("Сохранено. Пока, вор.")
+                break
+            elif cmd in ("w", "ц", "8"):
+                self.move(0, -1)
+            elif cmd in ("s", "ы", "2"):
+                self.move(0, 1)
+            elif cmd in ("a", "ф", "4"):
+                self.move(-1, 0)
+            elif cmd in ("d", "в", "6"):
+                self.move(1, 0)
+            elif cmd in ("e", "у"):
+                self.action()
+            elif cmd in ("b", "и"):
+                self.tool_shop()
+            elif cmd in ("i", "ш"):
+                print("  🎒 Сумка:", ", ".join(self.bag) or "пуста",
+                      f"({len(self.bag)}/{self.bag_cap})")
+                print("  🛠 Инструменты:", ", ".join(f"{k}:{v}" for k, v in self.inv.items() if v) or "нет")
+            elif cmd in ("n", "т"):
+                print("  📱 NEWS 4D:")
+                for n in self.news[:3]:
+                    print("   ", n)
+            elif cmd in ("m", "ь"):
+                self.map()
+            elif cmd in ("f", "а"):
+                self.fire()
+            elif cmd in ("h", "р", "?"):
+                self.help()
+            elif cmd == "":
+                pass
+            else:
+                print("  Не понял. H — помощь.")
+                continue
+            self.status()
+        self.save()
+
+
+def selftest():
+    rng.seed(42)
+    g = Game()
+    assert g.b and len(g.buildings) >= 16
+    assert any(b.kind == "рынок" for b in g.buildings)
+    assert any(b.kind == "инструменты" for b in g.buildings)
+    casino = next(b for b in g.buildings if b.kind == "казино")
+    casino.locked, casino.lock = False, 0
+    assert g.rob(casino)
+    assert g.bag and all(i in SHOP_KINDS["казино"] for i in g.bag)
+    assert any(b.kind == "казино" for b in g.buildings)
+    g.money = GOAL
+    g.sell()
+    assert g.won
+    g.tool_shop()
+    assert sum(g.inv.values()) > 1
+    g.inv["pistol"] = 1
+    g.fire()
+    g.heat = 60
+    g.busted()
+    assert g.heat == 0 and not g.bag
+    g.jail_escapes = 0
+    g.push_news("тест", True)
+    assert "🔥" in g.news[0]
+    tv = next(b for b in g.buildings if b.kind == "tv")
+    assert tv.kind == "tv"
+    print("SELFTEST OK — v2.1: казино, магазин, победа, огонь, арест, новости")
+    return True
+
+
+if __name__ == "__main__":
+    if "--selftest" in sys.argv:
+        selftest()
+        sys.exit(0)
+    Game().run()

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-HEIST4D — Python Edition (v2.0)
+HEIST4D — Python Edition (v2.1)
 Порт игры на pygame: ночной город, кражи, полиция, тюрьма,
 чёрный рынок и система ИИ-новостей NEWS 4D (ТВ + телефон).
 
@@ -13,6 +13,7 @@ HEIST4D — Python Edition (v2.0)
     WASD / стрелки — движение
     E — действие (взлом, кража, продажа, покупка)
     Q — телефон (лента новостей NEWS 4D)
+    F — выстрел (нужен пистолет)
     ESC — выход
 
 Смерть/арест не конец: залог, отсидка или ПОБЕГ ТУННЕЛЬ!
@@ -48,6 +49,9 @@ GOLD = (245, 158, 11)
 RED = (239, 68, 68)
 GREEN = (74, 222, 128)
 BLUE = (96, 165, 250)
+CASINO_C = (146, 120, 40)
+TOOLSHOP_C = (52, 78, 91)
+CAR_C = [(156, 163, 175), (30, 58, 95), (127, 29, 29), (30, 64, 50), (202, 138, 4)]
 
 LOOT_DB = {
     "Кошелёк": 60, "Телефон": 220, "Ноутбук": 900, "Телевизор": 500,
@@ -57,12 +61,22 @@ LOOT_DB = {
     "Чемодан денег": 3000, "Банковские слитки": 4000, "Антиквариат": 1600,
     "Коллекционный винил": 500, "Элитный алкоголь": 700, "Медтехника": 900,
     "Электрогитара": 1000,
+    "Фишки казино (стопка)": 900, "VIP-фишка (золотая)": 1800,
+    "Касса казино": 3500, "Рулеточное колесо": 1200,
+    "Дорогой коньяк XO": 1100, "Сигары (хьюмидор)": 1400,
+    "Золотая карта казино": 2000, "Джекпот-кубок": 2600,
+    "Автомат-слот (мини)": 2200, "Платиновая цепь": 2400,
+    "Стопка евро": 2800, "Хрустальный графин": 1300,
 }
 SHOP_KINDS = {
     "супермаркет": ["Еда (партия)", "Кошелёк", "Телефон"],
     "техника": ["Ноутбук", "Телевизор", "Игровая приставка", "Видеокарта", "Оперативка"],
     "ювелир": ["Ювелирное кольцо", "Золотая цепь", "Антиквариат", "Сейф (малый)"],
     "банк": ["Чемодан денег", "Банковские слитки", "Сейф (малый)"],
+    "казино": ["Фишки казино (стопка)", "VIP-фишка (золотая)", "Рулеточное колесо",
+              "Дорогой коньяк XO", "Сигары (хьюмидор)", "Золотая карта казино",
+              "Джекпот-кубок", "Автомат-слот (мини)", "Платиновая цепь",
+              "Стопка евро", "Хрустальный графин"],
 }
 TOOLS = [
     {"id": "lockpick", "name": "Отмычка", "price": 150},
@@ -85,7 +99,7 @@ class Building:
         self.kind = kind
         self.color = color
         self.locked = kind != "рынок"
-        self.lock = rng.randint(1, 3) if kind in ("банк", "ювелир") else (1 if rng.random() < .7 else 0)
+        self.lock = rng.randint(1, 3) if kind in ("банк", "ювелир", "казино") else (1 if rng.random() < .7 else 0)
         self.looted = False
         self.news = kind == "tv"
 
@@ -101,10 +115,35 @@ class Cop:
         self.y += (py - self.y) / d * self.speed
 
 
+class Car:
+    def __init__(self, roads):
+        self.axis = rng.choice(["h", "v"])
+        self.road = rng.choice(roads)
+        self.pos = rng.uniform(0, WORLD)
+        self.speed = rng.uniform(120, 220) * rng.choice([-1, 1])
+        self.color = rng.choice(CAR_C)
+        self.rect = pygame.Rect(0, 0, 34, 20)
+        self.update_rect()
+
+    def update_rect(self):
+        if self.axis == "h":
+            self.rect = pygame.Rect(int(self.pos), int(self.road - 10), 34, 20)
+        else:
+            self.rect = pygame.Rect(int(self.road - 10), int(self.pos), 20, 34)
+
+    def update(self):
+        self.pos += self.speed / 60
+        if self.pos > WORLD + 40:
+            self.pos = -40
+        if self.pos < -40:
+            self.pos = WORLD + 40
+        self.update_rect()
+
+
 class Game:
     def __init__(self):
         pygame.init()
-        pygame.display.set_caption("HEIST4D — Python Edition v2.0")
+        pygame.display.set_caption("HEIST4D — Python Edition v2.1")
         self.screen = pygame.display.set_mode((W, H))
         self.clock = pygame.time.Clock()
         self.font = pygame.font.SysFont("arial", 15, bold=True)
@@ -119,6 +158,8 @@ class Game:
         self.bag = []
         self.bag_cap = 6
         self.inv = {"lockpick": 1, "crowbar": 0, "medkit": 0, "shovel": 0, "pistol": 0}
+        self.won = False
+        self.cars = [Car([300, 900, 1500]) for _ in range(14)]
         self.mode = "play"
         self.jail_escapes = 0
         self.jail_t = 0
@@ -145,13 +186,14 @@ class Game:
                 near_road_x = min(abs(bx - r) for r in roads) < 60
                 near_road_z = min(abs(bz - r) for r in roads) < 60
                 if not (near_road_x and near_road_z) and rng.random() < .8:
-                    kind = rng.choice(["дом", "дом", "дом", "богатый дом", "супермаркет", "техника", "ювелир", "банк"])
-                    color = RICH if kind == "богатый дом" else SHOP_C if kind in SHOP_KINDS else palette[rng.randrange(len(palette))]
+                    kind = rng.choice(["дом", "дом", "дом", "богатый дом", "супермаркет", "техника", "ювелир", "банк", "казино", "инструменты"])
+                    color = CASINO_C if kind == "казино" else TOOLSHOP_C if kind == "инструменты" else RICH if kind == "богатый дом" else SHOP_C if kind in SHOP_KINDS else palette[rng.randrange(len(palette))]
                     self.buildings.append(Building(bx, bz, rng.randint(130, 190), rng.randint(110, 160), kind, color))
                 bz += rng.randint(260, 380)
             bx += rng.randint(280, 400)
         self.buildings.append(Building(WORLD // 2 - 90, WORLD // 2 - 60, 180, 120, "рынок", (74, 44, 44)))
         self.buildings.append(Building(WORLD // 2 + 160, WORLD // 2 - 60, 120, 90, "tv", (34, 38, 44)))
+        self.buildings.append(Building(WORLD // 2 - 340, WORLD // 2 - 60, 120, 90, "инструменты", TOOLSHOP_C))
 
     # ---------- новости ----------
     def push_news(self, text, hot=False):
@@ -213,10 +255,10 @@ class Game:
         for _ in range(n):
             item = rng.choice(pool)
             self.bag.append(item)
-        self.heat = min(100, self.heat + (25 if b.kind in ("банк", "ювелир") else 12))
+        self.heat = min(100, self.heat + (25 if b.kind in ("банк", "ювелир", "казино") else 12))
         got = sum(LOOT_DB.get(i, 200) for i in self.bag)
         self.push_news(f"Кража в городе: {b.kind.upper()} обчистили! Пропало товаров на ${got}",
-                       b.kind in ("банк", "ювелир"))
+                       b.kind in ("банк", "ювелир", "казино"))
         if self.heat >= 50:
             self.spawn_cops()
 
@@ -230,7 +272,9 @@ class Game:
         self.rep = min(100, self.rep + len(self.bag))
         self.push_news(f"Чёрный рынок: скуплена партия товара на ${total + bonus} (бонус репутации +${bonus})")
         self.bag = []
-        if self.money >= GOAL:
+        if self.money >= GOAL and not self.won:
+            self.won = True
+            self.mode = "win"
             self.push_news(f"СЕНСАЦИЯ: в Ночном Городе появился легендарный вор — собрано ${GOAL}", True)
         self.save()
 
@@ -299,9 +343,15 @@ class Game:
         if e.key == pygame.K_ESCAPE:
             pygame.quit()
             sys.exit()
+        if self.mode == "win":
+            if e.key == pygame.K_e:
+                self.mode = "play"
+            return
         if self.mode == "play":
             if e.key == pygame.K_e:
                 self.action()
+            if e.key == pygame.K_f:
+                self.fire()
             if e.key == pygame.K_q:
                 self.msg = "ТЕЛЕФОН | " + " // ".join(self.news[:3])
         elif self.mode == "jail":
@@ -327,6 +377,8 @@ class Game:
             if math.hypot(b.rect.centerx - px, b.rect.centery - py) < 150:
                 if b.kind == "рынок":
                     self.sell()
+                elif b.kind == "инструменты":
+                    self.tool_shop()
                 elif b.kind == "tv":
                     self.msg = "NEWS 4D | " + (self.tv or "Эфир пуст")
                 else:
@@ -336,6 +388,31 @@ class Game:
             if t["id"] == "lockpick":
                 continue
         self.msg = "Рядом ничего нет. Подойди к зданию."
+
+    def tool_shop(self):
+        for t in TOOLS:
+            if self.inv.get(t["id"], 0) == 0:
+                self.buy(t)
+                return
+        if self.inv.get("medkit", 0) < 3:
+            self.buy(next(t for t in TOOLS if t["id"] == "medkit"))
+            return
+        self.msg = "Арсенал полный. Впереди — дело."
+
+    def fire(self):
+        if not self.inv.get("pistol"):
+            self.msg = "Нет оружия. Купи пистолет в магазине инструментов."
+            return
+        shots = 0
+        for c in self.cops[:]:
+            if math.hypot(c.x - self.px, c.y - self.py) < 260:
+                self.cops.remove(c)
+                shots += 1
+        if shots:
+            self.heat = min(100, self.heat + 10)
+            self.push_news("Стрельба в районе: патрули рассеяны, но розыск усилен", True)
+        else:
+            self.msg = "Выстрел в воздух. Копы в стороне."
 
     def update_mg(self, dt):
         m = self.mg
@@ -392,6 +469,10 @@ class Game:
         if self.heat >= 50 and self.cop_timer <= 0:
             self.cop_timer = 6
             self.spawn_cops()
+        for car in self.cars:
+            car.update()
+            if car.rect.collidepoint(int(self.px), int(self.py)):
+                self.msg = "Машина сигналит: не стой на дороге!"
         for c in self.cops:
             c.update(self.px, self.py)
             if math.hypot(c.x - self.px, c.y - self.py) < 22:
@@ -424,8 +505,14 @@ class Game:
                 t2 = self.small.render("NEWS 4D: " + head, True, tv_color)
                 s.blit(t2, (r.left + 12, r.centery - 8))
                 pygame.draw.circle(s, RED, (r.right - 18, r.top + 16), 4)
-            if not b.looted and b.kind not in ("рынок", "tv"):
+            if not b.looted and b.kind not in ("рынок", "tv", "инструменты"):
                 pygame.draw.circle(s, GOLD if not b.locked else RED, (r.centerx, r.bottom - 8), 4)
+        for car in self.cars:
+            cr = car.rect.move(-cam_x, -cam_y)
+            if -60 < cr.x < W + 60 and -60 < cr.y < H + 60:
+                pygame.draw.rect(s, car.color, cr, border_radius=3)
+                pygame.draw.rect(s, (0, 0, 0), cr, 1)
+                pygame.draw.rect(s, (186, 230, 253), cr.inflate(-8, -10))
         pygame.draw.circle(s, (240, 200, 150), (int(self.px - cam_x), int(self.py - cam_y)), 9)
         pygame.draw.circle(s, (40, 30, 20), (int(self.px - cam_x), int(self.py - cam_y)), 9, 2)
         for c in self.cops:
@@ -436,6 +523,8 @@ class Game:
             self.draw_jail()
         if self.mode == "mg":
             self.draw_mg()
+        if self.mode == "win":
+            self.draw_win()
 
     def draw_hud(self):
         s = self.screen
@@ -464,7 +553,7 @@ class Game:
         s.set_clip(pygame.Rect(110, H - 34, W - 120, 34))
         s.blit(t, (W - int(self.marquee * 2) % (t.get_width() + W), H - 27))
         s.set_clip(clip)
-        s.blit(self.small.render("Q — телефон · E — действие", True, (100, 116, 139)), (W - 220, H - 50))
+        s.blit(self.small.render("Q — телефон · E — действие · F — огонь", True, (100, 116, 139)), (W - 280, H - 50))
 
     def draw_jail(self):
         s = self.screen
@@ -499,6 +588,18 @@ class Game:
                (box.centerx - 160, box.bottom - 30))
 
 
+    def draw_win(self):
+        s = self.screen
+        box = pygame.Rect(W // 2 - 240, H // 2 - 110, 480, 220)
+        pygame.draw.rect(s, UI_BG, box, border_radius=14)
+        pygame.draw.rect(s, GOLD, box, 2, border_radius=14)
+        s.blit(self.big.render("🏆 ЛЕГЕНДА ГОРОДА", True, GOLD), (box.centerx - 170, box.y + 20))
+        s.blit(self.font.render(f"Собрано: ${self.money}. Город у твоих ног.", True, UI_FG),
+               (box.centerx - 160, box.y + 80))
+        s.blit(self.font.render("[E] продолжить налёты   [ESC] выход", True, GREEN),
+               (box.centerx - 160, box.y + 130))
+
+
 if __name__ == "__main__":
     if "--selftest" in sys.argv:
         os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
@@ -517,7 +618,27 @@ if __name__ == "__main__":
         g.bag = ["Ноутбук", "Видеокарта"]
         g.sell()
         assert g.money > 0
-        print("SELFTEST OK — все системы работают")
+        g.mode = "play"
+        g.won = False
+        g.money = GOAL
+        g.bag = ["Джекпот-кубок"]
+        g.sell()
+        assert g.mode == "win" and g.won
+        g.mode = "play"
+        cb = Building(100, 100, 130, 120, "казино", CASINO_C)
+        g.do_loot(cb)
+        assert g.bag and all(i in SHOP_KINDS["казино"] for i in g.bag)
+        assert len(g.cars) >= 10
+        g.cars[0].update()
+        g.cars[0].update_rect()
+        assert g.cars[0].rect.w in (20, 34)
+        g.inv["crowbar"] = 0
+        g.tool_shop()
+        assert g.inv["crowbar"] == 1
+        g.inv["pistol"] = 1
+        g.fire()
+        assert any(b.kind == "инструменты" for b in g.buildings)
+        print("SELFTEST OK — v2.1: казино, трафик, магазин, победа, огонь")
         pygame.quit()
         sys.exit(0)
     Game().run()

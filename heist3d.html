@@ -138,6 +138,7 @@
   #hpFill { height:100%; width:100%; background:linear-gradient(90deg,#22c55e,#84cc16); border-radius:6px; transition:width .3s; }
   #bagBar { width:100%; height:5px; background:#1e293b; border-radius:4px; overflow:hidden; margin-top:4px; }
   #bagFill { height:100%; width:0%; background:#f97316; transition:width .3s; }
+  #radioPanel { position:fixed; bottom:calc(140px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); z-index:29; display:none; pointer-events:none; background:rgba(10,16,28,.88); border:1px solid #fde047; color:#fde047; padding:6px 16px; border-radius:12px; font-weight:800; font-size:12px; max-width:82vw; white-space:nowrap; overflow:hidden; }
   #dronePanel { position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:30; display:none; pointer-events:none; background:rgba(10,16,28,.85); border:1px solid #22d3ee; color:#22d3ee; padding:6px 14px; border-radius:12px; font-weight:900; font-size:12px; letter-spacing:1px; }
   @keyframes moneyPulse { 0%{transform:scale(1)} 40%{transform:scale(1.1)} 100%{transform:scale(1)} }
   #moneyPanel.pulse { animation:moneyPulse .5s; }
@@ -170,6 +171,7 @@
   <div id="newsTicker" style="display:none;"></div>
   <div id="phoneNews"><h4>📰 NEWS 4D · ТЕЛЕФОН</h4><div id="newsList"></div></div>
   <div id="dronePanel">🛸 ДРОН: 40с · ПРЫЖОК — вверх · СПРЕЙ — вниз</div>
+  <div id="radioPanel">📻 <b>NEWS 4D FM</b> — Эфир начался...</div>
   <div id="joyBase"></div>
   <div id="joyStick"></div>
 </div>
@@ -204,7 +206,7 @@
       <div class="edNote" id="spLeft"></div>
     </div>
   </div>
-  <div id="verBadge">HEIST4D · v2.0 · NIGHT CITY BUILD</div>
+  <div id="verBadge">HEIST4D · v2.1 · NIGHT CITY BUILD</div>
   <div id="saveInfo"></div>
   <button class="big" id="btnStart">НАЧАТЬ ИГРУ</button>
   <button id="btnReset">Сбросить прогресс</button>
@@ -785,6 +787,18 @@ Object.assign(LOOT_DB, {
   'Золото (тайник)':   { price:3200, size:[.3,.14,.2],   col:'#d4af37' },
   'Противогаз':        { price:300,  size:[.22,.16,.2],  col:'#1c1917' },
   'Ящик патронов':     { price:200,  size:[.3,.16,.2],   col:'#3f6212' },
+  'Фишки казино (стопка)':{ price:900,  size:[.24,.12,.24],  col:'#1d4ed8' },
+  'VIP-фишка (золотая)':  { price:1800, size:[.1,.03,.1],    col:'#eab308' },
+  'Касса казино':         { price:3500, size:[.5,.5,.4],     col:'#334155' },
+  'Рулеточное колесо':    { price:1200, size:[.6,.14,.6],    col:'#7f1d1d' },
+  'Дорогой коньяк XO':    { price:1100, size:[.14,.4,.14],   col:'#78350f' },
+  'Сигары (хьюмидор)':    { price:1400, size:[.4,.14,.28],   col:'#4a2c11' },
+  'Золотая карта казино': { price:2000, size:[.2,.02,.12],   col:'#facc15' },
+  'Джекпот-кубок':        { price:2600, size:[.3,.5,.3],     col:'#fbbf24' },
+  'Автомат-слот (мини)':  { price:2200, size:[.5,.8,.5],     col:'#be123c' },
+  'Платиновая цепь':      { price:2400, size:[.26,.06,.26],  col:'#e5e7eb' },
+  'Стопка евро':          { price:2800, size:[.3,.14,.16],   col:'#059669' },
+  'Хрустальный графин':   { price:1300, size:[.2,.36,.2],    col:'#93c5fd' },
 });
 const CARGO = ['Электроника', 'Брендовая одежда', 'Элитный алкоголь', 'Смартфоны (партия)', 'Процессоры (партия)', 'Дизайнерская обувь', 'Контрабандный ящик', 'Армейский сухпаёк', 'Секретные чертежи', 'Медтехника (партия)', 'Автозапчасти (партия)', 'Коллекционный винил', 'Брендовые шубы', 'Инструменты (опт)'];
 const POOR_POOL = ['Телевизор','Ноутбук','Еда','Алкоголь','Мелкая электроника','Стул','Лампа','Ковёр','Микроволновка','Ваза','Утюг','Пылесос','Настенные часы','Консоль','Наушники','Колонка','Ретро-приставка','Гироскутер','Виниловый проигрыватель','Медкарты','Личные дела','Паспорта (пачка)'];
@@ -942,8 +956,9 @@ const SHOP_POOLS = {
   pet: ['Аквариум (большой)','Террариум','Корм премиум (паллета)','Домик для собаки','Клетка большая'],
   autozap: ['Литые диски','Спойлер карбоновый','Выхлопная система','Сабвуфер авто','Видеорегистратор','Шины зимние (комплект)','АКБ 100Ач','Автосигнализация','Фары ксенон'],
   mebel: ['Диван угловой','Шкаф-купе','Стол обеденный','Кровать двуспальная','Кресло кожаное','Комод','Зеркало в раме','Трюмо','Сервант','Ковёр персидский','Люстра хрусталь'],
+  casino: ['Фишки казино (стопка)','VIP-фишка (золотая)','Рулеточное колесо','Дорогой коньяк XO','Сигары (хьюмидор)','Золотая карта казино','Джекпот-кубок','Автомат-слот (мини)','Платиновая цепь','Стопка евро','Хрустальный графин'],
 };
-const SHOP_SIGNS = { tech: ['DNS — ТЕХНИКА', '#38bdf8'], jewel: ['ЮВЕЛИР', '#fbbf24'], bank: ['БАНК', '#4ade80'], super: ['СУПЕРМАРКЕТ', '#f97316'], auto: ['АВТОСАЛОН', '#e879f9'], pharm: ['АПТЕКА 24', '#22d3ee'], sport: ['СПОРТМАСТЕР', '#22c55e'], book: ['ЧИТАЙ-ГОРОД', '#a78bfa'], pet: ['ЗООМИР', '#2dd4bf'], autozap: ['АВТОЗАПЧАСТИ', '#f43f5e'], mebel: ['МЕБЕЛЬНЫЙ', '#d97706'] };
+const SHOP_SIGNS = { tech: ['DNS — ТЕХНИКА', '#38bdf8'], jewel: ['ЮВЕЛИР', '#fbbf24'], bank: ['БАНК', '#4ade80'], super: ['СУПЕРМАРКЕТ', '#f97316'], auto: ['АВТОСАЛОН', '#e879f9'], pharm: ['АПТЕКА 24', '#22d3ee'], sport: ['СПОРТМАСТЕР', '#22c55e'], book: ['ЧИТАЙ-ГОРОД', '#a78bfa'], pet: ['ЗООМИР', '#2dd4bf'], autozap: ['АВТОЗАПЧАСТИ', '#f43f5e'], mebel: ['МЕБЕЛЬНЫЙ', '#d97706'], casino: ['КАЗИНО «ЗОЛОТАЯ ФИШКА»', '#fde047'] };
 function buildShop(bx, bz, kind) {
   const W = 24, D = 18, H = 4;
   const grp = new THREE.Group(); grp.position.set(bx, 0, bz); scene.add(grp);
@@ -1245,6 +1260,8 @@ buildHouse(-120, 90, 'poor'); buildHouse(120, 90, 'poor');
 buildHouse(-30, -120, 'rich'); buildHouse(30, -120, 'rich');
 buildShop(-60, -120, 'pharm');
 buildShop(60, -120, 'jewel');
+buildShop(0, -120, 'casino');
+buildShop(120, 130, 'casino');
 
 /* ============ ЛЮДИ ============ */
 function makePerson(shirtC, pantsC) {
@@ -1683,7 +1700,30 @@ function ambientNews() {
   pool.push('Свежие спекуляции: говорят, вокзал обитаем зацеперами. МВД проверяет');
   pushNews(pool[(R() * pool.length) | 0]);
 }
+const RADIO_STATIONS = [
+  ['📻 NEWS 4D FM', () => state.news[0] ? state.news[0].t : 'Ночной город живёт — следи за эфиром...'],
+  ['🎛️ SYNTHWAVE FM', () => '🎵 вью-вью-бццц... неоновый закат... уходи от копов под басы...'],
+  ['🪗 ШАНСОН 4D', () => '🎵 эх, ночь-ночанка... тёма-тормаз заночевал в казённом доме...'],
+  ['🪩 РЕЙВ 101.3', () => '🎵 там-там-там-там... диджей говорит: жги, пока не сгорели звёзды...'],
+];
+let radioT = 0, radioIdx = 0, radioWasCar = false;
+function updateRadio(dt) {
+  const inCar = !!player.car;
+  if (inCar && !radioWasCar) {
+    radioT = 0; radioIdx = 0;
+    const st0 = RADIO_STATIONS[0];
+    $('radioPanel').innerHTML = st0[0] + ' — ' + st0[1]();
+  }
+  radioWasCar = inCar;
+  if (!inCar) return;
+  radioT += dt;
+  if (radioT < 5) return;
+  radioT = 0; radioIdx = (radioIdx + 1) % RADIO_STATIONS.length;
+  const st = RADIO_STATIONS[radioIdx];
+  $('radioPanel').innerHTML = st[0] + ' — ' + st[1]();
+}
 function updateNews(dt) {
+  updateRadio(dt);
   newsMarquee += dt * 70;
   tvTimer += dt;
   if (tvTimer > .15) { tvTimer = 0; updateTVs(); }
@@ -1937,6 +1977,7 @@ function updateHUD() {
   if (drone.active) $('dronePanel').textContent = `🛸 ДРОН: ${Math.ceil(drone.battery)}с · ПРЫЖОК — вверх · СПРЕЙ — вниз`;
   $('btnNitro').style.display = inPlay && player.car ? 'flex' : 'none';
   $('btnPhone').style.display = inPlay && state.news.length ? 'flex' : 'none';
+  $('radioPanel').style.display = inPlay && player.car ? 'block' : 'none';
   $('btnFire').style.display = gd && inPlay ? 'flex' : 'none';
   $('btnReload').style.display = gd && inPlay ? 'flex' : 'none';
   $('btnSpray').style.display = inPlay ? 'flex' : 'none';

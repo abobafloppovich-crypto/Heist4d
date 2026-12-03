@@ -6,7 +6,7 @@
 
 *Две 3D-игры на Three.js — каждый кейс это один HTML-файл. Без установки. Без сборки. Просто открой и грабь.*
 
-![Version](https://img.shields.io/badge/version-2.0-blueviolet) ![License](https://img.shields.io/badge/license-MIT-green) ![Engine](https://img.shields.io/badge/engine-Three.js%20r160-blue) ![Platform](https://img.shields.io/badge/platform-Mobile%20%2B%20PC-orange) ![Size](https://img.shields.io/badge/build-0%20dependencies-success)
+![Version](https://img.shields.io/badge/version-2.1-blueviolet) ![License](https://img.shields.io/badge/license-MIT-green) ![Engine](https://img.shields.io/badge/engine-Three.js%20r160-blue) ![Platform](https://img.shields.io/badge/platform-Mobile%20%2B%20PC-orange) ![Size](https://img.shields.io/badge/build-0%20dependencies-success)
 
 </div>
 
@@ -55,6 +55,14 @@
 | ⭐ **Репутация** | От 0 до 100: уровни контрактов (1★–3★), бонус к продаже, цена слитых данных — всё растёт с репутацией |
 | 📦 **190+ предметов** | Электроника, одежда, еда, инструменты, фармация, спорт, книги, зоотовары, автозапчасти, мебель, грузовые партии |
 
+## 🆕 Что нового в v2.1
+
+| | |
+|---|---|
+| 🎰 **Казино «Золотая Фишка»** | Два казино в городе: золотой неон, охрана, сигнализация и 12 новых предметов — фишки, джекпот-кубок, касса казино, рулеточное колесо, сигары, коньяк XO, платиновая цепь, стопка евро |
+| 📻 **Радио в машинах** | Сядь за руль — включается эфир: NEWS 4D FM (городские новости), SYNTHWAVE FM, ШАНСОН 4D и РЕЙВ 101.3. Станции сменяются каждые 5 секунд |
+| 💎 **200+ предметов** | 12 казино-лотов во всех версиях: HTML, pygame и консольной |
+
 ### 🛒 [shoplifter3d.html](shoplifter3d.html) — Шоплифтинг в супермаркете
 
 > Вид от первого лица. Набивай сумку товарами с реальными ценниками, следи за конусом зрения охраны и продавай краденое на кассе. Чем больше несёшь — тем быстрее палева.
@@ -85,7 +93,20 @@ pip install pygame
 python3 python/heist4d.py
 ```
 
-Управление: `WASD` — движение, `E` — действие, `Q` — телефон/новости, `ESC` — выход. Сохранение — в `heist4d_save.json` рядом с игрой.
+Управление: `WASD` — движение, `E` — действие, `Q` — телефон/новости, `F` — выстрел (нужен пистолет), `ESC` — выход. Сохранение — в `heist4d_save.json` рядом с игрой. В v2.1: казино, дорожный трафик, магазин инструментов, экран победы «Легенда Города» и огонь по патрулям.
+
+### 🖥 Console Edition — [python/heist4d_console.py](python/heist4d_console.py)
+
+Та же игра в терминале — **на чистом Python, ноль зависимостей**: карточный город, замки-мини-игры, казино, магазин инструментов, патрули, тюрьма с побегом туннелем, чёрный рынок и лента NEWS 4D.
+
+```bash
+python3 python/heist4d_console.py            # играть
+python3 python/heist4d_console.py --selftest # самопроверка
+```
+
+### 📦 Релизы
+
+Готовые сборки лежат в [releases/](releases/): в каждой версии — `heist3d.html`, `heist4d.py` (pygame) и `heist4d_console.py` одним архивом. Свежая — [releases/v2.1/](releases/v2.1/).
 
 ---
 
