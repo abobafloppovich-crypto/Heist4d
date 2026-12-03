@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<title>SHOPLIFTER 3D</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; touch-action:none; }
+  html,body { width:100%; height:100%; overflow:hidden; background:#000; font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif; }
+  canvas { display:block; }
+  #ui { position:fixed; inset:0; pointer-events:none; z-index:10; }
+
+  /* ---------- HUD ---------- */
+  #hud { position:absolute; top:calc(10px + env(safe-area-inset-top)); left:12px; right:12px; display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  .panel { background:rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.15); border-radius:12px; padding:8px 12px; color:#fff; backdrop-filter:blur(4px); }
+  #moneyPanel { font-size:18px; font-weight:800; color:#4ade80; }
+  #moneyPanel small { display:block; font-size:10px; font-weight:600; color:#9ca3af; letter-spacing:1px; }
+  #goalPanel { font-size:11px; color:#d1d5db; text-align:right; }
+  #goalPanel b { color:#fbbf24; font-size:14px; }
+  #bagPanel { font-size:12px; color:#e5e7eb; max-width:46vw; text-align:right; }
+  #bagPanel span { color:#fbbf24; font-weight:700; }
+
+  /* ---------- Suspicion ---------- */
+  #suspicionWrap { position:absolute; top:calc(64px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); width:min(320px,60vw); display:none; }
+  #suspicionLabel { color:#fff; font-size:11px; font-weight:700; text-align:center; margin-bottom:4px; text-shadow:0 1px 3px #000; letter-spacing:1px; }
+  #suspicionBar { height:8px; background:rgba(0,0,0,.6); border-radius:6px; overflow:hidden; border:1px solid rgba(255,255,255,.25); }
+  #suspicionFill { height:100%; width:0%; background:#facc15; border-radius:6px; transition:width .1s linear, background .3s; }
+
+  /* ---------- Toast ---------- */
+  #toast { position:absolute; top:34%; left:50%; transform:translateX(-50%); color:#fff; font-weight:800; font-size:17px; text-align:center; text-shadow:0 2px 8px #000; opacity:0; transition:opacity .25s; pointer-events:none; white-space:nowrap; }
+
+  /* ---------- Buttons ---------- */
+  #btnTake, #btnSell {
+    position:absolute; right:calc(20px + env(safe-area-inset-right)); border:none; border-radius:50%;
+    color:#fff; font-weight:900; pointer-events:auto; display:none; align-items:center; justify-content:center;
+    text-align:center; box-shadow:0 4px 18px rgba(0,0,0,.5); text-transform:uppercase; letter-spacing:.5px;
+  }
+  #btnTake { bottom:calc(120px + env(safe-area-inset-bottom)); width:84px; height:84px; font-size:15px; background:radial-gradient(circle at 35% 30%, #f97316, #c2410c); border:3px solid rgba(255,255,255,.35); }
+  #btnSell { bottom:calc(220px + env(safe-area-inset-bottom)); width:76px; height:76px; font-size:14px; background:radial-gradient(circle at 35% 30%, #22c55e, #15803d); border:3px solid rgba(255,255,255,.35); }
+  #btnTake:active, #btnSell:active { transform:scale(.92); }
+  #btnTake.disabled { filter:grayscale(.8) brightness(.6); }
+
+  /* ---------- Joystick ---------- */
+  #joyBase { position:absolute; width:120px; height:120px; border-radius:50%; border:2px solid rgba(255,255,255,.35); background:rgba(0,0,0,.25); display:none; pointer-events:none; }
+  #joyStick { position:absolute; width:54px; height:54px; border-radius:50%; background:rgba(255,255,255,.75); display:none; pointer-events:none; box-shadow:0 2px 10px rgba(0,0,0,.5); }
+
+  /* ---------- Overlays ---------- */
+  .overlay { position:fixed; inset:0; z-index:50; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; color:#fff; background:rgba(5,8,14,.88); backdrop-filter:blur(6px); }
+  .overlay h1 { font-size:clamp(34px,9vw,60px); font-weight:900; letter-spacing:3px; }
+  .overlay h1 em { color:#f97316; font-style:normal; }
+  .overlay p { color:#cbd5e1; font-size:14px; max-width:420px; line-height:1.55; margin-top:14px; }
+  .overlay .big { margin-top:26px; pointer-events:auto; border:none; padding:16px 44px; border-radius:14px; font-size:19px; font-weight:900; letter-spacing:2px; color:#fff; background:linear-gradient(135deg,#f97316,#dc2626); box-shadow:0 6px 24px rgba(249,115,22,.45); }
+  .overlay .big:active { transform:scale(.95); }
+  .controlsHint { margin-top:22px; display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+  .chip { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); border-radius:10px; padding:8px 12px; font-size:12px; color:#e2e8f0; }
+  #endScreen { display:none; }
+  #endScreen.lost h1 { color:#ef4444; }
+  #endScreen.won h1 { color:#4ade80; }
+  #endStats { margin-top:10px; font-size:16px; color:#fbbf24; font-weight:800; }
+  #loading { position:fixed; inset:0; z-index:60; display:flex; align-items:center; justify-content:center; color:#f97316; font-weight:900; letter-spacing:3px; font-size:20px; background:#05080e; }
+</style>
+</head>
+<body>
+<div id="ui">
+  <div id="hud">
+    <div class="panel" id="moneyPanel"><small>ЗАРАБОТАНО</small>$<span id="moneyVal">0</span> / <span id="goalVal">200</span></div>
+    <div>
+      <div class="panel" id="bagPanel">Сумка: <span id="bagVal">$0</span> (<span id="bagCount">0</span>/10)</div>
+      <div class="panel" id="goalPanel" style="margin-top:6px;">Выйди на кассу и сдай товар 👉</div>
+    </div>
+  </div>
+  <div id="suspicionWrap">
+    <div id="suspicionLabel">ПОДОЗРЕНИЕ</div>
+    <div id="suspicionBar"><div id="suspicionFill"></div></div>
+  </div>
+  <div id="toast"></div>
+  <div id="btnTake">ВЗЯТЬ</div>
+  <div id="btnSell">СДАТЬ<br>ТОВАР</div>
+  <div id="joyBase"></div>
+  <div id="joyStick"></div>
+</div>
+
+<div class="overlay" id="startScreen">
+  <h1>SHOP<em>LIFTER</em> 3D</h1>
+  <p>Ты в супермаркете. Набивай сумку товаром и выноси его через кассу, пока охранник не заметил. Не бери товар, когда охранник смотрит — его конус зрения жёлтый, а когда начал погоню — красный.</p>
+  <div class="controlsHint">
+    <div class="chip">📱 Джойстик слева — ходьба</div>
+    <div class="chip">📱 Свайп справа — камера</div>
+    <div class="chip">🖱️ Мышь / WASD + E</div>
+  </div>
+  <button class="big" id="btnStart">ИГРАТЬ</button>
+</div>
+
+<div class="overlay" id="endScreen">
+  <h1 id="endTitle">ПОЙМАЛИ!</h1>
+  <div id="endStats"></div>
+  <p id="endText"></p>
+  <button class="big" id="btnRestart">ЗАНОВО</button>
+</div>
+
+<div id="loading">ЗАГРУЗКА...</div>
+
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+/* ================= BASIC SETUP ================= */
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b0e14);
+scene.fog = new THREE.Fog(0x0b0e14, 30, 60);
+
+const camera = new THREE.PerspectiveCamera(72, innerWidth/innerHeight, 0.1, 100);
+const renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+/* ================= LIGHTS ================= */
+scene.add(new THREE.HemisphereLight(0xbfd4ff, 0x2a2620, 0.75));
+const sun = new THREE.DirectionalLight(0xfff2df, 1.4);
+sun.position.set(6, 14, 4);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.camera.left = -20; sun.shadow.camera.right = 20;
+sun.shadow.camera.top = 16;  sun.shadow.camera.bottom = -16;
+sun.shadow.camera.far = 40;
+scene.add(sun);
+const fill = new THREE.PointLight(0xaaccff, 40, 40, 1.8);
+fill.position.set(0, 6, 0);
+scene.add(fill);
+
+/* ================= STORE STRUCTURE ================= */
+const ROOM = { minX:-16, maxX:16, minZ:-11, maxZ:11 };
+const colliders = [];   // {minX,maxX,minZ,maxZ}
+const occluders = [];   // meshes for guard line-of-sight
+const interactables = []; // product meshes
+
+const matWall  = new THREE.MeshStandardMaterial({ color:0xcfd6de, roughness:.9 });
+const matFloor = new THREE.MeshStandardMaterial({ color:0x8d9299, roughness:.65, metalness:.05 });
+const matShelf = new THREE.MeshStandardMaterial({ color:0x9aa2ad, roughness:.5, metalness:.35 });
+const matBoard = new THREE.MeshStandardMaterial({ color:0xb9c0c9, roughness:.6 });
+const matDark  = new THREE.MeshStandardMaterial({ color:0x2c3440, roughness:.7 });
+
+function addBox(w,h,d, x,y,z, mat, opts={}) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat);
+  m.position.set(x,y,z);
+  if (opts.rotY) m.rotation.y = opts.rotY;
+  m.castShadow = !!opts.cast; m.receiveShadow = opts.receive !== false;
+  scene.add(m);
+  if (opts.occluder) occluders.push(m);
+  return m;
+}
+
+// floor
+{
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.maxX-ROOM.minX, ROOM.maxZ-ROOM.minZ), matFloor);
+  fl.rotation.x = -Math.PI/2; fl.receiveShadow = true; scene.add(fl);
+  // decorative stripes
+  const stripe = new THREE.MeshStandardMaterial({ color:0xfacc15, roughness:.6 });
+  for (let x=-12; x<=12; x+=8) {
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(0.15, ROOM.maxZ-ROOM.minZ), stripe);
+    s.rotation.x = -Math.PI/2; s.position.set(x, 0.005, 0); scene.add(s);
+  }
+}
+// ceiling + lights
+{
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.maxX-ROOM.minX, ROOM.maxZ-ROOM.minZ),
+    new THREE.MeshStandardMaterial({ color:0x11151c, roughness:1 }));
+  ceil.rotation.x = Math.PI/2; ceil.position.y = 3.6; scene.add(ceil);
+  const lampMat = new THREE.MeshBasicMaterial({ color:0xfffbe8 });
+  for (let x=-12; x<=12; x+=6) for (let z=-8; z<=8; z+=8) {
+    const lamp = new THREE.Mesh(new THREE.BoxGeometry(1.8,0.05,0.5), lampMat);
+    lamp.position.set(x, 3.55, z); scene.add(lamp);
+  }
+}
+// walls (south wall has door gap at center)
+const WALL_H = 3.6;
+addBox(ROOM.maxX-ROOM.minX, WALL_H, .3, 0, WALL_H/2, ROOM.minZ-.15, matWall, {occluder:true});
+addBox(.3, WALL_H, ROOM.maxZ-ROOM.minZ, ROOM.minX-.15, WALL_H/2, 0, matWall, {occluder:true});
+addBox(.3, WALL_H, ROOM.maxZ-ROOM.minZ, ROOM.maxX+.15, WALL_H/2, 0, matWall, {occluder:true});
+addBox(13, WALL_H, .3, -9.5, WALL_H/2, ROOM.maxZ+.15, matWall, {occluder:true});
+addBox(13, WALL_H, .3,  9.5, WALL_H/2, ROOM.maxZ+.15, matWall, {occluder:true});
+addBox(2.4, .8, .3, 0, WALL_H-.4, ROOM.maxZ+.15, matWall);
+// door frame glow
+const doorGlow = new THREE.Mesh(new THREE.BoxGeometry(6, .06, .1), new THREE.MeshBasicMaterial({color:0x4ade80}));
+doorGlow.position.set(0, .03, ROOM.maxZ-.2); scene.add(doorGlow);
+const exitSign = new THREE.Mesh(new THREE.BoxGeometry(2.4,.5,.1), new THREE.MeshBasicMaterial({color:0x22c55e}));
+exitSign.position.set(0, 3.1, ROOM.maxZ-.3); scene.add(exitSign);
+
+/* ================= SHELVES ================= */
+function makeLabelTexture(name, price, bg, fg='#111') {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0,0,256,256);
+  g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(0,0,256,54);
+  g.fillStyle = fg; g.font = '900 34px Arial'; g.textAlign = 'center';
+  g.fillText(name, 128, 130, 230);
+  g.fillStyle = '#fff'; g.fillRect(48, 165, 160, 52);
+  g.fillStyle = '#111'; g.font = '900 40px Arial';
+  g.fillText('$' + price.toFixed(2), 128, 205);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+const PRODUCT_TYPES = [
+  { name:'Coca-Cola', price:2.5,  bg:'#e02b20', shape:'cylinder', r:.09, h:.30 },
+  { name:'Pepsi',     price:2.3,  bg:'#1258a7', shape:'cylinder', r:.09, h:.30 },
+  { name:'Sprite',    price:2.1,  bg:'#1e9e4a', shape:'cylinder', r:.09, h:.30 },
+  { name:'Pringles',  price:3.4,  bg:'#c8102e', shape:'cylinder', r:.10, h:.34 },
+  { name:'Кофе',      price:4.5,  bg:'#4b2e1e', shape:'cylinder', r:.10, h:.24 },
+  { name:'Lay\'s',    price:1.8,  bg:'#f6c700', shape:'box', w:.26, h:.32, d:.10 },
+  { name:'Чипсы',     price:1.9,  bg:'#0ea5e9', shape:'box', w:.26, h:.30, d:.10 },
+  { name:'Snickers',  price:1.2,  bg:'#5b3a1a', shape:'box', w:.18, h:.22, d:.06 },
+  { name:'Milka',     price:1.5,  bg:'#7b3fa0', shape:'box', w:.20, h:.18, d:.06 },
+  { name:'Молоко',    price:2.0,  bg:'#f4f6f8', shape:'box', w:.16, h:.30, d:.16 },
+  { name:'Сок',       price:2.2,  bg:'#f97316', shape:'box', w:.14, h:.30, d:.14 },
+  { name:'Доширак',   price:1.1,  bg:'#dc2626', shape:'box', w:.16, h:.24, d:.16 },
+];
+for (const p of PRODUCT_TYPES) {
+  const tex = makeLabelTexture(p.name, p.price, p.bg, (p.bg==='#f6c700'||p.bg==='#f4f6f8') ? '#111' : '#fff');
+  const base = new THREE.MeshStandardMaterial({ map:tex, roughness:.45, metalness:.05 });
+  p.material = base;
+  p.geo = p.shape === 'cylinder'
+    ? new THREE.CylinderGeometry(p.r, p.r, p.h, 14)
+    : new THREE.BoxGeometry(p.w, p.h, p.d);
+}
+
+function spawnProduct(type, x, y, z, rotY) {
+  const m = new THREE.Mesh(type.geo, type.material);
+  m.position.set(x, y + type.h/2 + .001, z);
+  m.rotation.y = rotY + (Math.random()-.5)*.3;
+  m.userData = { type, alive:true };
+  scene.add(m);
+  interactables.push(m);
+  return m;
+}
+
+const SHELF_LEVELS = [0.45, 0.95, 1.45];
+
+function buildGondola(cx, cz) {
+  const L = 14, group = new THREE.Group();
+  group.position.set(cx, 0, cz); group.rotation.y = Math.PI/2; // length along Z
+  // base + back
+  const base = new THREE.Mesh(new THREE.BoxGeometry(L, .12, 1.1), matShelf);
+  base.position.y = .06; base.castShadow = true; base.receiveShadow = true; group.add(base);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(L, 2.1, .08), matDark);
+  back.position.y = 1.1; group.add(back);
+  for (const h of SHELF_LEVELS) {
+    const board = new THREE.Mesh(new THREE.BoxGeometry(L, .05, .46), matBoard);
+    board.position.set(0, h, .29); board.castShadow = true; board.receiveShadow = true; group.add(board);
+    const board2 = board.clone(); board2.position.z = -.29; group.add(board2);
+  }
+  const top = new THREE.Mesh(new THREE.BoxGeometry(L, .06, 1.1), matShelf);
+  top.position.y = 1.95; top.castShadow = true; group.add(top);
+  scene.add(group);
+  // occluder box for LOS (world aligned along Z)
+  const occ = addBox(1.1, 2.1, L, cx, 1.05, cz, new THREE.MeshBasicMaterial({visible:false}), {occluder:true});
+  occ.castShadow = occ.receiveShadow = false;
+  colliders.push({ minX:cx-.55, maxX:cx+.55, minZ:cz-L/2, maxZ:cz+L/2 });
+  // products
+  const half = L/2 - .8;
+  for (const side of [1,-1]) {
+    for (const h of SHELF_LEVELS) {
+      for (let x=-half; x<=half; x+=1.05) {
+        if (Math.random() < .72) {
+          const t = PRODUCT_TYPES[(Math.random()*PRODUCT_TYPES.length)|0];
+          const lx = x + (Math.random()-.5)*.2;
+          const wx = cx + side*.30, wz = cz + lx;
+          const rot = side > 0 ? -Math.PI/2 : Math.PI/2;
+          spawnProduct(t, wx, h + .03, wz, rot);
+        }
+      }
+    }
+  }
+}
+
+function buildWallShelf(x, z, rotY, length) {
+  const group = new THREE.Group();
+  group.position.set(x, 0, z); group.rotation.y = rotY; // local +Z faces store
+  const base = new THREE.Mesh(new THREE.BoxGeometry(length, .12, .55), matShelf);
+  base.position.set(0, .06, -.05); base.receiveShadow = true; group.add(base);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(length, 2.1, .08), matDark);
+  back.position.set(0, 1.1, -.28); group.add(back);
+  for (const h of SHELF_LEVELS) {
+    const board = new THREE.Mesh(new THREE.BoxGeometry(length, .05, .5), matBoard);
+    board.position.set(0, h, -.02); board.receiveShadow = true; group.add(board);
+  }
+  const top = new THREE.Mesh(new THREE.BoxGeometry(length, .06, .55), matShelf);
+  top.position.y = 1.95; group.add(top);
+  scene.add(group);
+  // world-space occluder & collider
+  const cos = Math.abs(Math.cos(rotY)), sin = Math.abs(Math.sin(rotY));
+  const wLen = length*cos, dLen = length*sin;
+  const ccx = x + Math.sin(rotY+Math.PI)*(-.3)*0; // center approx at x,z shifted back a bit
+  const backX = x - Math.sin(rotY)*.3*0, backZ = z;
+  const bx = x + (rotY===0 ? 0 : 0), bz = z;
+  const occ = addBox(wLen, 2.1, dLen, x, 1.05, z, new THREE.MeshBasicMaterial({visible:false}), {occluder:true});
+  occ.castShadow = occ.receiveShadow = false;
+  const ex = wLen/2, ez = dLen/2;
+  colliders.push({ minX:x-ex, maxX:x+ex, minZ:z-ez, maxZ:z+ez });
+  const half = length/2 - .8;
+  for (const h of SHELF_LEVELS) {
+    for (let s=-half; s<=half; s+=1.05) {
+      if (Math.random() < .72) {
+        const t = PRODUCT_TYPES[(Math.random()*PRODUCT_TYPES.length)|0];
+        const px = x + Math.cos(rotY)*s;
+        const pz = z - Math.sin(rotY)*s;
+        const fx = x + Math.sin(rotY)*.22, fz = z + Math.cos(rotY)*.22;
+        const rot = rotY + Math.PI/2;
+        spawnProduct(t, px + (fx-x)*0 + Math.sin(rotY)*.2, h + .03, pz + Math.cos(rotY)*.2, rot);
+      }
+    }
+  }
+}
+
+buildGondola(-8, 0);
+buildGondola(0, 0);
+buildGondola(8, 0);
+buildWallShelf(ROOM.minX+.42, 0, -Math.PI/2, 18);   // faces +X
+buildWallShelf(ROOM.maxX-.42, 0,  Math.PI/2, 18);   // faces -X
+buildWallShelf(-8,  ROOM.minZ+.42, 0, 12);          // faces +Z
+buildWallShelf(8,   ROOM.minZ+.42, 0, 12);
+
+/* checkout counter */
+addBox(3.4, 1.0, 1.2, 6.5, .5, 8.6, matShelf, {cast:true});
+colliders.push({ minX:4.8, maxX:8.2, minZ:8.0, maxZ:9.2 });
+const register = addBox(.6,.4,.5, 6.5, 1.2, 8.6, matDark, {cast:true});
+
+/* sell zone visual */
+const sellZone = new THREE.Mesh(new THREE.RingGeometry(1.2, 2.2, 40), new THREE.MeshBasicMaterial({ color:0x22c55e, transparent:true, opacity:.35, side:THREE.DoubleSide }));
+sellZone.rotation.x = -Math.PI/2; sellZone.position.set(0, .01, 8.8); scene.add(sellZone);
+
+/* ================= GUARD ================= */
+const guard = new THREE.Group();
+{
+  const uniform = new THREE.MeshStandardMaterial({ color:0x1e3a5f, roughness:.7 });
+  const skin = new THREE.MeshStandardMaterial({ color:0xd9a066, roughness:.8 });
+  const legs = new THREE.Mesh(new THREE.BoxGeometry(.5,.8,.3), uniform); legs.position.y = .4;
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(.6,.7,.35), uniform); torso.position.y = 1.15; torso.castShadow = true;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.19, 16, 12), skin); head.position.y = 1.68;
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(.21,.22,.1,16), matDark); cap.position.y = 1.82;
+  const badge = new THREE.Mesh(new THREE.BoxGeometry(.1,.1,.02), new THREE.MeshStandardMaterial({ color:0xfbbf24, metalness:.8, roughness:.3 }));
+  badge.position.set(.18, 1.25, .19);
+  guard.add(legs, torso, head, cap, badge);
+}
+scene.add(guard);
+
+const visionCone = new THREE.Mesh(
+  new THREE.ConeGeometry(4.2, 8, 26, 1, true),
+  new THREE.MeshBasicMaterial({ color:0xfacc15, transparent:true, opacity:.14, side:THREE.DoubleSide, depthWrite:false })
+);
+visionCone.geometry.translate(0, -4, 0);
+visionCone.rotation.x = -Math.PI/2;
+visionCone.position.y = 1.6;
+guard.add(visionCone);
+
+const waypoints = [
+  [-12.5,-6],[-12.5,6],[-4,6],[-4,-6],[4,-6],[4,6],[12.5,6],[12.5,-6],[0,6.5],[-6,8.5]
+];
+let wpIndex = 0, wpPause = 0;
+
+/* ================= PLAYER ================= */
+const player = {
+  pos: new THREE.Vector3(0, 1.6, 10.2),
+  yaw: Math.PI, pitch: 0,
+  bag: [], money: 0,
+  suspicion: 0,
+  stealing: 0,      // timestamp of last steal action
+  lastSeenAt: -99,
+};
+const GOAL = 200;
+const BAG_CAP = 10;
+const PLAYER_SPEED = 3.2;
+
+function playerAABBsOverlap(x, z) {
+  for (const c of colliders) {
+    if (x > c.minX-.32 && x < c.maxX+.32 && z > c.minZ-.32 && z < c.maxZ+.32) return true;
+  }
+  return false;
+}
+function moveWithCollision(pos, dx, dz, r=.32) {
+  let nx = pos.x + dx;
+  if (!playerAABBsOverlap(nx, pos.z)) pos.x = nx;
+  let nz = pos.z + dz;
+  if (!playerAABBsOverlap(pos.x, nz)) pos.z = nz;
+  pos.x = Math.max(ROOM.minX+.4, Math.min(ROOM.maxX-.4, pos.x));
+  pos.z = Math.max(ROOM.minZ+.4, Math.min(ROOM.maxZ-.4, pos.z));
+}
+
+/* ================= CONTROLS ================= */
+const input = { joy:{x:0,y:0,active:false,id:null,bx:0,by:0}, look:{id:null,lx:0,ly:0} };
+const keys = {};
+const joyBase = document.getElementById('joyBase'), joyStick = document.getElementById('joyStick');
+
+function onTouchStart(e) {
+  for (const t of e.changedTouches) {
+    if (t.target.closest('button')) continue;
+    if (t.clientX < innerWidth*.45 && !input.joy.active) {
+      input.joy.active = true; input.joy.id = t.identifier;
+      input.joy.bx = t.clientX; input.joy.by = t.clientY;
+      joyBase.style.display = joyStick.style.display = 'block';
+      joyBase.style.left = (t.clientX-60)+'px'; joyBase.style.top = (t.clientY-60)+'px';
+      joyStick.style.left = (t.clientX-27)+'px'; joyStick.style.top = (t.clientY-27)+'px';
+    } else if (input.look.id === null) {
+      input.look.id = t.identifier; input.look.lx = t.clientX; input.look.ly = t.clientY;
+    }
+  }
+}
+function onTouchMove(e) {
+  e.preventDefault();
+  for (const t of e.changedTouches) {
+    if (t.identifier === input.joy.id) {
+      let dx = t.clientX - input.joy.bx, dy = t.clientY - input.joy.by;
+      const len = Math.hypot(dx,dy), max = 55;
+      if (len > max) { dx = dx/len*max; dy = dy/len*max; }
+      input.joy.x = dx/max; input.joy.y = dy/max;
+      joyStick.style.left = (input.joy.bx+dx-27)+'px'; joyStick.style.top = (input.joy.by+dy-27)+'px';
+    } else if (t.identifier === input.look.id) {
+      player.yaw   -= (t.clientX - input.look.lx)*.0045;
+      player.pitch -= (t.clientY - input.look.ly)*.0045;
+      player.pitch = Math.max(-1.2, Math.min(1.2, player.pitch));
+      input.look.lx = t.clientX; input.look.ly = t.clientY;
+    }
+  }
+}
+function onTouchEnd(e) {
+  for (const t of e.changedTouches) {
+    if (t.identifier === input.joy.id) {
+      input.joy.active = false; input.joy.id = null; input.joy.x = input.joy.y = 0;
+      joyBase.style.display = joyStick.style.display = 'none';
+    }
+    if (t.identifier === input.look.id) input.look.id = null;
+  }
+}
+addEventListener('touchstart', onTouchStart, {passive:false});
+addEventListener('touchmove', onTouchMove, {passive:false});
+addEventListener('touchend', onTouchEnd);
+addEventListener('touchcancel', onTouchEnd);
+
+// desktop
+let mouseDown = false;
+addEventListener('mousedown', e => { mouseDown = true; });
+addEventListener('mouseup',   () => { mouseDown = false; });
+addEventListener('mousemove', e => {
+  if (!mouseDown) return;
+  player.yaw   -= e.movementX*.003;
+  player.pitch -= e.movementY*.003;
+  player.pitch = Math.max(-1.2, Math.min(1.2, player.pitch));
+});
+addEventListener('keydown', e => { keys[e.code] = true; if (e.code==='KeyE') tryTake(); if (e.code==='KeyF') trySell(); });
+addEventListener('keyup',   e => { keys[e.code] = false; });
+
+/* ================= SOUND ================= */
+let audioCtx = null;
+function beep(freq, dur=.12, type='square', gain=.08, slide=0) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    if (slide) o.frequency.linearRampToValueAtTime(freq+slide, audioCtx.currentTime+dur);
+    g.gain.value = gain;
+    g.gain.exponentialRampToValueAtTime(.001, audioCtx.currentTime+dur);
+    o.connect(g).connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime+dur);
+  } catch(e){}
+}
+
+/* ================= UI HELPERS ================= */
+const $ = id => document.getElementById(id);
+const toastEl = $('toast');
+let toastTimer = null;
+function toast(msg, ms=1600) {
+  toastEl.textContent = msg; toastEl.style.opacity = 1;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> toastEl.style.opacity = 0, ms);
+}
+function updateHUD() {
+  $('moneyVal').textContent = player.money.toFixed(2);
+  $('goalVal').textContent = GOAL;
+  const bagVal = player.bag.reduce((s,i)=>s+i.price, 0);
+  $('bagVal').textContent = '$'+bagVal.toFixed(2);
+  $('bagCount').textContent = player.bag.length;
+  const sw = $('suspicionWrap');
+  sw.style.display = player.suspicion > 1 ? 'block' : 'none';
+  const f = $('suspicionFill');
+  f.style.width = Math.min(100, player.suspicion)+'%';
+  f.style.background = player.suspicion > 60 ? '#ef4444' : '#facc15';
+}
+
+/* ================= INTERACTION ================= */
+const raycaster = new THREE.Raycaster();
+let targetProduct = null;
+
+function findTarget() {
+  raycaster.setFromCamera(new THREE.Vector2(0,0), camera);
+  raycaster.far = 2.6;
+  const visible = interactables.filter(m => m.userData.alive);
+  const hits = raycaster.intersectObjects(visible, false);
+  return hits.length ? hits[0].object : null;
+}
+
+function tryTake() {
+  if (!running) return;
+  const t = targetProduct;
+  if (!t) return;
+  const type = t.userData.type;
+  t.userData.alive = false; t.visible = false;
+  respawnQueue.push({ mesh:t, at: elapsed + 28 });
+  player.bag.push({ name:type.name, price:type.price });
+  player.stealing = elapsed;
+  beep(880, .07, 'triangle', .06);
+  toast(`+ ${type.name} ($${type.price.toFixed(2)})`);
+  updateHUD();
+}
+
+const respawnQueue = [];
+
+function inSellZone() {
+  return Math.hypot(player.pos.x, player.pos.z - 8.8) < 2.2;
+}
+function trySell() {
+  if (!running || !inSellZone() || !player.bag.length) return;
+  const sum = player.bag.reduce((s,i)=>s+i.price, 0);
+  player.money += sum;
+  player.bag = [];
+  player.suspicion = Math.max(0, player.suspicion - 40);
+  beep(660,.09,'sine',.09); setTimeout(()=>beep(990,.14,'sine',.09), 90);
+  toast(`Сдано на кассе: +$${sum.toFixed(2)}!`, 2000);
+  if (player.money >= GOAL) endGame(true);
+  updateHUD();
+}
+
+$('btnTake').addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); tryTake(); }, {passive:false});
+$('btnTake').addEventListener('click', e => { e.stopPropagation(); tryTake(); });
+$('btnSell').addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); trySell(); }, {passive:false});
+$('btnSell').addEventListener('click', e => { e.stopPropagation(); trySell(); });
+
+/* ================= GUARD AI ================= */
+const guardState = { mode:'patrol', lastSeen:new THREE.Vector3(), loseTimer:0 };
+const tmpV = new THREE.Vector3(), tmpV2 = new THREE.Vector3();
+
+function guardSeesPlayer() {
+  const d = tmpV.copy(player.pos).sub(guard.position); d.y = 0;
+  const dist = d.length();
+  if (dist > 9) return false;
+  const facing = tmpV2.set(Math.sin(guard.rotation.y), 0, Math.cos(guard.rotation.y));
+  const dot = d.normalize().dot(facing);
+  const halfAngle = player.stealing > elapsed - .4 ? Math.PI : 0.62; // wide while stealing
+  if (dot < Math.cos(halfAngle)) return false;
+  // occlusion ray
+  raycaster.set(new THREE.Vector3(guard.position.x, 1.5, guard.position.z),
+                new THREE.Vector3(player.pos.x-guard.position.x, 0, player.pos.z-guard.position.z).normalize());
+  raycaster.far = dist;
+  return raycaster.intersectObjects(occluders, false).length === 0;
+}
+
+function updateGuard(dt) {
+  const sees = guardSeesPlayer();
+  const hasBag = player.bag.length > 0;
+  const justStole = elapsed - player.stealing < 1.5;
+
+  if (sees && (hasBag || justStole)) {
+    player.lastSeenAt = elapsed;
+    guardState.lastSeen.copy(player.pos);
+    const close = guard.position.distanceTo(player.pos);
+    let rate = 0;
+    if (justStole) rate += 90;
+    if (hasBag) rate += close < 4 ? 34 : close < 7 ? 18 : 8;
+    rate += player.bag.length * 3;
+    player.suspicion += rate * dt;
+    if (player.suspicion >= 100) { endGame(false); return; }
+    if (player.suspicion > 35 && guardState.mode !== 'chase') {
+      guardState.mode = 'chase';
+      visionCone.material.color.set(0xef4444);
+      visionCone.material.opacity = .22;
+      beep(300, .5, 'sawtooth', .1, 400);
+      toast('ОХРАННИК ТЕБЯ ЗАМЕТИЛ! БЕГИ!', 1800);
+    }
+  } else {
+    player.suspicion = Math.max(0, player.suspicion - 12*dt);
+    if (guardState.mode === 'chase' && elapsed - player.lastSeenAt > 3.5) {
+      guardState.mode = 'patrol';
+      visionCone.material.color.set(0xfacc15);
+      visionCone.material.opacity = .14;
+      toast('Ты ушёл от погони...', 1500);
+    }
+  }
+
+  let tx, tz, speed;
+  if (guardState.mode === 'chase') {
+    if (sees || elapsed - player.lastSeenAt < 1) guardState.lastSeen.copy(player.pos);
+    tx = guardState.lastSeen.x; tz = guardState.lastSeen.z; speed = 3.6;
+    const d = Math.hypot(tx-guard.position.x, tz-guard.position.z);
+    if (d < 1.1) { endGame(false); return; }
+  } else {
+    const wp = waypoints[wpIndex];
+    tx = wp[0]; tz = wp[1]; speed = 1.7;
+    if (Math.hypot(tx-guard.position.x, tz-guard.position.z) < .6) {
+      wpPause += dt;
+      if (wpPause > 1.6) { wpPause = 0; wpIndex = (wpIndex+1)%waypoints.length; }
+      tx = guard.position.x; tz = guard.position.z; speed = 0;
+    }
+  }
+
+  const dx = tx - guard.position.x, dz = tz - guard.position.z;
+  const dist = Math.hypot(dx, dz);
+  if (dist > .05 && speed > 0) {
+    const step = Math.min(speed*dt, dist);
+    let nx = guard.position.x + dx/dist*step;
+    let nz = guard.position.z + dz/dist*step;
+    // guard collision (slide)
+    if (playerAABBsOverlap(nx, guard.position.z)) nx = guard.position.x;
+    if (playerAABBsOverlap(guard.position.x, nz)) nz = guard.position.z;
+    guard.position.x = nx; guard.position.z = nz;
+    const targetRot = Math.atan2(dx, dz);
+    let diff = targetRot - guard.rotation.y;
+    while (diff > Math.PI) diff -= Math.PI*2;
+    while (diff < -Math.PI) diff += Math.PI*2;
+    guard.rotation.y += diff * Math.min(1, dt*8);
+  }
+  guard.position.y = Math.sin(elapsed*10) * .015; // walk bob
+}
+
+/* ================= GAME FLOW ================= */
+let running = false, elapsed = 0;
+
+function endGame(won) {
+  running = false;
+  const es = $('endScreen');
+  es.classList.add(won ? 'won' : 'lost');
+  es.style.display = 'flex';
+  $('endTitle').textContent = won ? 'УСПЕХ!' : 'ПОЙМАЛИ!';
+  $('endStats').textContent = `Заработано: $${player.money.toFixed(2)}`;
+  $('endText').textContent = won
+    ? 'Ты набил цель и ушёл незамеченным. Легенда района.'
+    : 'Охранник заломил тебе руку и вызвал полицию. Товар изъят.';
+  beep(won ? 880 : 120, .6, won ? 'sine' : 'sawtooth', .12, won ? 400 : -60);
+}
+$('btnRestart').addEventListener('click', () => location.reload());
+$('btnStart').addEventListener('click', () => {
+  $('startScreen').style.display = 'none';
+  running = true;
+  beep(520,.1,'sine',.08); setTimeout(()=>beep(780,.12,'sine',.08),110);
+  updateHUD();
+});
+
+/* ================= LOOP ================= */
+const clock = new THREE.Clock();
+const fwd = new THREE.Vector3(), right = new THREE.Vector3();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), .05);
+  if (running) elapsed += dt;
+
+  if (running) {
+    // movement
+    let ix = input.joy.x, iz = input.joy.y;
+    if (keys['KeyW']||keys['ArrowUp'])    iz -= 1;
+    if (keys['KeyS']||keys['ArrowDown'])  iz += 1;
+    if (keys['KeyA']||keys['ArrowLeft'])  ix -= 1;
+    if (keys['KeyD']||keys['ArrowRight']) ix += 1;
+    const len = Math.hypot(ix,iz);
+    if (len > 1) { ix/=len; iz/=len; }
+    fwd.set(-Math.sin(player.yaw), 0, -Math.cos(player.yaw));
+    right.set(Math.cos(player.yaw), 0, -Math.sin(player.yaw));
+    moveWithCollision(player.pos, (fwd.x*(-iz) + right.x*ix) * PLAYER_SPEED*dt,
+                                   (fwd.z*(-iz) + right.z*ix) * PLAYER_SPEED*dt);
+
+    // camera
+    camera.position.copy(player.pos);
+    camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
+
+    // target product
+    const t = findTarget();
+    if (t !== targetProduct) {
+      if (targetProduct) targetProduct.material.emissive?.setHex(0);
+      targetProduct = t;
+      if (t && t.material.emissive) t.material.emissive.setHex(0x333311);
+    }
+    const btn = $('btnTake');
+    btn.style.display = targetProduct ? 'flex' : 'none';
+    btn.classList.toggle('disabled', false);
+    $('btnSell').style.display = (inSellZone() && player.bag.length) ? 'flex' : 'none';
+
+    // respawns
+    for (let i = respawnQueue.length-1; i >= 0; i--) {
+      if (elapsed >= respawnQueue[i].at) {
+        respawnQueue[i].mesh.userData.alive = true;
+        respawnQueue[i].mesh.visible = true;
+        respawnQueue.splice(i,1);
+      }
+    }
+
+    updateGuard(dt);
+    updateHUD();
+  } else {
+    camera.position.copy(player.pos);
+    camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
+  }
+
+  renderer.render(scene, camera);
+}
+
+/* init guard position */
+guard.position.set(0, 0, -4);
+updateHUD();
+$('loading').style.display = 'none';
+animate();
+</script>
+</body>
+</html>
