@@ -228,9 +228,9 @@
       <div class="edNote" id="spLeft"></div>
     </div>
   </div>
-  <div id="verBadge">HEIST4D · v2.4 · SAVED CITY BUILD</div>
+  <div id="verBadge">HEIST4D · v2.5 · MENU FIRST + CITY RING</div>
   <div id="saveInfo"></div>
-  <button class="big" id="btnStart">НАЧАТЬ ИГРУ</button>
+  <button class="big" id="btnStart" disabled>НАЧАТЬ ИГРУ</button>
   <button id="btnReset">Сбросить прогресс</button>
   <button id="btnAdminOpen">⚙ Админ-панель</button>
 </div>
@@ -304,6 +304,9 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+/* v2.5 МЕНЮ-ПЕРВОЕ: мир строится после показа меню */
+function bootWorld() {
 
 /* ============ CORE ============ */
 const scene = new THREE.Scene();
@@ -434,25 +437,60 @@ function loadSave() {
   } catch(e) { return null; }
 }
 
+/* ============ v2.5 ТЕКСТУРЫ (процедурные canvas) ============ */
+function noiseTex(base, dark, light, scale, rep) {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = base; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 8000; i++) {
+    g.fillStyle = Math.random() < .5 ? dark : light;
+    g.globalAlpha = .1 + Math.random() * .2;
+    const s = scale * (.5 + Math.random());
+    g.fillRect(Math.random() * 256, Math.random() * 256, s, s);
+  }
+  g.globalAlpha = 1;
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+function tileTex(base, line, n) {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = base; g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = line; g.lineWidth = 2;
+  const step = 256 / n;
+  for (let i = 0; i <= n; i++) {
+    g.beginPath(); g.moveTo(i * step, 0); g.lineTo(i * step, 256); g.stroke();
+    g.beginPath(); g.moveTo(0, i * step); g.lineTo(256, i * step); g.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 6);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const texWall = noiseTex('#ffffff', '#d9d5cd', '#ffffff', 2, 2);
+const texRoof = noiseTex('#ffffff', '#cfcac3', '#ffffff', 2, 3);
+
 /* ============ MATERIALS ============ */
 const M = {
-  road:   new THREE.MeshStandardMaterial({ color:0x1c1f26, roughness:.38, metalness:.22 }),
-  asphalt:new THREE.MeshStandardMaterial({ color:0x23262d, roughness:.6, metalness:.12 }),
+  road:   new THREE.MeshStandardMaterial({ map: noiseTex('#1c1f26','#15171c','#262a31',2,16), roughness:.38, metalness:.22 }),
+  asphalt:new THREE.MeshStandardMaterial({ map: noiseTex('#23262d','#1b1e23','#2c3038',2,10), roughness:.6, metalness:.12 }),
   line:   new THREE.MeshBasicMaterial({ color:0xd8c66a }),
-  walk:   new THREE.MeshStandardMaterial({ color:0x3a4048, roughness:.9 }),
-  grass:  new THREE.MeshStandardMaterial({ color:0x14231a, roughness:1 }),
-  wallP:  [0x8f8a80, 0x9a8f7a, 0x7f8578, 0x8a7f72].map(c => new THREE.MeshStandardMaterial({ color:c, roughness:.9 })),
+  walk:   new THREE.MeshStandardMaterial({ map: noiseTex('#3a4048','#30353c','#464d56',2,10), roughness:.9 }),
+  grass:  new THREE.MeshStandardMaterial({ map: noiseTex('#14231a','#0f1c14','#1c2f23',3,26), roughness:1 }),
+  wallP:  [0x8f8a80, 0x9a8f7a, 0x7f8578, 0x8a7f72].map(c => new THREE.MeshStandardMaterial({ color:c, roughness:.9, map: texWall })),
   richWall: new THREE.MeshStandardMaterial({ color:0xd9d4c8, roughness:.55 }),
   shopWall: new THREE.MeshStandardMaterial({ color:0x2b3340, roughness:.6, metalness:.15 }),
   bankWall: new THREE.MeshStandardMaterial({ color:0x8d8a80, roughness:.5, metalness:.1 }),
-  roofP:  [0x4a3128, 0x2e3440, 0x3d2f3f, 0x27343a].map(c => new THREE.MeshStandardMaterial({ color:c, roughness:.8 })),
+  roofP:  [0x4a3128, 0x2e3440, 0x3d2f3f, 0x27343a].map(c => new THREE.MeshStandardMaterial({ color:c, roughness:.8, map: texRoof })),
   door:   new THREE.MeshStandardMaterial({ color:0x5b3a1e, roughness:.7 }),
   richDoor: new THREE.MeshStandardMaterial({ color:0x3a2a18, roughness:.4, metalness:.2 }),
   shopDoor: new THREE.MeshStandardMaterial({ color:0x37404f, roughness:.35, metalness:.5 }),
   glass:  new THREE.MeshStandardMaterial({ color:0x9fd8ff, roughness:.08, metalness:.45, transparent:true, opacity:.25, side:THREE.DoubleSide }),
-  floorIn:new THREE.MeshStandardMaterial({ color:0x6b5233, roughness:.8 }),
-  floorRich:new THREE.MeshStandardMaterial({ color:0x9a8266, roughness:.4, metalness:.05 }),
-  floorShop:new THREE.MeshStandardMaterial({ color:0x39404d, roughness:.18, metalness:.2 }),
+  floorIn:new THREE.MeshStandardMaterial({ map: tileTex('#6b5233','#52402a',6), roughness:.8 }),
+  floorRich:new THREE.MeshStandardMaterial({ map: tileTex('#9a8266','#7d674e',8), roughness:.4, metalness:.05 }),
+  floorShop:new THREE.MeshStandardMaterial({ map: tileTex('#39404d','#2a3039',8), roughness:.18, metalness:.2 }),
   sofa:   new THREE.MeshStandardMaterial({ color:0x51405c, roughness:.9 }),
   table:  new THREE.MeshStandardMaterial({ color:0x4a3524, roughness:.8 }),
   tvstand:new THREE.MeshStandardMaterial({ color:0x22262c, roughness:.6 }),
@@ -463,8 +501,8 @@ const M = {
   tire:   new THREE.MeshStandardMaterial({ color:0x0c0d10, roughness:.95 }),
   glassCar:new THREE.MeshStandardMaterial({ color:0x1a2a3a, roughness:.15, metalness:.6 }),
   skin:   new THREE.MeshStandardMaterial({ color:0xd9a066, roughness:.8 }),
-  marketM:new THREE.MeshStandardMaterial({ color:0x4a2c2c, roughness:.85 }),
-  concrete:new THREE.MeshStandardMaterial({ color:0x6a6f76, roughness:.95 }),
+  marketM:new THREE.MeshStandardMaterial({ map: noiseTex('#4a2c2c','#3c2323','#583636',2,6), roughness:.85 }),
+  concrete:new THREE.MeshStandardMaterial({ map: noiseTex('#6a6f76','#5b6066','#777c83',2,8), roughness:.95 }),
   containerOpen: new THREE.MeshStandardMaterial({ color:0x1a1d22, roughness:.9 }),
   alarmOff: new THREE.MeshBasicMaterial({ color:0x551111 }),
   alarmOn:  new THREE.MeshBasicMaterial({ color:0xff2222 }),
@@ -791,6 +829,55 @@ Object.assign(LOOT_DB, {
   'Сахарная вата (пром)': { price:90, size:[.2,.24,.2], col:'#fbcfe8' },
   'Конфеты ручной работы': { price:400, size:[.16,.1,.12], col:'#be123c' },
   'Тирамису (торт)': { price:350, size:[.2,.1,.2], col:'#78350f' },
+  'Смартфон Pro (витрина)': { price:2400, size:[.16,.3,.05], col:'#1e293b' },
+  'Склад телефонов (паллета)': { price:3800, size:[.5,.3,.4], col:'#334155' },
+  'Умные часы (витрина)': { price:1500, size:[.14,.1,.08], col:'#0f172a' },
+  'Планшет (новый)': { price:1300, size:[.24,.2,.04], col:'#475569' },
+  'Наушники TWS (палка)': { price:700, size:[.14,.2,.14], col:'#e2e8f0' },
+  'Флешки (коробка)': { price:450, size:[.2,.1,.14], col:'#64748b' },
+  'GPS-ретранслятор': { price:2200, size:[.2,.24,.12], col:'#166534' },
+  'Стойка зарядных станций': { price:600, size:[.3,.4,.2], col:'#0e7490' },
+  'Кофе в зёрнах (мешок)': { price:400, size:[.3,.3,.2], col:'#7c4a21' },
+  'Капсулы (кейс)': { price:500, size:[.26,.14,.18], col:'#b91c1c' },
+  'Эспрессо-машина': { price:2200, size:[.3,.28,.24], col:'#1c1917' },
+  'Мельница промышленная': { price:900, size:[.2,.3,.2], col:'#57534e' },
+  'Чай улун (шкатулка)': { price:350, size:[.22,.1,.16], col:'#3f6212' },
+  'Сиропы (набор)': { price:250, size:[.2,.2,.14], col:'#9a3412' },
+  'Кассовый лоток': { price:650, size:[.26,.1,.2], col:'#4d7c0f' },
+  'Керамика ручной работы': { price:300, size:[.18,.2,.18], col:'#f59e0b' },
+  'Кроссовки лимитка': { price:1800, size:[.26,.1,.12], col:'#fb7185' },
+  'Сникер-коробка (скуп)': { price:900, size:[.26,.12,.16], col:'#f59e0b' },
+  'Баскетбольные (витрина)': { price:1200, size:[.26,.1,.12], col:'#ea580c' },
+  'Кроссовки ретро': { price:1400, size:[.26,.1,.12], col:'#eab308' },
+  'Футболка лимитка': { price:600, size:[.24,.06,.2], col:'#38bdf8' },
+  'Худи стрит': { price:550, size:[.24,.1,.2], col:'#111827' },
+  'Кепка (серия)': { price:300, size:[.2,.08,.18], col:'#0ea5e9' },
+  'Беговые термо': { price:700, size:[.26,.1,.12], col:'#22c55e' },
+  'Электрогитара (новая)': { price:1600, size:[.3,.1,.1], col:'#dc2626' },
+  'Бас-гитара': { price:1400, size:[.3,.1,.1], col:'#1e3a8a' },
+  'Синтезатор': { price:1900, size:[.4,.08,.18], col:'#171717' },
+  'Драм-машина': { price:1700, size:[.3,.08,.22], col:'#292524' },
+  'Микрофон студийный': { price:850, size:[.08,.24,.08], col:'#7f1d1d' },
+  'Винил (стойка)': { price:600, size:[.3,.3,.14], col:'#0f172a' },
+  'Наушники мониторные': { price:500, size:[.18,.14,.14], col:'#171717' },
+  'Усилитель ламповый': { price:2100, size:[.3,.26,.22], col:'#7c2d12' },
+  'DJ-пульт': { price:2300, size:[.4,.08,.2], col:'#312e81' },
+  'Видеокарта RTX 5090': { price:9500, size:[.28,.12,.06], col:'#22c55e' },
+  'Видеокарта RTX 4090': { price:6500, size:[.28,.12,.06], col:'#16a34a' },
+  'NVIDIA A100': { price:12000, size:[.26,.12,.06], col:'#38bdf8' },
+  'NVIDIA H100': { price:13500, size:[.26,.12,.06], col:'#0ea5e9' },
+  'Ryzen Threadripper 7980X': { price:8500, size:[.14,.08,.14], col:'#ef4444' },
+  'Core i9-14900KS': { price:4200, size:[.12,.06,.12], col:'#3b82f6' },
+  'AMD EPYC 9754': { price:11000, size:[.14,.08,.14], col:'#f97316' },
+  'Mac Studio M2 Ultra': { price:9000, size:[.2,.1,.2], col:'#9ca3af' },
+  'Оперативка DDR5 64GB': { price:2600, size:[.2,.06,.08], col:'#a855f7' },
+  'Материнка X670E': { price:2400, size:[.24,.04,.24], col:'#1e293b' },
+  'Материнка TRX50': { price:3800, size:[.26,.04,.26], col:'#334155' },
+  'SSD 4TB NVMe': { price:1400, size:[.16,.03,.06], col:'#eab308' },
+  'СЖО (водянка)': { price:1200, size:[.2,.2,.08], col:'#06b6d4' },
+  'Блок питания 1600W': { price:900, size:[.2,.1,.16], col:'#4b5563' },
+  'Монитор 8K': { price:4800, size:[.4,.26,.06], col:'#111827' },
+  'Серверная стойка': { price:7000, size:[.3,.5,.3], col:'#0f172a' },
   'Корона (реплика)':  { price:3500, size:[.2,.18,.2],   col:'#d4af37' },
   'Диван':             { price:300,  size:[1.4,.5,.6],   col:'#51405c' },
   'Кресло':            { price:220,  size:[.7,.5,.7],    col:'#6b4a6a' },
@@ -887,8 +974,8 @@ Object.assign(LOOT_DB, {
   'Инструменты (опт)':          { price:1200, size:[.5,.3,.35],    col:'#a16207' },
 });
 const CARGO = ['Электроника', 'Брендовая одежда', 'Элитный алкоголь', 'Смартфоны (партия)', 'Процессоры (партия)', 'Дизайнерская обувь', 'Контрабандный ящик', 'Армейский сухпаёк', 'Секретные чертежи', 'Медтехника (партия)', 'Автозапчасти (партия)', 'Коллекционный винил', 'Брендовые шубы', 'Инструменты (опт)', 'Ящик хрусталя', 'Партия часов'];
-const POOR_POOL = ['Телевизор','Ноутбук','Еда','Алкоголь','Мелкая электроника','Стул','Лампа','Ковёр','Микроволновка','Ваза','Утюг','Пылесос','Настенные часы','Консоль','Наушники','Колонка','Ретро-приставка','Гироскутер','Виниловый проигрыватель','Медкарты','Личные дела','Паспорта (пачка)'];
-const RICH_POOL = ['Rolex','Бриллиант','Картина (оригинал)','Видеокарта','ПК','Слиток золота','Люстра','Ваза','Сумка люкс','Антикварные часы','Парфюм','Икона','Скульптура','Платиновый слиток','Изумруд','Колье','Меховая шуба','Антикварная ваза','Самурайский меч','Слиток серебра','Икона в окладе','Коллекция винила','Документы фирмы','Флешка с базой'];
+const POOR_POOL = ['Телевизор','Ноутбук','Еда','Алкоголь','Мелкая электроника','Стул','Лампа','Ковёр','Микроволновка','Ваза','Утюг','Пылесос','Настенные часы','Консоль','Наушники','Колонка','Ретро-приставка','Гироскутер','Виниловый проигрыватель','Медкарты','Личные дела','Паспорта (пачка)','Кофе в зёрнах (мешок)','Кроссовки ретро','Наушники TWS (палка)','Винил (стойка)'];
+const RICH_POOL = ['Rolex','Бриллиант','Картина (оригинал)','Видеокарта','ПК','Слиток золота','Люстра','Ваза','Сумка люкс','Антикварные часы','Парфюм','Икона','Скульптура','Платиновый слиток','Изумруд','Колье','Меховая шуба','Антикварная ваза','Самурайский меч','Слиток серебра','Икона в окладе','Коллекция винила','Документы фирмы','Флешка с базой','DJ-пульт','Эспрессо-машина'];
 const DIG_LOOT = ['Старинная монета','Клад','Кости','Серебряный крест','Военный жетон','Золотая монета','Антикварные часы','Серебряный кубок','Слиток серебра'];
 
 /* ============ ЗДОРОВЬЕ / ОРУЖИЕ / ТРАВМЫ ============ */
@@ -1060,13 +1147,18 @@ const SHOP_POOLS = {
   guns: ['Пистолет (витрина)','Ружьё (новое)','Оптика прицельная','Ящик патронов 9мм','Ящик патронов 12к','Кобура кожаная','Нож охотничий','Бронежилет (витрина)','Ствол без номера'],
   toys: ['Приставка ретро (новая)','Машина на радиоуправлении','Дрон-игрушка','Набор LEGO (редкий)','Мягкая игрушка (большая)','Настольный хоккей','Кукла (коллекционная)','Пазл 5000'],
   sweet: ['Торт медовый','Шоколад (ящик)','Макаруны (бокс)','Сахарная вата (пром)','Конфеты ручной работы','Тирамису (торт)'],
+  phones: ['Смартфон Pro (витрина)','Склад телефонов (паллета)','Умные часы (витрина)','Планшет (новый)','Наушники TWS (палка)','Флешки (коробка)','GPS-ретранслятор','Стойка зарядных станций'],
+  coffee: ['Кофе в зёрнах (мешок)','Капсулы (кейс)','Эспрессо-машина','Мельница промышленная','Чай улун (шкатулка)','Сиропы (набор)','Кассовый лоток','Керамика ручной работы'],
+  sneakers: ['Кроссовки лимитка','Сникер-коробка (скуп)','Баскетбольные (витрина)','Кроссовки ретро','Футболка лимитка','Худи стрит','Кепка (серия)','Беговые термо'],
+  music: ['Электрогитара (новая)','Бас-гитара','Синтезатор','Драм-машина','Микрофон студийный','Винил (стойка)','Наушники мониторные','Усилитель ламповый','DJ-пульт'],
+  pcshop: ['Видеокарта RTX 5090','NVIDIA A100','NVIDIA H100','Ryzen Threadripper 7980X','Core i9-14900KS','AMD EPYC 9754','Mac Studio M2 Ultra','Видеокарта RTX 4090','Оперативка DDR5 64GB','Материнка TRX50','Монитор 8K','Серверная стойка'],
 };
-const SHOP_SIGNS = { tech: ['DNS — ТЕХНИКА', '#38bdf8'], jewel: ['ЮВЕЛИР', '#fbbf24'], bank: ['БАНК', '#4ade80'], super: ['СУПЕРМАРКЕТ', '#f97316'], auto: ['АВТОСАЛОН', '#e879f9'], pharm: ['АПТЕКА 24', '#22d3ee'], sport: ['СПОРТМАСТЕР', '#22c55e'], book: ['ЧИТАЙ-ГОРОД', '#a78bfa'], pet: ['ЗООМИР', '#2dd4bf'], autozap: ['АВТОЗАПЧАСТИ', '#f43f5e'], mebel: ['МЕБЕЛЬНЫЙ', '#d97706'], casino: ['КАЗИНО «ЗОЛОТАЯ ФИШКА»', '#fde047'], art: ['АУКЦИОННЫЙ ДОМ', '#c084fc'], pawn: ['ЛОМБАРД 24', '#fb923c'], hotel: ['ОТЕЛЬ «НЕОН»', '#34d399'], burger: ['БУРГЕРНАЙТ 24', '#f59e0b'], guns: ['СТВОЛ & ПАТРОН', '#ef4444'], toys: ['ИГРУШЕЧНЫЙ РАЙ', '#38bdf8'], sweet: ['СЛАДКИЙ НАЛЁТ', '#f472b6'] };
+const SHOP_SIGNS = { tech: ['DNS — ТЕХНИКА', '#38bdf8'], jewel: ['ЮВЕЛИР', '#fbbf24'], bank: ['БАНК', '#4ade80'], super: ['СУПЕРМАРКЕТ', '#f97316'], auto: ['АВТОСАЛОН', '#e879f9'], pharm: ['АПТЕКА 24', '#22d3ee'], sport: ['СПОРТМАСТЕР', '#22c55e'], book: ['ЧИТАЙ-ГОРОД', '#a78bfa'], pet: ['ЗООМИР', '#2dd4bf'], autozap: ['АВТОЗАПЧАСТИ', '#f43f5e'], mebel: ['МЕБЕЛЬНЫЙ', '#d97706'], casino: ['КАЗИНО «ЗОЛОТАЯ ФИШКА»', '#fde047'], art: ['АУКЦИОННЫЙ ДОМ', '#c084fc'], pawn: ['ЛОМБАРД 24', '#fb923c'], hotel: ['ОТЕЛЬ «НЕОН»', '#34d399'], burger: ['БУРГЕРНАЙТ 24', '#f59e0b'], guns: ['СТВОЛ & ПАТРОН', '#ef4444'], toys: ['ИГРУШЕЧНЫЙ РАЙ', '#38bdf8'], sweet: ['СЛАДКИЙ НАЛЁТ', '#f472b6'], phones: ['СОТОВЫЙ ЦЕНТР', '#a3e635'], coffee: ['КОФЕЙНЯ «ДЫМ»', '#e0a458'], sneakers: ['КРОССОВКИ ПРЕМИУМ', '#fb7185'], music: ['МУЗМАГАЗИН', '#818cf8'], pcshop: ['ПК-МАСТЕРСКАЯ «ЯДРО»', '#5eead4'] };
 function buildShop(bx, bz, kind) {
   const W = 24, D = 18, H = 4;
   const grp = new THREE.Group(); grp.position.set(bx, 0, bz); scene.add(grp);
   const wallMat = kind === 'bank' ? M.bankWall : M.shopWall;
-  const h = { group: grp, cx: bx, cz: bz, w: W, d: D, h: H, theme: kind, opened: false, alarmed: kind === 'bank' || kind === 'jewel' || kind === 'art' || kind === 'casino', alarmMesh: null, loot: [], exitPos: { x: bx, z: bz + 13 } };
+  const h = { group: grp, cx: bx, cz: bz, w: W, d: D, h: H, theme: kind, opened: false, alarmed: kind === 'bank' || kind === 'jewel' || kind === 'art' || kind === 'casino' || kind === 'pcshop', alarmMesh: null, loot: [], exitPos: { x: bx, z: bz + 13 } };
   houses.push(h);
   pushWorldBox(bx, bz, 0, 0, .04, 0, W, .06, D, M.floorShop, { parent: grp, noCollide: true });
   const dw = 1.6, segW = (W - dw) / 2;
@@ -1119,7 +1211,7 @@ function buildShop(bx, bz, kind) {
     h.vault = vault;
     spawnNPC(bx - 3, bz + 2, { hx: bx, hz: bz, hr: 11, guard: true, shirt: 0x1c1e26 });
     spawnNPC(bx + 5, bz - 3, { hx: bx, hz: bz, hr: 11, guard: true, shirt: 0x1c1e26 });
-  } else if (kind === 'jewel' || kind === 'art' || kind === 'guns') {
+  } else if (kind === 'jewel' || kind === 'art' || kind === 'guns' || kind === 'pcshop') {
     spawnNPC(bx, bz + 1, { hx: bx, hz: bz, hr: 12, guard: true, shirt: 0x1c1e26 });
   } else if (kind === 'auto') {
     for (const [dx, col] of [[-5, 0xd4af37], [5, 0xb91c1c]]) {
@@ -1315,9 +1407,29 @@ buildHouse(155, 0, 'rich');
 buildHouse(-155, 0, 'poor');
 buildApartment(-155, -60);
 buildApartment(155, 120);
+/* ============ v2.5 ВНЕШНЕЕ КОЛЬЦО ГОРОДА ============ */
+buildShop(0, 155, 'phones');
+buildShop(-60, 155, 'coffee');
+buildShop(60, 155, 'sneakers');
+buildShop(0, -155, 'music');
+buildHouse(155, 155, 'rich');
+buildHouse(-60, -155, 'rich');
+buildHouse(60, -155, 'rich');
+buildHouse(-155, 155, 'poor');
+buildApartment(90, 155);
+buildApartment(-90, 155);
+buildApartment(120, -155);
+buildApartment(-120, -155);
+buildWarehouse(155, -155);
+buildOffice(-155, -155);
+buildClub(90, -155);
+buildGas(-90, -155);
+buildGas(120, 155);
+buildOffice(-30, 155);
+buildShop(30, 155, 'pcshop');
 
 /* ============ ПРОЦЕДУРНЫЕ КВАРТИРНЫЕ ДОМА ============ */
-const APT_POOL = ['Телевизор','Ноутбук','Картина','Лампа','Айфон','Наличные','Электроника','Консоль','Брендовая одежда','Кольца','Личные дела','Паспорта (пачка)','Флешка с базой'];
+const APT_POOL = ['Телевизор','Ноутбук','Картина','Лампа','Айфон','Наличные','Электроника','Консоль','Брендовая одежда','Кольца','Личные дела','Паспорта (пачка)','Флешка с базой','Смартфон Pro (витрина)','Кроссовки лимитка','Электрогитара (новая)','Синтезатор'];
 function buildApartment(bx, bz) {
   const floors = 2 + ((R() * 5) | 0);
   const W = 14 + ((R() * 6) | 0), D = 12 + ((R() * 5) | 0), H = floors * 3;
@@ -3689,7 +3801,18 @@ updateStartUI();
 updateHUD();
 scene.traverse(o => { const m = o.material; if (m && m.envMapIntensity !== undefined && m.envMapIntensity === 1) m.envMapIntensity = .3; });
 $('loading').style.display = 'none';
+$('btnStart').disabled = false;
 animate();
+}
+setTimeout(bootWorld, 80);
+</script>
+<script>
+(function(){
+  var l = document.getElementById('loading');
+  if (l) l.style.display = 'none';
+  var b = document.getElementById('btnStart');
+  if (b) setTimeout(function(){ b.disabled = false; }, 6000);
+})();
 </script>
 </body>
 </html>
