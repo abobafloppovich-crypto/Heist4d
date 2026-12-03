@@ -109,6 +109,14 @@
   #btnFire:active { transform:scale(.92); }
   #btnReload { right:calc(112px + env(safe-area-inset-right)); bottom:calc(200px + env(safe-area-inset-bottom)); width:54px; height:54px; font-size:11px; background:radial-gradient(circle at 35% 30%, #94a3b8, #334155); }
   #btnJump { right:calc(30px + env(safe-area-inset-right)); bottom:calc(26px + env(safe-area-inset-bottom)); width:70px; height:70px; font-size:11px; background:radial-gradient(circle at 35% 30%, #60a5fa, #1e40af); }
+  #btnNitro { position:absolute; right:calc(112px + env(safe-area-inset-right)); bottom:calc(96px + env(safe-area-inset-bottom)); width:64px; height:64px; border-radius:50%; border:3px solid rgba(255,255,255,.35); color:#fff; font-weight:900; display:none; align-items:center; justify-content:center; text-align:center; pointer-events:auto; font-size:11px; text-transform:uppercase; background:radial-gradient(circle at 35% 30%, #fbbf24, #92400e); box-shadow:0 4px 18px rgba(0,0,0,.5); }
+  #btnNitro:active { transform:scale(.92); }
+  #btnPhone { position:absolute; right:calc(20px + env(safe-area-inset-right)); bottom:calc(150px + env(safe-area-inset-bottom)); width:54px; height:54px; border-radius:50%; border:3px solid rgba(255,255,255,.35); color:#fff; display:none; align-items:center; justify-content:center; pointer-events:auto; font-size:22px; background:radial-gradient(circle at 35% 30%, #60a5fa, #1e3a8a); box-shadow:0 4px 18px rgba(0,0,0,.5); }
+  #newsTicker { position:fixed; left:50%; bottom:calc(96px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:26; pointer-events:none; background:rgba(8,12,22,.85); border:1px solid #3b82f6; color:#dbeafe; padding:5px 14px; border-radius:12px; font-size:11px; font-weight:700; max-width:80vw; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #newsTicker b { color:#f59e0b; }
+  #phoneNews { position:fixed; right:10px; bottom:calc(216px + env(safe-area-inset-bottom)); z-index:27; width:212px; max-height:230px; overflow-y:auto; display:none; pointer-events:auto; background:rgba(8,12,22,.94); border:1px solid #334155; border-radius:14px; padding:8px 10px; }
+  #phoneNews h4 { margin:0 0 6px; font-size:11px; color:#60a5fa; letter-spacing:1px; }
+  .nwItem { font-size:10px; color:#cbd5e1; padding:4px 0; border-top:1px solid rgba(148,163,184,.15); line-height:1.35; }
   #flash { position:fixed; inset:0; z-index:45; background:rgba(239,68,68,.35); opacity:0; pointer-events:none; transition:opacity .2s; display:flex; align-items:center; justify-content:center; font-size:34px; font-weight:900; color:#fff; text-shadow:0 3px 10px #000; }
   #startScreen { background:radial-gradient(1200px 600px at 50% -10%, rgba(249,115,22,.16), transparent), linear-gradient(180deg, rgba(5,8,14,.97), rgba(5,8,14,.93)); }
   #startScreen h1 { text-shadow:0 0 34px rgba(249,115,22,.55); }
@@ -157,6 +165,10 @@
   <div id="btnJump">ПРЫЖОК</div>
   <div id="btnDrone">🛸 ДРОН</div>
   <div id="btnAdmin">⚙</div>
+  <div id="btnNitro">⚡<br>НИТРО</div>
+  <div id="btnPhone">📱</div>
+  <div id="newsTicker" style="display:none;"></div>
+  <div id="phoneNews"><h4>📰 NEWS 4D · ТЕЛЕФОН</h4><div id="newsList"></div></div>
   <div id="dronePanel">🛸 ДРОН: 40с · ПРЫЖОК — вверх · СПРЕЙ — вниз</div>
   <div id="joyBase"></div>
   <div id="joyStick"></div>
@@ -192,7 +204,7 @@
       <div class="edNote" id="spLeft"></div>
     </div>
   </div>
-  <div id="verBadge">HEIST4D · v1.0 · NIGHT CITY BUILD</div>
+  <div id="verBadge">HEIST4D · v2.0 · NIGHT CITY BUILD</div>
   <div id="saveInfo"></div>
   <button class="big" id="btnStart">НАЧАТЬ ИГРУ</button>
   <button id="btnReset">Сбросить прогресс</button>
@@ -206,6 +218,7 @@
   <div id="jailBtns">
     <button class="big" id="jailServe">ОТСИДЕТЬ</button>
     <button class="big" id="jailBail" style="background:linear-gradient(135deg,#fbbf24,#d97706);color:#1c1204;">ЗАЛОГ</button>
+    <button class="big" id="jailDig" style="background:linear-gradient(135deg,#a3e635,#4d7c0f);color:#0c1204;">КОПАТЬ ТУННЕЛЬ</button>
   </div>
 </div>
 
@@ -359,7 +372,7 @@ const R = () => rng();
 
 const GOAL = 15000;
 const SAVE_KEY = 'heist3d_save_v2';
-const state = { mode:'start', prevMode:'start', time:0, money:0, heat:0, lastThreat:-99, lastCrime:-99, won:false, alarmT:0 };
+const state = { mode:'start', prevMode:'start', time:0, money:0, heat:0, lastThreat:-99, lastCrime:-99, won:false, alarmT:0, rep:0 };
 const inv = { lockpick:1, crowbar:0, jammer:0, spray:1, shovel:0, pistol:0, rifle:0, ammo:0, medkit:0, companion:0 };
 const skills = { speed:0, lock:0, quiet:0, bag:0 };
 const CHARS = [
@@ -380,14 +393,14 @@ const cops = [];
 const ray = new THREE.Raycaster();
 const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3();
 
-function bagCap() { return 6 + skills.bag*2 + (charSel === 'ghost' ? 1 : 0); }
+function bagCap() { return 6 + skills.bag*2 + (charSel === 'ghost' ? 1 : 0) + (player.car && player.car.vtype === 'van' ? 6 : 0); }
 function playerSpeed() { return 3.6 * (1 + .08*skills.speed) * (charSel === 'thug' ? 1.15 : 1); }
 function witnessRange() { return 13 - skills.quiet*2 - (charSel === 'ghost' ? 3 : 0); }
 function lockZoneBonus() { return skills.lock*10 + (charSel === 'cracker' ? 12 : 0); }
 
 function saveGame() {
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify({ money:state.money, inv, skills, char:charSel, won:state.won, hp:health.hp, editor }));
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ money:state.money, inv, skills, char:charSel, won:state.won, hp:health.hp, editor, rep:state.rep, dataFiles:state.dataFiles }));
   } catch(e) {}
 }
 function loadSave() {
@@ -534,6 +547,122 @@ const LOOT_DB = {
   'Сумка с золотом': { price:1900, size:[.35,.25,.25], col:'#b8860b' },
   'Банковские слитки': { price:2200, size:[.4,.18,.24], col:'#d4af37' },
   'Ящик с инструментами': { price:450, size:[.42,.2,.3], col:'#92400e' },
+  'Монитор 144Гц': { price:1800, size:[0.50,0.42,0.14], col:'#0f172a' },
+  'Материнская плата': { price:1400, size:[0.30,0.05,0.30], col:'#1e293b' },
+  'SSD 2ТБ': { price:900, size:[0.12,0.03,0.20], col:'#334155' },
+  'Блок питания 850W': { price:700, size:[0.20,0.10,0.30], col:'#1f2937' },
+  'Кулер для ПК': { price:450, size:[0.14,0.16,0.14], col:'#475569' },
+  'Паяльная станция': { price:800, size:[0.30,0.12,0.24], col:'#57534e' },
+  'Осциллограф': { price:2200, size:[0.34,0.16,0.24], col:'#0c4a6e' },
+  '3D-принтер': { price:2600, size:[0.42,0.42,0.42], col:'#111827' },
+  'Робот-пылесос': { price:1100, size:[0.34,0.12,0.34], col:'#0f172a' },
+  'Мультиварка': { price:550, size:[0.28,0.24,0.28], col:'#64748b' },
+  'Кофемашина': { price:950, size:[0.26,0.34,0.28], col:'#1c1917' },
+  'Проектор': { price:1600, size:[0.30,0.14,0.24], col:'#171717' },
+  'Блютуз-колонка': { price:350, size:[0.14,0.22,0.14], col:'#1e1b4b' },
+  'Проигрыватель винила': { price:1300, size:[0.40,0.12,0.34], col:'#0a0a0a' },
+  'Электрогитара': { price:2100, size:[0.10,0.90,0.28], col:'#7c2d12' },
+  'Синтезатор': { price:1900, size:[1.10,0.10,0.30], col:'#1f2937' },
+  'Диджей-пульт': { price:1700, size:[0.60,0.08,0.36], col:'#18181b' },
+  'Экшн-камера': { price:800, size:[0.06,0.06,0.12], col:'#0f172a' },
+  'Объектив 85мм': { price:1200, size:[0.18,0.18,0.18], col:'#0c0a09' },
+  'Штатив': { price:400, size:[0.10,0.50,0.10], col:'#292524' },
+  'Студийный микрофон': { price:900, size:[0.10,0.28,0.10], col:'#1c1917' },
+  'Ретро-приставка': { price:700, size:[0.30,0.10,0.22], col:'#4c1d95' },
+  'Электронная книга': { price:500, size:[0.16,0.02,0.24], col:'#27272a' },
+  'Powerbank 30000': { price:350, size:[0.14,0.03,0.30], col:'#1e3a8a' },
+  'Веб-камера 4К': { price:420, size:[0.08,0.08,0.10], col:'#18181b' },
+  'Сетевая ферма (майнинг)': { price:3200, size:[0.50,0.40,0.30], col:'#0f172a' },
+  'Пуховик брендовый': { price:900, size:[0.36,0.10,0.30], col:'#0c4a6e' },
+  'Кроссовки лимитка': { price:1100, size:[0.30,0.12,0.16], col:'#7f1d1d' },
+  'Сумка люкс': { price:1600, size:[0.30,0.24,0.12], col:'#78350f' },
+  'Кошелёк кожаный': { price:450, size:[0.14,0.04,0.10], col:'#451a03' },
+  'Часы наручные': { price:950, size:[0.05,0.05,0.05], col:'#1c1917' },
+  'Парфюм премиум': { price:600, size:[0.08,0.18,0.08], col:'#581c87' },
+  'Шуба': { price:1900, size:[0.40,0.14,0.30], col:'#171717' },
+  'Платье вечернее': { price:1200, size:[0.32,0.08,0.26], col:'#831843' },
+  'Джинсы премиум': { price:550, size:[0.30,0.08,0.20], col:'#1e3a8a' },
+  'Ремень люкс': { price:380, size:[0.34,0.04,0.08], col:'#292524' },
+  'Очки брендовые': { price:500, size:[0.14,0.04,0.06], col:'#111827' },
+  'Шапка дизайнерская': { price:300, size:[0.20,0.10,0.20], col:'#7c2d12' },
+  'Красная икра': { price:850, size:[0.20,0.12,0.20], col:'#7f1d1d' },
+  'Трюфели': { price:950, size:[0.14,0.10,0.14], col:'#292524' },
+  'Вино коллекционное': { price:1400, size:[0.10,0.30,0.10], col:'#450a0a' },
+  'Виски 30 лет': { price:1800, size:[0.12,0.30,0.12], col:'#451a03' },
+  'Коньяк XO': { price:1500, size:[0.12,0.30,0.12], col:'#431407' },
+  'Шоколад ручной работы': { price:250, size:[0.20,0.06,0.14], col:'#3f2415' },
+  'Сыр с плесенью': { price:400, size:[0.16,0.10,0.16], col:'#365314' },
+  'Крабы дальневосточные': { price:700, size:[0.30,0.12,0.20], col:'#9a3412' },
+  'Мраморная говядина': { price:600, size:[0.24,0.10,0.18], col:'#450a0a' },
+  'Оливковое масло (ящик)': { price:450, size:[0.34,0.20,0.24], col:'#3f6212' },
+  'Дрель': { price:650, size:[0.24,0.10,0.20], col:'#b45309' },
+  'Перфоратор': { price:850, size:[0.26,0.12,0.20], col:'#292524' },
+  'Шуруповёрт': { price:450, size:[0.18,0.10,0.18], col:'#1e40af' },
+  'Болгарка': { price:600, size:[0.28,0.10,0.12], col:'#7f1d1d' },
+  'Сварочный аппарат': { price:1600, size:[0.36,0.24,0.30], col:'#0c0a09' },
+  'Компрессор': { price:1100, size:[0.40,0.30,0.24], col:'#334155' },
+  'Мойка высокого давления': { price:700, size:[0.30,0.20,0.20], col:'#1e3a8a' },
+  'Набор головок': { price:350, size:[0.24,0.06,0.16], col:'#57534e' },
+  'Лазерный уровень': { price:550, size:[0.20,0.10,0.14], col:'#164e63' },
+  'Цепная пила': { price:950, size:[0.34,0.24,0.20], col:'#b91c1c' },
+  'Мотоблок': { price:1900, size:[0.60,0.40,0.40], col:'#7f1d1d' },
+  'Генератор (портативный)': { price:1300, size:[0.36,0.28,0.30], col:'#334155' },
+  'Антибиотики (опт)': { price:700, size:[0.24,0.12,0.16], col:'#0e7490' },
+  'Инсулин (холодовый)': { price:900, size:[0.14,0.10,0.10], col:'#1d4ed8' },
+  'Массажёр': { price:600, size:[0.30,0.10,0.14], col:'#475569' },
+  'Кислородный концентратор': { price:1700, size:[0.34,0.40,0.24], col:'#164e63' },
+  'Электрокардиограф': { price:2100, size:[0.40,0.24,0.30], col:'#0f172a' },
+  'Витамины (партия)': { price:300, size:[0.26,0.14,0.18], col:'#166534' },
+  'Велосипед горный': { price:1200, size:[1.40,0.70,0.20], col:'#166534' },
+  'Гантели (пара)': { price:350, size:[0.30,0.10,0.10], col:'#1f2937' },
+  'Штанга олимпийская': { price:900, size:[1.60,0.06,0.06], col:'#57534e' },
+  'Беговая дорожка': { price:2000, size:[1.40,0.30,0.60], col:'#171717' },
+  'Сноуборд': { price:800, size:[1.20,0.08,0.30], col:'#7c3aed' },
+  'Лыжи горные': { price:950, size:[1.50,0.08,0.10], col:'#1d4ed8' },
+  'Велотренажёр': { price:1500, size:[0.90,0.40,0.50], col:'#27272a' },
+  'Боксёрская груша': { price:500, size:[0.30,0.70,0.30], col:'#7f1d1d' },
+  'Скейтборд': { price:280, size:[0.70,0.06,0.20], col:'#b45309' },
+  'Ролики': { price:320, size:[0.28,0.10,0.12], col:'#0e7490' },
+  'Редкое издание': { price:1100, size:[0.20,0.05,0.28], col:'#450a0a' },
+  'Комикс коллекционный': { price:700, size:[0.20,0.02,0.30], col:'#1e40af' },
+  'Настолка (лимитка)': { price:450, size:[0.30,0.06,0.30], col:'#7c2d12' },
+  'Виниловая пластинка': { price:350, size:[0.32,0.02,0.32], col:'#18181b' },
+  'Картина (копия)': { price:900, size:[0.60,0.05,0.80], col:'#3f2415' },
+  'Статуэтка бронзовая': { price:1000, size:[0.12,0.30,0.12], col:'#78350f' },
+  'Антикварная книга': { price:1600, size:[0.22,0.07,0.30], col:'#292524' },
+  'Старинная монета': { price:1300, size:[0.05,0.01,0.05], col:'#a16207' },
+  'Икона старинная': { price:2200, size:[0.20,0.30,0.04], col:'#78350f' },
+  'Самовар латунный': { price:1400, size:[0.30,0.40,0.30], col:'#a16207' },
+  'Часы напольные': { price:2400, size:[0.40,1.40,0.30], col:'#292524' },
+  'Граммофон': { price:1800, size:[0.40,0.50,0.40], col:'#4c1d95' },
+  'Аквариум (большой)': { price:1100, size:[0.80,0.40,0.30], col:'#0e7490' },
+  'Террариум': { price:650, size:[0.50,0.30,0.30], col:'#365314' },
+  'Корм премиум (паллета)': { price:400, size:[0.40,0.30,0.40], col:'#b45309' },
+  'Домик для собаки': { price:550, size:[0.60,0.40,0.50], col:'#78350f' },
+  'Клетка большая': { price:450, size:[0.50,0.50,0.40], col:'#57534e' },
+  'Литые диски': { price:900, size:[0.40,0.40,0.30], col:'#334155' },
+  'Спойлер карбоновый': { price:1400, size:[1.20,0.06,0.20], col:'#0a0a0a' },
+  'Выхлопная система': { price:800, size:[1.00,0.10,0.10], col:'#57534e' },
+  'Сабвуфер авто': { price:600, size:[0.30,0.30,0.20], col:'#171717' },
+  'Видеорегистратор': { price:350, size:[0.08,0.06,0.06], col:'#1f2937' },
+  'Шины зимние (комплект)': { price:800, size:[0.60,0.60,0.40], col:'#0c0a09' },
+  'Двигатель в сборе': { price:3200, size:[0.70,0.50,0.50], col:'#475569' },
+  'АКБ 100Ач': { price:500, size:[0.24,0.16,0.16], col:'#0f172a' },
+  'Автосигнализация': { price:450, size:[0.12,0.04,0.10], col:'#1e3a8a' },
+  'Фары ксенон': { price:700, size:[0.30,0.14,0.20], col:'#e2e8f0' },
+  'Диван угловой': { price:1700, size:[1.40,0.40,0.80], col:'#7c2d12' },
+  'Шкаф-купе': { price:1500, size:[1.00,1.60,0.40], col:'#292524' },
+  'Стол обеденный': { price:900, size:[1.00,0.50,0.60], col:'#78350f' },
+  'Кровать двуспальная': { price:1300, size:[1.20,0.40,0.90], col:'#4c1d95' },
+  'Кресло кожаное': { price:1100, size:[0.60,0.40,0.60], col:'#171717' },
+  'Комод': { price:700, size:[0.60,0.60,0.40], col:'#713f12' },
+  'Зеркало в раме': { price:500, size:[0.50,0.80,0.06], col:'#a16207' },
+  'Трюмо': { price:850, size:[0.70,0.50,0.40], col:'#451a03' },
+  'Сервант': { price:1200, size:[0.80,1.40,0.40], col:'#78350f' },
+  'Барный стул (4шт)': { price:600, size:[0.30,0.60,0.30], col:'#1c1917' },
+  'Ковёр персидский': { price:1400, size:[1.40,0.04,1.00], col:'#7f1d1d' },
+  'Люстра хрусталь': { price:950, size:[0.50,0.30,0.50], col:'#e2e8f0' },
+  'Каминный портал': { price:2000, size:[1.00,0.80,0.30], col:'#44403c' },
 };
 function lootDef(name) {
   const d = LOOT_DB[name];
@@ -657,7 +786,7 @@ Object.assign(LOOT_DB, {
   'Противогаз':        { price:300,  size:[.22,.16,.2],  col:'#1c1917' },
   'Ящик патронов':     { price:200,  size:[.3,.16,.2],   col:'#3f6212' },
 });
-const CARGO = ['Электроника', 'Брендовая одежда', 'Элитный алкоголь', 'Смартфоны (партия)', 'Процессоры (партия)', 'Дизайнерская обувь', 'Контрабандный ящик', 'Армейский сухпаёк', 'Секретные чертежи'];
+const CARGO = ['Электроника', 'Брендовая одежда', 'Элитный алкоголь', 'Смартфоны (партия)', 'Процессоры (партия)', 'Дизайнерская обувь', 'Контрабандный ящик', 'Армейский сухпаёк', 'Секретные чертежи', 'Медтехника (партия)', 'Автозапчасти (партия)', 'Коллекционный винил', 'Брендовые шубы', 'Инструменты (опт)'];
 const POOR_POOL = ['Телевизор','Ноутбук','Еда','Алкоголь','Мелкая электроника','Стул','Лампа','Ковёр','Микроволновка','Ваза','Утюг','Пылесос','Настенные часы','Консоль','Наушники','Колонка','Ретро-приставка','Гироскутер','Виниловый проигрыватель','Медкарты','Личные дела','Паспорта (пачка)'];
 const RICH_POOL = ['Rolex','Бриллиант','Картина (оригинал)','Видеокарта','ПК','Слиток золота','Люстра','Ваза','Сумка люкс','Антикварные часы','Парфюм','Икона','Скульптура','Платиновый слиток','Изумруд','Колье','Меховая шуба','Антикварная ваза','Самурайский меч','Слиток серебра','Икона в окладе','Коллекция винила','Документы фирмы','Флешка с базой'];
 const DIG_LOOT = ['Старинная монета','Клад','Кости','Серебряный крест','Военный жетон','Золотая монета','Антикварные часы','Серебряный кубок','Слиток серебра'];
@@ -808,8 +937,13 @@ const SHOP_POOLS = {
   super: ['Еда','Алкоголь','Икра','Конфеты','Кофе (ящик)','Сигареты (блок)','Энергетики','Сыр','Мед','Шампанское','Торт','Орехи'],
   bank: ['Пачка денег','Наличные','Чемодан денег'],
   pharm: ['Тонометр','Витамины (ящик)','Обезболивающие (опт)','Ингалятор','Термометр'],
+  sport: ['Велосипед горный','Сноуборд','Лыжи горные','Гантели (пара)','Скейтборд','Ролики','Боксёрская груша','Штанга олимпийская'],
+  book: ['Редкое издание','Комикс коллекционный','Настолка (лимитка)','Виниловая пластинка','Антикварная книга','Электронная книга'],
+  pet: ['Аквариум (большой)','Террариум','Корм премиум (паллета)','Домик для собаки','Клетка большая'],
+  autozap: ['Литые диски','Спойлер карбоновый','Выхлопная система','Сабвуфер авто','Видеорегистратор','Шины зимние (комплект)','АКБ 100Ач','Автосигнализация','Фары ксенон'],
+  mebel: ['Диван угловой','Шкаф-купе','Стол обеденный','Кровать двуспальная','Кресло кожаное','Комод','Зеркало в раме','Трюмо','Сервант','Ковёр персидский','Люстра хрусталь'],
 };
-const SHOP_SIGNS = { tech: ['DNS — ТЕХНИКА', '#38bdf8'], jewel: ['ЮВЕЛИР', '#fbbf24'], bank: ['БАНК', '#4ade80'], super: ['СУПЕРМАРКЕТ', '#f97316'], auto: ['АВТОСАЛОН', '#e879f9'], pharm: ['АПТЕКА 24', '#22d3ee'] };
+const SHOP_SIGNS = { tech: ['DNS — ТЕХНИКА', '#38bdf8'], jewel: ['ЮВЕЛИР', '#fbbf24'], bank: ['БАНК', '#4ade80'], super: ['СУПЕРМАРКЕТ', '#f97316'], auto: ['АВТОСАЛОН', '#e879f9'], pharm: ['АПТЕКА 24', '#22d3ee'], sport: ['СПОРТМАСТЕР', '#22c55e'], book: ['ЧИТАЙ-ГОРОД', '#a78bfa'], pet: ['ЗООМИР', '#2dd4bf'], autozap: ['АВТОЗАПЧАСТИ', '#f43f5e'], mebel: ['МЕБЕЛЬНЫЙ', '#d97706'] };
 function buildShop(bx, bz, kind) {
   const W = 24, D = 18, H = 4;
   const grp = new THREE.Group(); grp.position.set(bx, 0, bz); scene.add(grp);
@@ -890,12 +1024,162 @@ function buildShop(bx, bz, kind) {
   return h;
 }
 
+/* ============ ОФИСЫ / СКЛАДЫ / КЛУБ / АЗС ============ */
+function placeLoot(grp, h, px, py, pz, item) {
+  const d = lootDef(item);
+  const m = new THREE.Mesh(d.geo, d.mat);
+  m.position.set(px, py, pz); grp.add(m);
+  m.userData = { kind: 'loot', item, house: h };
+  interactables.push(m); h.loot.push(m);
+  return m;
+}
+function buildOffice(bx, bz) {
+  const W = 16, D = 12, floors = 2 + ((R() * 2) | 0);
+  const grp = new THREE.Group(); grp.position.set(bx, 0, bz); scene.add(grp);
+  const h = { group: grp, cx: bx, cz: bz, w: W, d: D, h: 3, theme: 'office', opened: false, alarmed: R() < .45, alarmMesh: null, loot: [], exitPos: { x: bx, z: bz + D / 2 + 2 } };
+  houses.push(h);
+  pushWorldBox(bx, bz, 0, 0, .04, 0, W, .06, D, M.floorShop, { parent: grp, noCollide: true });
+  pushWorldBox(bx, bz, 0, 0, 0, -D / 2, W, 3 * floors, .3, M.concrete, { parent: grp, occluder: true, shadow: true });
+  pushWorldBox(bx, bz, 0, -W / 2, 0, 0, .3, 3 * floors, D, M.concrete, { parent: grp, occluder: true, shadow: true });
+  pushWorldBox(bx, bz, 0, W / 2, 0, 0, .3, 3 * floors, D, M.concrete, { parent: grp, occluder: true, shadow: true });
+  const dw = 1.6, segW = (W - dw) / 2;
+  pushWorldBox(bx, bz, 0, -(dw / 2 + segW / 2), 0, D / 2, segW, 3, .2, M.glass, { parent: grp, occluder: true, shadow: true });
+  pushWorldBox(bx, bz, 0, (dw / 2 + segW / 2), 0, D / 2, segW, 3, .2, M.glass, { parent: grp, occluder: true, shadow: true });
+  h.door = pushWorldBox(bx, bz, 0, 0, 0, D / 2, dw, 3, .14, M.shopDoor, { parent: grp, interact: { kind: 'door', house: h }, occluder: true });
+  for (let f = 1; f < floors; f++) {
+    pushWorldBox(bx, bz, 0, 0, f * 3 - .2, 0, W, .4, D, M.concrete, { parent: grp, noCollide: true });
+    pushWorldBox(bx, bz, 0, 0, f * 3, D / 2, W, 1.6, .15, M.winGlow, { parent: grp, noCollide: true });
+  }
+  pushWorldBox(bx, bz, 0, 0, 3 * floors, 0, W + .6, .3, D + .6, M.roofP[1], { parent: grp, shadow: true });
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(10, 1.4), new THREE.MeshBasicMaterial({ map: signTex('БИЗНЕС-ЦЕНТР', '#60a5fa') }));
+  sign.position.set(0, 3 * floors + 1.1, D / 2 + .1); grp.add(sign);
+  for (let i = 0; i < 3; i++) {
+    pushWorldBox(bx, bz, 0, -5 + i * 5, 0, -D / 2 + 2.5, 2.4, .9, 1.2, M.counter, { parent: grp, shadow: true });
+    placeLoot(grp, h, bx - 5 + i * 5, 1.06, bz - D / 2 + 2.5, R() < .4 ? 'Документы фирмы' : SHOP_POOLS.tech[(R() * SHOP_POOLS.tech.length) | 0]);
+  }
+  placeLoot(grp, h, bx + 4, 1.06, bz + 3, 'Личные дела');
+  if (h.alarmed) h.alarmMesh = pushWorldBox(bx, bz, 0, -W / 2 + 1, 3.2, D / 2 - 1, .34, .22, .12, M.alarmOff, { parent: grp, noCollide: true });
+  spawnNPC(bx - 4, bz + 3, { hx: bx, hz: bz, hr: 12, guard: R() < .6, shirt: 0x1e3a5f });
+  return h;
+}
+function buildWarehouse(bx, bz) {
+  const W = 26, D = 18;
+  const grp = new THREE.Group(); grp.position.set(bx, 0, bz); scene.add(grp);
+  const h = { group: grp, cx: bx, cz: bz, w: W, d: D, h: 5, theme: 'warehouse', opened: false, alarmed: R() < .3, alarmMesh: null, loot: [], exitPos: { x: bx, z: bz + D / 2 + 2 } };
+  houses.push(h);
+  pushWorldBox(bx, bz, 0, 0, .04, 0, W, .06, D, M.concrete, { parent: grp, noCollide: true });
+  pushWorldBox(bx, bz, 0, 0, 0, -D / 2, W, 5, .3, M.concrete, { parent: grp, occluder: true, shadow: true });
+  pushWorldBox(bx, bz, 0, -W / 2, 0, 0, .3, 5, D, M.concrete, { parent: grp, occluder: true, shadow: true });
+  pushWorldBox(bx, bz, 0, W / 2, 0, 0, .3, 5, D, M.concrete, { parent: grp, occluder: true, shadow: true });
+  pushWorldBox(bx, bz, 0, -W / 4 - 1, 0, D / 2, W / 2 - 2, 5, .2, M.concrete, { parent: grp, occluder: true, shadow: true });
+  pushWorldBox(bx, bz, 0, W / 4 + 1, 0, D / 2, W / 2 - 2, 5, .2, M.concrete, { parent: grp, occluder: true, shadow: true });
+  h.door = pushWorldBox(bx, bz, 0, 0, 0, D / 2, 4, 4.4, .2, M.shopDoor, { parent: grp, interact: { kind: 'door', house: h }, occluder: true });
+  pushWorldBox(bx, bz, 0, 0, 5, 0, W + .6, .3, D + .6, M.roofP[0], { parent: grp, shadow: true });
+  for (let i = 0; i < 6; i++) {
+    const cx = -9 + (i % 3) * 9, cz = -4 + ((i / 3) | 0) * 8;
+    pushWorldBox(bx, bz, 0, cx, 0, cz, 2, 1.6, 2, M.table, { parent: grp, shadow: true });
+    placeLoot(grp, h, bx + cx, 1.78, bz + cz, CARGO[(R() * CARGO.length) | 0]);
+  }
+  if (h.alarmed) h.alarmMesh = pushWorldBox(bx, bz, 0, -W / 2 + 1, 4.2, D / 2 - 1, .34, .22, .12, M.alarmOff, { parent: grp, noCollide: true });
+  spawnNPC(bx + 6, bz + 5, { hx: bx, hz: bz, hr: 18, guard: true, shirt: 0x1c1e26 });
+  return h;
+}
+function buildClub(bx, bz) {
+  const W = 20, D = 14;
+  const grp = new THREE.Group(); grp.position.set(bx, 0, bz); scene.add(grp);
+  const h = { group: grp, cx: bx, cz: bz, w: W, d: D, h: 4.5, theme: 'club', opened: false, alarmed: false, alarmMesh: null, loot: [], exitPos: { x: bx, z: bz + D / 2 + 2 } };
+  houses.push(h);
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0x17111f, roughness: .8 });
+  pushWorldBox(bx, bz, 0, 0, .04, 0, W, .06, D, M.floorShop, { parent: grp, noCollide: true });
+  pushWorldBox(bx, bz, 0, 0, 0, -D / 2, W, 4.5, .3, wallMat, { parent: grp, occluder: true, shadow: true });
+  pushWorldBox(bx, bz, 0, -W / 2, 0, 0, .3, 4.5, D, wallMat, { parent: grp, occluder: true, shadow: true });
+  pushWorldBox(bx, bz, 0, W / 2, 0, 0, .3, 4.5, D, wallMat, { parent: grp, occluder: true, shadow: true });
+  const dw = 2, segW = (W - dw) / 2;
+  pushWorldBox(bx, bz, 0, -(dw / 2 + segW / 2), 0, D / 2, segW, 3, .2, wallMat, { parent: grp, occluder: true, shadow: true });
+  pushWorldBox(bx, bz, 0, (dw / 2 + segW / 2), 0, D / 2, segW, 3, .2, wallMat, { parent: grp, occluder: true, shadow: true });
+  h.door = pushWorldBox(bx, bz, 0, 0, 0, D / 2, dw, 3, .14, M.shopDoor, { parent: grp, interact: { kind: 'door', house: h }, occluder: true });
+  pushWorldBox(bx, bz, 0, 0, 4.5, 0, W + .6, .3, D + .6, M.roofP[1], { parent: grp, shadow: true });
+  const strip = new THREE.Mesh(new THREE.BoxGeometry(W - 2, .3, .1), M.winGlow);
+  strip.position.set(0, 3.6, D / 2 - .1); grp.add(strip);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.6), new THREE.MeshBasicMaterial({ map: signTex('КЛУБ НЕОН', '#e879f9') }));
+  sign.position.set(0, 5.7, D / 2 + .1); grp.add(sign);
+  const clubNeon = new THREE.MeshBasicMaterial({ color: '#e879f9' });
+  for (const [nx, ny, nw, nh] of [[0, 6.7, 9.3, .08], [0, 4.7, 9.3, .08], [-4.7, 5.7, .08, 2.1], [4.7, 5.7, .08, 2.1]]) {
+    const nb = new THREE.Mesh(new THREE.BoxGeometry(nw, nh, .08), clubNeon);
+    nb.position.set(nx, ny, D / 2 + .12); grp.add(nb);
+  }
+  pushWorldBox(bx, bz, 0, -W / 2 + 3, 0, -D / 2 + 2.5, 4, 1.1, 1.2, M.counter, { parent: grp, shadow: true });
+  placeLoot(grp, h, bx - W / 2 + 3, 1.26, bz - D / 2 + 2.5, 'Касса клуба');
+  placeLoot(grp, h, bx - W / 2 + 4.6, 1.26, bz - D / 2 + 2.5, 'Элитный алкоголь');
+  placeLoot(grp, h, bx + 3, 1.12, bz - 2, 'Диджей-пульт');
+  spawnNPC(bx + 1.5, bz + D / 2 - 1, { hx: bx, hz: bz, hr: 12, guard: true, shirt: 0x3b0764 });
+  return h;
+}
+function buildGas(bx, bz) {
+  const grp = new THREE.Group(); grp.position.set(bx, 0, bz); scene.add(grp);
+  pushWorldBox(bx, bz, 0, 0, .04, 0, 18, .06, 14, M.asphalt, { parent: grp, noCollide: true });
+  for (const [px, pz] of [[-6, -4], [6, -4], [-6, 4], [6, 4]]) {
+    pushWorldBox(bx, bz, 0, px, 0, pz, .35, 4.2, .35, M.pole, { parent: grp, shadow: true });
+  }
+  pushWorldBox(bx, bz, 0, 0, 4.2, 0, 16, .4, 12, M.roofP[1], { parent: grp, shadow: true });
+  const gasSign = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.2), new THREE.MeshBasicMaterial({ map: signTex('АЗС 24', '#fbbf24') }));
+  gasSign.position.set(0, 5.6, 0); gasSign.rotation.y = Math.PI; grp.add(gasSign);
+  for (const [px, pz] of [[-3, 0], [3, 0]]) {
+    pushWorldBox(bx, bz, 0, px, 0, pz, 1, 1.2, .5, new THREE.MeshStandardMaterial({ color: 0xd64545, roughness: .5 }), { parent: grp, shadow: true });
+  }
+  const kw = 8, kd = 6;
+  const h = { group: grp, cx: bx - 9, cz: bz + 9, w: kw, d: kd, h: 3, theme: 'gas', opened: false, alarmed: false, alarmMesh: null, loot: [], exitPos: { x: bx - 9, z: bz + 13 } };
+  houses.push(h);
+  const kx = bx - 9, kz = bz + 9;
+  pushWorldBox(kx, kz, 0, 0, .04, 0, kw, .06, kd, M.floorShop, { parent: grp, noCollide: true });
+  pushWorldBox(kx, kz, 0, 0, 0, -kd / 2, kw, 3, .25, M.shopWall, { parent: grp, occluder: true, shadow: true });
+  pushWorldBox(kx, kz, 0, -kw / 2, 0, 0, .25, 3, kd, M.shopWall, { parent: grp, occluder: true, shadow: true });
+  pushWorldBox(kx, kz, 0, kw / 2, 0, 0, .25, 3, kd, M.shopWall, { parent: grp, occluder: true, shadow: true });
+  h.door = pushWorldBox(kx, kz, 0, 0, 0, kd / 2, 1.4, 3, .14, M.shopDoor, { parent: grp, interact: { kind: 'door', house: h }, occluder: true });
+  pushWorldBox(kx, kz, 0, 0, 3, 0, kw + .5, .25, kd + .5, M.roofP[1], { parent: grp, shadow: true });
+  placeLoot(grp, h, kx - 2, 1.06, kz - 1.5, 'Топливо (канистры)');
+  placeLoot(grp, h, kx, 1.06, kz - 1.5, 'Энергетики');
+  placeLoot(grp, h, kx + 2, 1.06, kz - 1.5, 'Сигареты (блок)');
+  spawnNPC(kx, kz + 1, { hx: kx, hz: kz, hr: 8, guard: false, shirt: 0xb45309 });
+  return h;
+}
+/* ============ ТРАФИК ============ */
+const npcCars = [];
+for (let i = 0; i < 9; i++) {
+  const road = ROADS[(R() * 4) | 0];
+  const vertical = R() < .5;
+  const dir = R() < .5 ? 1 : -1;
+  const mesh = makeCarMesh([0x64748b, 0x94a3b8, 0x475569, 0x334155, 0x7f1d1d, 0x164e63][(R() * 6) | 0], null);
+  scene.add(mesh);
+  npcCars.push({ mesh, road, vertical, dir, t: -140 + R() * 280, sp: 7 + R() * 5, lane: dir * 2.6 });
+}
+function updateTraffic(dt) {
+  for (const c of npcCars) {
+    c.t += c.dir * c.sp * dt;
+    if (c.t > 148) c.t = -148;
+    if (c.t < -148) c.t = 148;
+    if (c.vertical) { c.mesh.position.set(c.road + c.lane, 0, c.t); c.mesh.rotation.y = c.dir > 0 ? -Math.PI / 2 : Math.PI / 2; }
+    else { c.mesh.position.set(c.t, 0, c.road + c.lane); c.mesh.rotation.y = c.dir > 0 ? 0 : Math.PI; }
+  }
+}
+
 /* ============ КВАРТАЛЫ ============ */
 const BLOCKS = [[-60, -60, 'rich'], [0, -60, 'rich'], [60, -60, 'rich'], [-60, 0, 'tech'], [0, 0, 'bank'], [60, 0, 'jewel'], [-60, 60, 'poor'], [0, 60, 'super'], [60, 60, 'auto']];
 for (const [bx, bz, kind] of BLOCKS) {
   if (kind === 'rich' || kind === 'poor') buildHouse(bx, bz, kind);
   else buildShop(bx, bz, kind);
 }
+buildOffice(-60, 120);
+buildOffice(60, 120);
+buildWarehouse(-120, 132);
+buildWarehouse(120, 132);
+buildClub(0, 132);
+buildShop(-30, 130, 'sport');
+buildShop(30, 130, 'book');
+buildShop(-120, -30, 'pet');
+buildShop(120, -30, 'autozap');
+buildShop(90, 130, 'mebel');
+buildGas(-105, 30);
 
 /* ============ ПРОЦЕДУРНЫЕ КВАРТИРНЫЕ ДОМА ============ */
 const APT_POOL = ['Телевизор','Ноутбук','Картина','Лампа','Айфон','Наличные','Электроника','Консоль','Брендовая одежда','Кольца','Личные дела','Паспорта (пачка)','Флешка с базой'];
@@ -1021,6 +1305,33 @@ function spawnCar(x, z, heading, color) {
 for (const [cx, cz, hd, col] of [[-12, -36.5, 0, 0x7c3aed], [22, -36.5, 0, 0x0ea5e9], [-42, 33.5, 0, 0xca8a04], [48, 83.5, 0, 0x475569], [-36.5, 48, Math.PI / 2, 0x991b1b], [33.5, -60, Math.PI / 2, 0x166534]]) {
   spawnCar(cx, cz, hd, col);
 }
+function makeMotoMesh(color) {
+  const g = new THREE.Group();
+  const bm = new THREE.MeshStandardMaterial({ color, roughness: .3, metalness: .6 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(.5, .42, 1.8), bm);
+  body.position.y = .8; body.castShadow = true; g.add(body);
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(.36, .14, .7), M.tire);
+  seat.position.set(0, 1.04, -.3); g.add(seat);
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(.94, .07, .07), M.pole);
+  bar.position.set(0, 1.16, .62); g.add(bar);
+  for (const wz of [.78, -.78]) {
+    const wheel = new THREE.Mesh(new THREE.CylinderGeometry(.36, .36, .14, 12), M.tire);
+    wheel.rotation.z = Math.PI / 2; wheel.position.set(0, .36, wz); g.add(wheel);
+  }
+  return g;
+}
+{
+  const mx = -100, mz = 34;
+  const mm = makeMotoMesh(0x22c55e);
+  mm.position.set(mx, 0, mz); mm.rotation.y = .5; scene.add(mm);
+  const mcol = { minX: mx - .9, maxX: mx + .9, minZ: mz - 1.1, maxZ: mz + 1.1, y0: 0, y1: 1.4, ref: mm };
+  colliders.push(mcol);
+  cars.push({ mesh: mm, x: mx, z: mz, heading: .5, speed: 0, col: mcol, vtype: 'moto', maxSpeed: 26 });
+  const van = spawnCar(-108, 124, Math.PI / 2, 0x94a3b8);
+  van.vtype = 'van'; van.maxSpeed = 15;
+  const vbox = new THREE.Mesh(new THREE.BoxGeometry(2, 1.2, 2.4), new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: .55, metalness: .2 }));
+  vbox.position.set(0, 1.5, -1); vbox.castShadow = true; van.mesh.add(vbox);
+}
 const headLightL = new THREE.SpotLight(0xdfe8ff, 90, 34, .46, .5, 1.4);
 const headLightR = headLightL.clone();
 const headTargetL = new THREE.Object3D(), headTargetR = new THREE.Object3D();
@@ -1099,6 +1410,10 @@ let marketPos = { x: 72, z: 14 };
   dzone.position.set(bx - 5.5, .06, bz - 6); scene.add(dzone);
   dzone.userData = { kind: 'dataZone' };
   interactables.push(dzone);
+  const azone = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, .1, 16), new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: .35 }));
+  azone.position.set(bx, .06, bz - 10); scene.add(azone);
+  azone.userData = { kind: 'auctionZone' };
+  interactables.push(azone);
   spawnNPC(bx - 2, bz - 2, { hx: bx, hz: bz, hr: 4, guard: false, shirt: 0x4a2c2c, see: false });
 }
 
@@ -1257,6 +1572,50 @@ function rebuildTrainCargo() {
   }
 }
 
+/* ============ ЭЛЕКТРИЧКА ============ */
+const TRACK_Z2 = 100;
+const etka = { x: -250, speed: 13, wagons: [] };
+{
+  const railMat2 = new THREE.MeshStandardMaterial({ color: 0x5a5f66, roughness: .4, metalness: .7 });
+  for (const rz of [TRACK_Z2 - .8, TRACK_Z2 + .8]) {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(300, .14, .16), railMat2);
+    rail.position.set(0, .12, rz); scene.add(rail);
+  }
+  const tieMat2 = new THREE.MeshStandardMaterial({ color: 0x3a2c20, roughness: .95 });
+  for (let x = -148; x <= 148; x += 2.4) {
+    const tie = new THREE.Mesh(new THREE.BoxGeometry(.22, .08, 2.4), tieMat2);
+    tie.position.set(x, .06, TRACK_Z2); scene.add(tie);
+  }
+  for (const [crx, crz] of [[-40, TRACK_Z2 + 3.4], [50, TRACK_Z2 - 3.4], [110, TRACK_Z2 + 3.4]]) {
+    pushWorldBox(crx, crz, 0, 0, 0, 0, 1.6, 2.2, 1.6, M.table, { shadow: true });
+  }
+  const eg = new THREE.Group(); scene.add(eg);
+  etka.group = eg;
+  rebuildEtka();
+  spawnNPC(-32, TRACK_Z + 6.5, { hx: -32, hz: TRACK_Z + 5, hr: 9, guard: true, shirt: 0x1c1e26 });
+}
+function rebuildEtka() {
+  const eg = etka.group;
+  while (eg.children.length) eg.remove(eg.children[0]);
+  etka.wagons.length = 0;
+  const eWagMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: .55, metalness: .3 });
+  const eStripe = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: .5 });
+  for (let i = 0; i < 5; i++) {
+    const lx = -7 - i * 14;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(12, 3.2, 3.2), eWagMat);
+    m.position.set(lx, 2.1, 0); m.castShadow = true; eg.add(m);
+    const st = new THREE.Mesh(new THREE.BoxGeometry(12, .5, 3.26), eStripe);
+    st.position.set(lx, 1.2, 0); eg.add(st);
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(10, .5, 3.28), M.winGlow);
+    strip.position.set(lx, 2.5, 0); eg.add(strip);
+    etka.wagons.push({ mesh: m, lx, looted: false, type: 'etka' });
+  }
+  const loco = new THREE.Mesh(new THREE.BoxGeometry(9, 3.6, 3.2), new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: .5, metalness: .55 }));
+  loco.position.set(9, 1.9, 0); loco.castShadow = true; eg.add(loco);
+  const pant = new THREE.Mesh(new THREE.BoxGeometry(.1, 1.2, 1.4), M.pole);
+  pant.position.set(9, 4.3, 0); eg.add(pant);
+}
+
 /* ============ ПРОХОЖИЕ ============ */
 for (let i = 0; i < 10; i++) {
   const road = ROADS[(R() * 4) | 0];
@@ -1287,6 +1646,92 @@ function audio() {
   if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
   if (AC && AC.state === 'suspended') AC.resume();
   return AC;
+}
+/* ============ НОВОСТИ 4D: ТВ + ТЕЛЕФОН ============ */
+state.news = []; state.newsT = 8; state.jailEscapes = 0; state.jailEscapeNews = false;
+let nitroHeld = false, newsMarquee = 0, tvTimer = 0;
+const tvScreens = [];
+function pushNews(text, hot) {
+  state.news.unshift({ t: text, hot: !!hot });
+  if (state.news.length > 10) state.news.pop();
+  const tk = $('newsTicker');
+  if (tk) { tk.style.display = 'block'; tk.innerHTML = '<b>📰 NEWS 4D:</b> ' + text; }
+  const pn = $('phoneNews');
+  if (pn && pn.style.display === 'block') renderNewsList();
+  updateTVs();
+  if (hot) beep(660, .18, 'sine', .05);
+}
+function renderNewsList() {
+  const el = $('newsList'); if (!el) return;
+  el.innerHTML = state.news.map(n => '<div class="nwItem">' + (n.hot ? '🔥 ' : '📰 ') + n.t + '</div>').join('') || '<div class="nwItem">Эфир пуст...</div>';
+}
+function ambientNews() {
+  const val = player.bag.reduce((a, b) => a + b.price, 0);
+  const pname = charSel === 'ghost' ? 'ПРИЗРАК' : charSel === 'cracker' ? 'МЕДВЕЖАТНИК' : 'ТЕНЬ';
+  const pool = [];
+  if (state.money >= 10000) pool.push('В городе завёлся богатый вор: счёт уже $' + state.money + '. Полиция усилила патрули');
+  if (state.rep >= 30) pool.push('Криминальный авторитет «' + pname + '» набирает вес: репутация ' + state.rep + '/100');
+  if (state.murders > 0) pool.push('Серия нападений! ОПОГ разыскивает стрелка, вознаграждение за наводку');
+  if (state.jailEscapes) pool.push('Туннельщик из СИЗО всё ещё на свободе — охрана городов усилена');
+  if (val >= 1500) pool.push('Ночная хроника: пропала партия товаров на $' + val + '. Владельцы в панике');
+  if (state.dataFiles >= 3) pool.push('Волна утечек: у горожан крадут личные данные прямо на улицах');
+  if (inv.drone) pool.push('Жители жалуются на жужжание дронов над крышами. Чьи это?');
+  pool.push('Прогноз: ночью снова дождь. Гидрометцентр не советует гулять по крышам');
+  pool.push('Чёрный рынок: спрос на электронику и люкс держится, цены плавают');
+  pool.push('Дорожная хроника: инкассаторские рейсы теперь под усиленной охраной');
+  pool.push('Спецвыпуск: в доках видели подозрительных у контейнеров');
+  pool.push('Свежие спекуляции: говорят, вокзал обитаем зацеперами. МВД проверяет');
+  pushNews(pool[(R() * pool.length) | 0]);
+}
+function updateNews(dt) {
+  newsMarquee += dt * 70;
+  tvTimer += dt;
+  if (tvTimer > .15) { tvTimer = 0; updateTVs(); }
+  state.newsT -= dt;
+  if (state.newsT <= 0) { state.newsT = 40 + R() * 25; ambientNews(); }
+}
+function drawTV(s) {
+  const c = s.ctx, W = 512, H = 128;
+  c.fillStyle = '#06101f'; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#0b2a4a'; c.fillRect(0, 0, W, 30);
+  c.fillStyle = '#f59e0b'; c.font = 'bold 20px Arial'; c.fillText('NEWS 4D', 12, 22);
+  c.fillStyle = '#ef4444'; c.beginPath(); c.arc(472, 15, 7, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#94a3b8'; c.font = '11px Arial'; c.fillText('LIVE', 448, 47);
+  c.strokeStyle = 'rgba(148,163,184,.3)'; c.strokeRect(6, 36, W - 12, H - 44);
+  c.fillStyle = '#e2e8f0'; c.font = 'bold 22px Arial';
+  const head = state.news[0] ? state.news[0].t : 'Добро пожаловать в Ночной Город...';
+  const msg = head + '   ●   ';
+  const tw = Math.max(1, c.measureText(msg).width);
+  const off = newsMarquee % tw;
+  c.fillText(msg, W - off, 86);
+  c.fillText(msg, W - off - tw, 86);
+  s.tex.needsUpdate = true;
+}
+function updateTVs() { for (const s of tvScreens) drawTV(s); }
+function makeTV(x, y, z, ry) {
+  const g = new THREE.Group();
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(.07, .1, y, 8), M.pole);
+  pole.position.y = -y / 2; g.add(pole);
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.35, .2), M.tvstand);
+  frame.castShadow = true; g.add(frame);
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128;
+  const tex = new THREE.CanvasTexture(cv);
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(2, 1.12), new THREE.MeshBasicMaterial({ map: tex }));
+  scr.position.set(0, 0, .11); g.add(scr);
+  const glow = new THREE.PointLight(0x3b82f6, 6, 9, 2);
+  glow.position.set(0, 0, .8); g.add(glow);
+  g.position.set(x, y, z); g.rotation.y = ry;
+  scene.add(g);
+  const s = { cv, tex, ctx: cv.getContext('2d') };
+  tvScreens.push(s);
+  drawTV(s);
+  return g;
+}
+{
+  makeTV(72, 3.1, 34, Math.PI);
+  makeTV(0, 3.3, 126, Math.PI);
+  makeTV(-100, 3.1, 36, Math.PI / 2);
+  makeTV(24, 3.1, 38, Math.PI);
 }
 function beep(freq, dur, type, gain, slide) {
   const ac = audio(); if (!ac) return;
@@ -1385,7 +1830,7 @@ addEventListener('mousemove', e => {
     player.pitch = Math.max(-1.35, Math.min(1.35, player.pitch - e.movementY * .0022));
   }
 });
-const CTRL_SEL = '#btnAction,#btnSpray,#btnFire,#btnReload,#btnJump,#btnDrone,#btnAdmin';
+const CTRL_SEL = '#btnAction,#btnSpray,#btnFire,#btnReload,#btnJump,#btnDrone,#btnAdmin,#btnNitro,#btnPhone';
 addEventListener('touchstart', e => {
   if (state.mode !== 'play') return;
   for (const t of e.changedTouches) {
@@ -1443,6 +1888,19 @@ bindBtn('btnAdmin', () => openAdmin());
 bindBtn('btnReload', () => doReload());
 bindBtn('btnDrone', () => launchDrone());
 bindBtn('btnJump', () => { wantJump = true; });
+{
+  const bn = $('btnNitro');
+  bn.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); nitroHeld = true; }, { passive: false });
+  bn.addEventListener('touchend', e => { e.preventDefault(); e.stopPropagation(); nitroHeld = false; }, { passive: false });
+  bn.addEventListener('touchcancel', () => { nitroHeld = false; });
+  bn.addEventListener('mousedown', e => { e.stopPropagation(); nitroHeld = true; });
+}
+addEventListener('mouseup', () => { nitroHeld = false; });
+bindBtn('btnPhone', () => {
+  const p = $('phoneNews');
+  p.style.display = p.style.display === 'block' ? 'none' : 'block';
+  if (p.style.display === 'block') renderNewsList();
+});
 
 /* ============ HUD ============ */
 let hudMoney = -1;
@@ -1474,9 +1932,11 @@ function updateHUD() {
   $('hpVal').textContent = Math.max(0, Math.round(health.hp));
   $('hpFill').style.width = Math.max(0, health.hp) + '%';
   $('bagFill').style.width = Math.min(100, player.bag.length / bagCap() * 100) + '%';
+  const inPlay = state.mode === 'play';
   $('btnDrone').style.display = inPlay && inv.drone && !drone.active ? 'flex' : 'none';
   if (drone.active) $('dronePanel').textContent = `🛸 ДРОН: ${Math.ceil(drone.battery)}с · ПРЫЖОК — вверх · СПРЕЙ — вниз`;
-  const inPlay = state.mode === 'play';
+  $('btnNitro').style.display = inPlay && player.car ? 'flex' : 'none';
+  $('btnPhone').style.display = inPlay && state.news.length ? 'flex' : 'none';
   $('btnFire').style.display = gd && inPlay ? 'flex' : 'none';
   $('btnReload').style.display = gd && inPlay ? 'flex' : 'none';
   $('btnSpray').style.display = inPlay ? 'flex' : 'none';
@@ -1497,17 +1957,19 @@ const contextBtn = $('btnAction');
 function setBtn(txt, cls) { contextBtn.textContent = txt; contextBtn.className = cls || ''; contextBtn.style.display = 'flex'; }
 function hideBtn() { contextBtn.style.display = 'none'; contextBtn.className = ''; }
 function trainInfo() {
-  const dz = player.pos.z - TRACK_Z;
-  if (Math.abs(dz) > 3.6) return null;
-  if (player.pos.x < train.x - 68 || player.pos.x > train.x + 17) return null;
-  for (const w of train.wagons) {
-    const wx = train.x + w.lx;
-    if (player.pos.x > wx - 7.6 && player.pos.x < wx + 7.6) {
-      const local = player.pos.x - wx;
-      let variant = 'side';
-      if (player.pos.y > 4.4) variant = 'roof';
-      else if (Math.abs(local) > 6.4) variant = 'inside';
-      return { kind: 'trainRide', wagon: w, variant };
+  for (const [trn, tz] of [[train, TRACK_Z], [etka, TRACK_Z2]]) {
+    const dz = player.pos.z - tz;
+    if (Math.abs(dz) > 3.6) continue;
+    if (player.pos.x < trn.x - 68 || player.pos.x > trn.x + 17) continue;
+    for (const w of trn.wagons) {
+      const wx = trn.x + w.lx;
+      if (player.pos.x > wx - 7.6 && player.pos.x < wx + 7.6) {
+        const local = player.pos.x - wx;
+        let variant = 'side';
+        if (player.pos.y > 4.4) variant = 'roof';
+        else if (Math.abs(local) > 6.4) variant = 'inside';
+        return { kind: 'trainRide', wagon: w, variant };
+      }
     }
   }
   return null;
@@ -1572,6 +2034,8 @@ function updateFocus() {
     else if (k === 'trainRide') setBtn('ЗАЦЕПИТЬСЯ', 'blue');
     else if (k === 'contract') setBtn(contract.active ? 'СМЕНИТЬ ЦЕЛЬ' : 'ВЗЯТЬ ЗАКАЗ', '');
     else if (k === 'dataZone') setBtn('ПРОДАТЬ ДАННЫЕ (' + state.dataFiles + ')', 'green');
+    else if (k === 'auctionZone') setBtn('АУКЦИОН', 'green');
+    else if (k === 'inkas') setBtn('ВСКРЫТЬ ИНКАССАЦИЮ', 'blue');
     else if (k === 'scanNpc') setBtn('СНЯТЬ ДАННЫЕ', 'green');
     else setBtn('ДЕЙСТВИЕ', '');
   } else hideBtn();
@@ -1765,42 +2229,48 @@ function startDig(mesh) {
 
 /* ============ ЗАЦЕПЕРСТВО ============ */
 function attachTrain(mesh, variant, wagon) {
+  const trn = etka.wagons.includes(wagon) ? etka : train;
+  const tz = trn === etka ? TRACK_Z2 : TRACK_Z;
   state.ride = {
-    wagon, variant,
-    offWX: player.pos.x - (train.x + wagon.lx),
-    zoff: player.pos.z > TRACK_Z ? 1 : -1,
+    trn, wagon, variant,
+    offWX: player.pos.x - (trn.x + wagon.lx),
+    zoff: player.pos.z > tz ? 1 : -1,
   };
   phys.vy = 0; phys.air = false;
-  toast(variant === 'roof' ? 'Ты на крыше вагона!' : variant === 'inside' ? 'Ты в межвагонке!' : 'Зацепился снаружи!');
+  const nm = trn === etka ? 'электрички' : 'поезда';
+  toast((variant === 'roof' ? 'Ты на крыше ' + nm + '!' : variant === 'inside' ? 'Ты в межвагонке!' : 'Зацепился снаружи!') + (trn === etka ? ' Скорость ' + trn.speed.toFixed(1) + ' м/с' : ''));
   beep(240, .2, 'square', .05);
 }
 function detachTrain() {
   const r = state.ride;
   if (!r) return;
   state.ride = null;
-  player.pos.z = TRACK_Z + (r.variant === 'inside' ? 3.4 : r.zoff * 2.4);
+  const rtz = r.trn === etka ? TRACK_Z2 : TRACK_Z;
+  player.pos.z = rtz + (r.variant === 'inside' ? 3.4 : r.zoff * 2.4);
   player.pos.y = r.variant === 'roof' ? 5.1 : 2.2;
   phys.vy = 0; phys.onGround = false; phys.air = true;
   phys.fallFrom = Math.min(player.pos.y, 3.4);
-  let hurtChance = train.speed > 7.5 ? .55 : train.speed > 6 ? .35 : .15;
+  const ts = r.trn ? r.trn.speed : train.speed;
+  let hurtChance = ts > 10.5 ? .65 : ts > 7.5 ? .55 : ts > 6 ? .35 : .15;
   if (r.variant === 'inside') hurtChance *= .7;
   else if (r.variant === 'roof') hurtChance *= 1.2;
-  if (train.speed > 5 && R() < hurtChance) {
-    health.hp -= Math.round(5 + train.speed * .9);
-    if (R() < .3) health.leg = Math.max(health.leg, Math.round(15 + train.speed));
+  if (ts > 5 && R() < hurtChance) {
+    health.hp -= Math.round(5 + ts * .9);
+    if (R() < .3) health.leg = Math.max(health.leg, Math.round(15 + ts));
     health.lastHurt = state.time;
-    toast('Ушибся при спрыгивании! (' + train.speed.toFixed(1) + ' м/с)');
+    toast('Ушибся при спрыгивании! (' + ts.toFixed(1) + ' м/с)');
     flashScreen('ТРАВМА');
   } else toast('Спрыгнул с поезда');
   updateHUD();
   if (health.hp <= 0) die('Разбился, спрыгнув с поезда');
 }
 function lootWagon(w) {
-  const sec = w.type === 'secur', hard = sec || w.type === 'pass';
-  startMG(sec ? 'ИНКАССАТОРСКИЙ ВАГОН' : hard ? 'ПАССАЖИРСКИЙ ВАГОН' : 'ОБНОС ВАГОНА', sec ? 4 : hard ? 3 : 2, sec ? 4 : hard ? 3 : 2, (hard ? 22 : 28) - lockZoneBonus(), sec ? 3.2 : hard ? 3 : 2.6, () => {
+  const sec = w.type === 'secur', hard = sec || w.type === 'pass' || w.type === 'etka';
+  startMG(sec ? 'ИНКАССАТОРСКИЙ ВАГОН' : w.type === 'etka' ? 'ЭЛЕКТРИЧКА' : hard ? 'ПАССАЖИРСКИЙ ВАГОН' : 'ОБНОС ВАГОНА', sec ? 4 : hard ? 3 : 2, sec ? 4 : hard ? 3 : 2, (hard ? 22 : 28) - lockZoneBonus(), sec ? 3.2 : hard ? 3 : 2.6, () => {
     w.looted = true;
     let item;
     if (sec) item = R() < .45 ? 'Инкассаторский ящик' : ['Сумка с золотом', 'Банковские слитки', 'Чемодан денег'][(R() * 3) | 0];
+    else if (w.type === 'etka') item = R() < .3 ? 'Чемодан денег' : ['Ноутбук', 'Айфон', 'Rolex', 'Сумка люкс', 'Вино коллекционное', 'Редкое издание', 'Антикварная книга'][(R() * 7) | 0];
     else if (w.type === 'pass') item = R() < .35 ? 'Чемодан денег' : ['Ноутбук', 'Айфон', 'Rolex', 'Брендовая одежда', 'Наличные'][(R() * 5) | 0];
     else if (w.type === 'tank') item = R() < .3 ? 'Элитный алкоголь' : CARGO[(R() * CARGO.length) | 0];
     else if (w.type === 'flat') item = R() < .25 ? 'Ящик с инструментами' : CARGO[(R() * CARGO.length) | 0];
@@ -1809,7 +2279,10 @@ function lootWagon(w) {
     if (sec && R() < .35) { state.alarmT = 4; toast('Сигнализация инкассации сработала!'); }
     else if (w.type === 'pass' && R() < .25) { crimeNoise(player.pos.x, player.pos.z, 20, 10); toast('Пассажир заметил тебя!'); }
     crimeNoise(player.pos.x, player.pos.z, sec ? 16 : hard ? 14 : 10, sec ? 10 : hard ? 8 : 5);
+    if (w.type === 'etka' && R() < .3) { crimeNoise(player.pos.x, player.pos.z, 20, 10); toast('Пассажир электрички заметил тебя!'); }
     toast('Из вагона: ' + item);
+    if (sec) pushNews('Ограбление инкассаторского поезда! Угнаны ценности на крупную сумму', true);
+    else if (hard) pushNews('Зацеперы обчистили состав — железнодорожная охрана ведёт розыск');
   }, null);
 }
 
@@ -1831,12 +2304,15 @@ function killCop(cop) {
   state.heat = 100;
   crimeNoise(player.pos.x, player.pos.z, 40, 20);
   toast('Ты застрелил копа! Теперь ты в розыске по-крупному');
+  pushNews('Полицейский погиб при исполнении. Город объявлен в розыск стрелка', true);
 }
 function killNPC(n) {
   if (contract.active && n === contract.npc) {
     state.money += contract.reward;
     toast('ЗАКАЗ ВЫПОЛНЕН! +$' + contract.reward);
     flashScreen('+$' + contract.reward);
+    state.rep = Math.min(100, state.rep + 12);
+    pushNews('Заказное убийство в городе! Источники говорят: исполнитель — наёмник', true);
     clearContract();
   }
   n.dead = true;
@@ -2038,13 +2514,14 @@ function takeContract() {
   const pool = npcs.filter(n => !n.dead && n !== contract.npc);
   if (!pool.length) { toast('Нет целей. Попробуй позже'); return; }
   clearContract();
+  const tier = state.rep > 70 ? 3 : state.rep > 30 ? 2 : 1;
   contract.npc = pool[(R() * pool.length) | 0];
-  contract.reward = 800 + ((R() * 14) | 0) * 100;
+  contract.reward = 300 + tier * 500 + ((R() * 14) | 0) * 100;
   contract.active = true; contract.taken = state.time;
-  contract.marker = makeMarker('#ef4444');
+  contract.marker = makeMarker(tier === 3 ? '#f97316' : tier === 2 ? '#eab308' : '#ef4444');
   contract.marker.position.y = 2.7; contract.marker.scale.set(.75, .75, 1);
   contract.npc.mesh.add(contract.marker);
-  toast('ЗАКАЗ: ликвидируй цель (красная метка). Награда $' + contract.reward);
+  toast('ЗАКАЗ ' + '★'.repeat(tier) + ': ликвидируй цель. Награда $' + contract.reward);
   beep(220, .25, 'square', .06);
   updateHUD();
 }
@@ -2054,13 +2531,52 @@ function clearContract() {
 }
 function sellData() {
   if (!state.dataFiles) { toast('Нет данных. Подкрадись к людям и «СНИМИ ДАННЫЕ»'); return; }
-  const sum = state.dataFiles * 150;
+  const sum = state.dataFiles * (120 + Math.min(80, state.rep));
   state.money += sum;
+  state.rep = Math.min(100, state.rep + 2);
   state.dataFiles = 0;
-  toast('Данные проданы: +$' + sum);
+  toast('Данные проданы: +$' + sum + ' (репутация ' + state.rep + ')');
   beep(900, .12, 'sine', .05);
+  pushNews('Утечка данных! На чёрном рынке всплыли личные файлы горожан', true);
   saveGame();
   updateHUD();
+}
+/* ============ ИНКАССАЦИЯ И АУКЦИОН ============ */
+{
+  const ivan = makeCarMesh(0xf1f5f9, { kind: 'inkas' });
+  const ibox = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.5, 4.6), new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: .5, metalness: .3 }));
+  ibox.position.set(0, 1.6, -.4); ibox.castShadow = true; ivan.add(ibox);
+  ivan.position.set(18, 0, 14); ivan.rotation.y = .3; scene.add(ivan);
+  colliders.push({ minX: 15.6, maxX: 20.4, minZ: 11.6, maxZ: 16.4, y0: 0, y1: 2.4, ref: ivan });
+  spawnNPC(21, 17, { hx: 18, hz: 14, hr: 8, guard: true, shirt: 0x1c1e26 });
+}
+function crackInkas(mesh) {
+  if (mesh.userData.done) { toast('Инкассация уже вскрыта'); return; }
+  startMG('ВСКРЫТИЕ ИНКАССАЦИИ', 4, 4, 20 - lockZoneBonus(), 3.2, () => {
+    mesh.userData.done = true;
+    addToBag('Инкассаторский ящик');
+    if (R() < .5) addToBag('Пачка денег');
+    state.rep = Math.min(100, state.rep + 5);
+    if (R() < .6) { state.alarmT = 4; toast('Сигнализация инкассации сработала!'); }
+    crimeNoise(player.pos.x, player.pos.z, 30, 14);
+    pushNews('Нападение на инкассацию! Пропал бронированный ящик с наличными', true);
+    updateHUD(); saveGame();
+  }, null);
+}
+function auctionSell() {
+  if (!player.bag.length) { toast('Сумка пуста — нечего выставлять'); return; }
+  let best = 0;
+  for (let i = 1; i < player.bag.length; i++) if (player.bag[i].price > player.bag[best].price) best = i;
+  const it = player.bag[best];
+  const mult = (1 + state.rep / 250) * (.85 + R() * .5);
+  const got = Math.round(it.price * mult);
+  player.bag.splice(best, 1);
+  state.money += got;
+  state.rep = Math.min(100, state.rep + 2);
+  toast('Аукцион: ' + it.item + ' ушла за $' + got + (mult > 1.1 ? ' — торг удался!' : ''));
+  beep(700, .18, 'sine', .06, 250);
+  pushNews('Аукцион ночи: лот «' + it.item + '» ушёл за $' + got + '. Покупатели в восторге');
+  updateHUD(); saveGame(); checkWin();
 }
 function scanNpc(n) {
   if (!n || n.dead) return;
@@ -2165,6 +2681,8 @@ function resolveAction() {
   else if (kind === 'trainRide') attachTrain(mesh, variant, wagon);
   else if (kind === 'contract') takeContract();
   else if (kind === 'dataZone') sellData();
+  else if (kind === 'auctionZone') auctionSell();
+  else if (kind === 'inkas') crackInkas(mesh);
   else if (kind === 'scanNpc') scanNpc(focus.npc);
 }
 function takeLoot(mesh) {
@@ -2176,6 +2694,8 @@ function takeLoot(mesh) {
   removeMesh(mesh);
   crimeNoise(player.pos.x, player.pos.z, witnessRange() * .6, 4);
   toast('Украдено: ' + ud.item);
+  const ld = LOOT_DB[ud.item];
+  if (ld && ld.price >= 800) pushNews('Серию краж раскрыть не удаётся: пропал «' + ud.item + '» стоимостью $' + ld.price);
 }
 
 /* ============ ПОЛИЦИЯ ============ */
@@ -2259,9 +2779,11 @@ function updatePlayer(dt) {
   state.time += dt;
 }
 function driveCar(car, steer, throttle, dt) {
-  car.speed += throttle * 14 * dt;
+  const nitro = nitroHeld || keys.ShiftLeft || keys.ShiftRight;
+  car.speed += throttle * (nitro ? 24 : car.vtype === 'moto' ? 17 : 14) * dt;
   car.speed *= (1 - dt * .8);
-  car.speed = Math.max(-8, Math.min(18, car.speed));
+  const ms = car.maxSpeed || 18;
+  car.speed = Math.max(-ms / 3, Math.min(ms, car.speed));
   if (Math.abs(car.speed) > .5) car.heading -= steer * dt * 1.6 * Math.sign(car.speed);
   const fx = Math.cos(car.heading), fz = -Math.sin(car.heading);
   const nx = car.x + fx * car.speed * dt;
@@ -2388,22 +2910,34 @@ function updateTrain(dt) {
     toast('Новый состав пошёл — грузы обновились');
   }
   train.group.position.x = train.x;
-  if (!state.ride && !drone.active && Math.abs(player.pos.z - TRACK_Z) < 1.3 && Math.abs(player.pos.x - (train.x + 15)) < 2.5) {
-    health.hp -= 45;
-    health.leg = Math.max(health.leg, 25);
-    health.lastHurt = state.time;
-    phys.vy = 5; phys.air = true; phys.onGround = false;
-    player.pos.z = TRACK_Z + (player.pos.z > TRACK_Z ? 3.2 : -3.2);
-    flashScreen('ПОЕЗД!');
-    toast('Тебя сбил поезд!');
-    updateHUD();
-    if (health.hp <= 0) { die('Сбит поездом'); return; }
+  etka.x += etka.speed * dt;
+  if (etka.x > 260) {
+    etka.x = -380;
+    etka.speed = 12 + R() * 3;
+    rebuildEtka();
+    toast('Мимо прошла электричка — жди следующую!');
   }
+  etka.group.position.x = etka.x;
   if (state.ride) {
     const r = state.ride;
-    const wx = train.x + r.wagon.lx;
+    const rtz = r.trn === etka ? TRACK_Z2 : TRACK_Z;
+    const wx = r.trn.x + r.wagon.lx;
     const y = r.variant === 'roof' ? 5.1 : r.variant === 'inside' ? 2.0 : 2.2;
-    player.pos.set(wx + r.offWX, y, TRACK_Z + (r.variant === 'side' ? r.zoff * 1.9 : 0));
+    player.pos.set(wx + r.offWX, y, rtz + (r.variant === 'side' ? r.zoff * 1.9 : 0));
+  }
+  for (const [trn, tz, front] of [[train, TRACK_Z, 15], [etka, TRACK_Z2, 13]]) {
+    if (state.ride || drone.active) break;
+    if (Math.abs(player.pos.z - tz) < 1.3 && Math.abs(player.pos.x - (trn.x + front)) < 2.5) {
+      health.hp -= 45;
+      health.leg = Math.max(health.leg, 25);
+      health.lastHurt = state.time;
+      phys.vy = 5; phys.air = true; phys.onGround = false;
+      player.pos.z = tz + (player.pos.z > tz ? 3.2 : -3.2);
+      flashScreen('ПОЕЗД!');
+      toast('Тебя сбил поезд!');
+      updateHUD();
+      if (health.hp <= 0) { die('Сбит поездом'); return; }
+    }
   }
 }
 
@@ -2573,9 +3107,11 @@ function buyTool(id) {
 }
 $('shopSellBtn').addEventListener('click', () => {
   if (!player.bag.length) return;
-  const sum = player.bag.reduce((a, b) => a + b.price, 0);
+  let sum = player.bag.reduce((a, b) => a + b.price, 0);
+  const bonus = Math.round(sum * state.rep / 200);
+  sum += bonus;
   state.money += sum;
-  toast('Продано на $' + sum);
+  toast('Продано на $' + sum + (bonus ? ' (бонус за репутацию +$' + bonus + ')' : ''));
   player.bag = [];
   beep(600, .2, 'sine', .07, 300);
   saveGame();
@@ -2651,6 +3187,7 @@ function busted() {
   $('jailServe').textContent = serious ? 'ПРИНЯТЬ ПРИГОВОР' : 'ОТСИДЕТЬ';
   $('jailBail').textContent = 'ЗАПЛАТИТЬ $' + state.trialFine;
   $('jailTime').textContent = 'Срок: ' + state.jailT + ' сек';
+  pushNews(serious ? 'Громкий процесс: опасного преступника будут судить. Город обсуждает дело' : 'Ночная облава: полиция задержала подозреваемого', true);
   ov.style.display = 'flex';
   sirenOff();
   saveGame();
@@ -2660,6 +3197,21 @@ $('jailServe').addEventListener('click', () => {
   state.mode = 'jail';
   jailCounting = true;
   toast('Отбываешь срок...');
+});
+$('jailDig').addEventListener('click', () => {
+  if (state.mode !== 'jail' && state.mode !== 'trial') return;
+  if (!inv.shovel && !inv.crowbar) { toast('Нужна лопата или лом, чтобы копать туннель!'); return; }
+  startMG('ПОБЕГ — ТУННЕЛЬ', 3, 3, 26 - lockZoneBonus(), 2.8, () => {
+    state.jailEscapes = (state.jailEscapes || 0) + 1;
+    state.jailEscapeNews = true;
+    state.heat = 0;
+    freeFromJail();
+    toast('Туннель готов! Ты снаружи, но копы настороже');
+  }, () => {
+    state.jailT += 15;
+    $('jailTime').textContent = 'Срок: ' + Math.ceil(state.jailT) + ' сек';
+    toast('Стражники услышали копание! +15 секунд');
+  });
 });
 $('jailBail').addEventListener('click', () => {
   if (state.money >= state.trialFine) {
@@ -2681,6 +3233,7 @@ function updateJail(dt) {
 }
 function freeFromJail() {
   jailCounting = false;
+  if (state.jailEscapeNews) { state.jailEscapeNews = false; pushNews('Побег из СИЗО подтверждён: туннель нашли пустым. Розыск усилен', true); }
   $('jailOverlay').style.display = 'none';
   state.mode = 'play';
   state.murders = 0;
@@ -2717,6 +3270,7 @@ function showEnd(title, text, won) {
 function winGame() {
   if (state.won) return;
   state.won = true;
+  pushNews('Сенсация: в Ночном Городе появился легендарный вор — собрано $' + GOAL, true);
   saveGame();
   showEnd('🏆 ЛЕГЕНДА!', 'Цель $' + GOAL + ' достигнута! Город знает тебя. Грабить можно дальше — прогресс сохранён.', true);
   state.mode = 'end';
@@ -2760,6 +3314,8 @@ const KITS = {
   crow:  { name:'🪓 Силач', items:{ crowbar:1, lockpick:1 } },
   medic: { name:'🩺 Медик', items:{ medkit:2, spray:2 } },
   spy:   { name:'🛸 Шпион', items:{ lockpick:1, drone:1 } },
+  hacker:{ name:'💻 Хакер', items:{ jammer:2, lockpick:2 } },
+  acro:  { name:'🤸 Акробат', items:{ spray:2, medkit:1 } },
 };
 const SKILL_INFO = { speed:['🏃 СКОРОСТЬ'], lock:['🔓 ВЗЛОМ'], quiet:['🤫 ТИХОСТЬ'], bag:['🎒 СУМКА'] };
 const editor = { skin: 0, kit: 'lock', pts: { speed:0, lock:0, quiet:0, bag:0 } };
@@ -2842,6 +3398,8 @@ function applySave(sv) {
   if (sv.char) charSel = sv.char;
   if (typeof sv.hp === 'number') health.hp = Math.max(20, sv.hp);
   if (sv.won) state.won = true;
+  if (typeof sv.rep === 'number') state.rep = sv.rep;
+  if (typeof sv.dataFiles === 'number') state.dataFiles = sv.dataFiles;
   if (sv.editor) {
     editor.skin = sv.editor.skin || 0;
     editor.kit = sv.editor.kit || 'lock';
@@ -2907,12 +3465,14 @@ function animate() {
     updatePlayer(dt);
     updateGun(dt);
     updateNPCs(dt);
+    updateTraffic(dt);
     updateCops(dt);
     updateTrain(dt);
     updateDig(dt);
     updateCompanion(dt);
     updateWorldState(dt);
     updateDrone(dt);
+    updateNews(dt);
     updateFocus();
   } else if (state.mode === 'mg') {
     updateMG(dt);
