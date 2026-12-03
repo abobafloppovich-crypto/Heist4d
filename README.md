@@ -6,7 +6,7 @@
 
 *Две 3D-игры на Three.js — каждый кейс это один HTML-файл. Без установки. Без сборки. Просто открой и грабь.*
 
-![Version](https://img.shields.io/badge/version-2.2-blueviolet) ![License](https://img.shields.io/badge/license-MIT-green) ![Engine](https://img.shields.io/badge/engine-Three.js%20r160-blue) ![Platform](https://img.shields.io/badge/platform-Mobile%20%2B%20PC-orange) ![Size](https://img.shields.io/badge/build-0%20dependencies-success)
+![Version](https://img.shields.io/badge/version-2.3-blueviolet) ![License](https://img.shields.io/badge/license-MIT-green) ![Engine](https://img.shields.io/badge/engine-Three.js%20r160-blue) ![Platform](https://img.shields.io/badge/platform-Mobile%20%2B%20PC-orange) ![Size](https://img.shields.io/badge/build-0%20dependencies-success)
 
 </div>
 
@@ -63,6 +63,15 @@
 | 📻 **Радио в машинах** | Сядь за руль — включается эфир: NEWS 4D FM (городские новости), SYNTHWAVE FM, ШАНСОН 4D и РЕЙВ 101.3. Станции сменяются каждые 5 секунд |
 | 💎 **200+ предметов** | 12 казино-лотов во всех версиях: HTML, pygame и консольной |
 
+## 🆕 Что нового в v2.3 «Хранилище Казино»
+
+| | |
+|---|---|
+| 🏦 **Хранилище казино** | В обоих казино «Золотая Фишка» — сейфовая дверь хранилища, 2 охранника и сигнализация. Взлом на 5 пинах — сложнейший в игре |
+| 🎰 **ДЖЕКПОТ $12 800** | Чемодан денег + Слиток золота + Платиновый слиток + Тубус алмазов ($5200) — за один сейф |
+| 🐍 **Паритет** | В pygame и консоли: обчистил казино → жми E ещё раз → вскрытие хранилища с джекпотом |
+| 📰 **NEWS 4D в курсе** | Вскрытие хранилища — огромный шум, город узнаёт мгновенно |
+
 ## 🆕 Что нового в v2.2 «Ночная Смена»
 
 | | |
@@ -104,7 +113,7 @@ pip install pygame
 python3 python/heist4d.py
 ```
 
-Управление: `WASD` — движение, `E` — действие, `Q` — телефон/новости, `F` — выстрел (нужен пистолет), `ESC` — выход. Сохранение — в `heist4d_save.json` рядом с игрой. В v2.2: аукционный дом, ломбард и отель как новые цели; в v2.1: казино, дорожный трафик, магазин инструментов, экран победы «Легенда Города» и огонь по патрулям.
+Управление: `WASD` — движение, `E` — действие, `Q` — телефон/новости, `F` — выстрел (нужен пистолет), `ESC` — выход. Сохранение — в `heist4d_save.json` рядом с игрой. В v2.3: хранилище казино — обчистил казино, жми E ещё раз; в v2.2: аукционный дом, ломбард и отель; в v2.1: казино, трафик, магазин инструментов, экран победы «Легенда Города» и огонь по патрулям.
 
 ### 🖥 Console Edition — [python/heist4d_console.py](python/heist4d_console.py)
 
@@ -117,7 +126,7 @@ python3 python/heist4d_console.py --selftest # самопроверка
 
 ### 📦 Релизы
 
-Готовые сборки лежат в [releases/](releases/): в каждой версии — `heist3d.html`, `heist4d.py` (pygame) и `heist4d_console.py` одним архивом. Свежая — [releases/v2.2/](releases/v2.2/).
+Готовые сборки лежат в [releases/](releases/): в каждой версии — `heist3d.html`, `heist4d.py` (pygame) и `heist4d_console.py` одним архивом. Свежая — [releases/v2.3/](releases/v2.3/).
 
 ---
 

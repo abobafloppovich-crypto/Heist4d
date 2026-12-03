@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-HEIST4D — Console Edition (v2.2)
+HEIST4D — Console Edition (v2.3)
 Текстовая версия игры на чистом Python (stdlib, без зависимостей):
 ночной город, кражи, казино, трафик, магазин инструментов, полиция,
 тюрьма, побег туннелем, чёрный рынок и новости NEWS 4D.
@@ -52,6 +52,7 @@ LOOT_DB = {
     "Багаж туриста": 700, "Духи (лимитка)": 1400,
     "Плащ дизайнера": 1600, "Бриллиант в оправе": 4000,
     "Серьги (коллекция)": 2100, "Ящик хрусталя": 2200, "Партия часов": 2600,
+    "Платиновый слиток": 2800,
 }
 SHOP_KINDS = {
     "супермаркет": ["Еда (партия)", "Кошелёк", "Телефон"],
@@ -94,6 +95,7 @@ class Building:
         self.locked = kind != "рынок"
         self.lock = rng.randint(1, 3) if kind in HOT else (1 if rng.random() < .7 else 0)
         self.looted = False
+        self.vaulted = False
 
     @property
     def label(self):
@@ -170,6 +172,11 @@ class Game:
         if b.kind in ("рынок", "tv", "инструменты"):
             return False
         if b.looted:
+            if b.kind == "казино" and not b.vaulted:
+                if not (self.inv.get("lockpick") or self.inv.get("crowbar")):
+                    print("  🏦 Хранилище казино! Нужна отмычка или лом.")
+                    return False
+                return self.vault_game(b)
             print("  Здесь уже всё вынесли.")
             return False
         if b.locked and b.lock > 0:
@@ -198,6 +205,27 @@ class Game:
             self.street_cops()
         return False
 
+    def vault_game(self, b):
+        tries = 4 + (2 if self.inv.get("lockpick") else 0) + (2 if self.inv.get("crowbar") else 0)
+        code = rng.randint(1, 99)
+        print("  \U0001F3B0 \u0425\u0420\u0410\u041d\u0418\u041b\u0418\u0429\u0415 \u041a\u0410\u0417\u0418\u041d\u041e: \u0443\u0433\u0430\u0434\u0430\u0439 \u043a\u043e\u0434 1\u201399. \u041f\u043e\u043f\u044b\u0442\u043e\u043a:", tries)
+        for i in range(tries):
+            try:
+                g = int(input("  \u043a\u043e\u0434> ").strip())
+            except ValueError:
+                print("  \u042d\u0442\u043e \u043d\u0435 \u0447\u0438\u0441\u043b\u043e. \u041f\u043e\u043f\u0440\u043e\u0431\u0443\u0439 \u0435\u0449\u0451.")
+                continue
+            if g == code:
+                print("  \u2705 \u0414\u0416\u0415\u041a\u041f\u041e\u0422! \u0425\u0440\u0430\u043d\u0438\u043b\u0438\u0449\u0435 \u0432\u0441\u043a\u0440\u044b\u0442\u043e!")
+                self.open_vault(b)
+                return True
+            print("  \u274c \u041c\u0438\u043c\u043e! \u041a\u043e\u0434 " + ("\u0431\u043e\u043b\u044c\u0448\u0435." if g < code else "\u043c\u0435\u043d\u044c\u0448\u0435."))
+        print("  \U0001F6A8 \u0421\u0438\u0433\u043d\u0430\u043b\u0438\u0437\u0430\u0446\u0438\u044f \u0445\u0440\u0430\u043d\u0438\u043b\u0438\u0449\u0430! \u0422\u044b \u0432 \u0440\u043e\u0437\u044b\u0441\u043a\u0435.")
+        self.heat = min(100, self.heat + 35)
+        if self.heat >= 50:
+            self.street_cops()
+        return False
+
     def do_loot(self, b):
         b.looted = True
         pool = SHOP_KINDS.get(b.kind, list(LOOT_DB))
@@ -212,6 +240,14 @@ class Game:
         print(f"  🎒 В сумке: {', '.join(self.bag[-n:])}")
         if self.heat >= 50:
             self.street_cops()
+
+    def open_vault(self, b):
+        b.vaulted = True
+        for it in ("Чемодан денег", "Банковские слитки", "Платиновый слиток"):
+            if len(self.bag) < self.bag_cap + 3:
+                self.bag.append(it)
+        self.heat = min(100, self.heat + 30)
+        self.push_news("\U0001F525 \u0414\u0416\u0415\u041a\u041f\u041e\u0422! \u0412\u0441\u043a\u0440\u044b\u0442\u043e \u0445\u0440\u0430\u043d\u0438\u043b\u0438\u0449\u0435 \u043a\u0430\u0437\u0438\u043d\u043e \u2014 \u043f\u0440\u043e\u043f\u0430\u043b\u043e \u0437\u043e\u043b\u043e\u0442\u0430 \u043d\u0430 $9800!", True)
 
     def sell(self):
         if not self.bag:
@@ -355,7 +391,7 @@ class Game:
 
     def run(self):
         print("=" * 62)
-        print("  HEIST4D — Console Edition v2.2 · Ночной Город ждёт.")
+        print("  HEIST4D — Console Edition v2.3 · Ночной Город ждёт.")
         print("=" * 62)
         self.help()
         self.status()
@@ -441,7 +477,12 @@ def selftest():
         assert g.rob(nb)
         assert g.bag and all(i in SHOP_KINDS[kind] for i in g.bag)
         assert any(b.kind == kind for b in g.buildings)
-    print("SELFTEST OK — v2.2: аукцион, ломбард, отель, казино, магазин, победа")
+    casino.vaulted = False
+    g.bag = []
+    g.heat = 0
+    g.open_vault(casino)
+    assert casino.vaulted and "Чемодан денег" in g.bag
+    print("SELFTEST OK — v2.3: хранилище казино, аукцион, ломбард, отель, магазин, победа")
     return True
 
 

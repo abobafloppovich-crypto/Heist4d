@@ -206,7 +206,7 @@
       <div class="edNote" id="spLeft"></div>
     </div>
   </div>
-  <div id="verBadge">HEIST4D · v2.2 · NIGHT CITY BUILD</div>
+  <div id="verBadge">HEIST4D · v2.3 · NIGHT CITY BUILD</div>
   <div id="saveInfo"></div>
   <button class="big" id="btnStart">НАЧАТЬ ИГРУ</button>
   <button id="btnReset">Сбросить прогресс</button>
@@ -737,6 +737,7 @@ Object.assign(LOOT_DB, {
   'Жемчуг':            { price:1100, size:[.12,.08,.1],  col:'#e5e7eb' },
   'Изумруд':           { price:2300, size:[.1,.08,.08],  col:'#065f46' },
   'Платиновый слиток': { price:2800, size:[.26,.1,.12],  col:'#9ca3af' },
+  'Тубус алмазов':       { price:5200, size:[.12,.34,.12],  col:'#0ea5e9' },
   'Корона (реплика)':  { price:3500, size:[.2,.18,.2],   col:'#d4af37' },
   'Диван':             { price:300,  size:[1.4,.5,.6],   col:'#51405c' },
   'Кресло':            { price:220,  size:[.7,.5,.7],    col:'#6b4a6a' },
@@ -998,7 +999,7 @@ function buildShop(bx, bz, kind) {
   const W = 24, D = 18, H = 4;
   const grp = new THREE.Group(); grp.position.set(bx, 0, bz); scene.add(grp);
   const wallMat = kind === 'bank' ? M.bankWall : M.shopWall;
-  const h = { group: grp, cx: bx, cz: bz, w: W, d: D, h: H, theme: kind, opened: false, alarmed: kind === 'bank' || kind === 'jewel' || kind === 'art', alarmMesh: null, loot: [], exitPos: { x: bx, z: bz + 13 } };
+  const h = { group: grp, cx: bx, cz: bz, w: W, d: D, h: H, theme: kind, opened: false, alarmed: kind === 'bank' || kind === 'jewel' || kind === 'art' || kind === 'casino', alarmMesh: null, loot: [], exitPos: { x: bx, z: bz + 13 } };
   houses.push(h);
   pushWorldBox(bx, bz, 0, 0, .04, 0, W, .06, D, M.floorShop, { parent: grp, noCollide: true });
   const dw = 1.6, segW = (W - dw) / 2;
@@ -1068,6 +1069,12 @@ function buildShop(bx, bz, kind) {
       m.userData = { kind: 'loot', item, house: h };
       interactables.push(m); h.loot.push(m);
     }
+  }
+  if (kind === 'casino') {
+    const vault = pushWorldBox(bx, bz, 0, -7, 0, -D / 2 + 1.2, 1.6, 1.6, 1.2, M.safeM, { parent: grp, interact: { kind: 'safe', house: h, big: true, vault: true }, shadow: true });
+    h.vault = vault;
+    spawnNPC(bx - 3, bz + 2, { hx: bx, hz: bz, hr: 11, guard: true, shirt: 0x1c1e26 });
+    spawnNPC(bx + 5, bz - 3, { hx: bx, hz: bz, hr: 11, guard: true, shirt: 0x1c1e26 });
   } else {
     spawnNPC(bx, bz + counterZ - 2, { hx: bx, hz: bz, hr: 12, guard: false, shirt: 0x0e7490 });
   }
@@ -2208,6 +2215,7 @@ function climbWindow(h) {
 }
 function crackSafe(mesh, ud) {
   const big = !!ud.big;
+  if (big && ud.vault) { crackVault(mesh, ud); return; }
   startMG(big ? 'СЕЙФ БАНКА' : 'ВЗЛОМ СЕЙФА', big ? 4 : 3, big ? 4 : 3, Math.max(12, (big ? 20 : 28) - lockZoneBonus()), (big ? 3 : 2.6) + R() * .8, () => {
     if (big) { addToBag('Чемодан денег'); addToBag('Слиток золота'); crimeNoise(player.pos.x, player.pos.z, 25, 30); }
     else {
@@ -2220,6 +2228,18 @@ function crackSafe(mesh, ud) {
   }, () => {
     crimeNoise(player.pos.x, player.pos.z, 20, 15);
     if (R() < .5 && ud.house && ud.house.alarmed) triggerAlarm(ud.house);
+  });
+}
+function crackVault(mesh, ud) {
+  startMG('ХРАНИЛИЩЕ КАЗИНО', 5, 5, 16 - lockZoneBonus(), 3.4 + R() * .8, () => {
+    addToBag('Чемодан денег'); addToBag('Слиток золота'); addToBag('Платиновый слиток'); addToBag('Тубус алмазов');
+    crimeNoise(player.pos.x, player.pos.z, 30, 45);
+    removeMesh(mesh);
+    toast('ДЖЕКПОТ! Хранилище казино вскрыто!');
+    beep(1200, .4, 'sine', .07, 300);
+  }, () => {
+    crimeNoise(player.pos.x, player.pos.z, 25, 20);
+    if (R() < .8 && ud.house && ud.house.alarmed) triggerAlarm(ud.house);
   });
 }
 function openContainer(mesh) {

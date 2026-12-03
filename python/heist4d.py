@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-HEIST4D — Python Edition (v2.2)
+HEIST4D — Python Edition (v2.3)
 Порт игры на pygame: ночной город, кражи, полиция, тюрьма,
 чёрный рынок и система ИИ-новостей NEWS 4D (ТВ + телефон).
 
@@ -83,6 +83,7 @@ LOOT_DB = {
     "Багаж туриста": 700, "Духи (лимитка)": 1400,
     "Плащ дизайнера": 1600, "Бриллиант в оправе": 4000,
     "Серьги (коллекция)": 2100, "Ящик хрусталя": 2200, "Партия часов": 2600,
+    "Платиновый слиток": 2800,
 }
 SHOP_KINDS = {
     "супермаркет": ["Еда (партия)", "Кошелёк", "Телефон"],
@@ -125,6 +126,7 @@ class Building:
         self.locked = kind != "рынок"
         self.lock = rng.randint(1, 3) if kind in ("банк", "ювелир", "казино", "арт") else (1 if rng.random() < .7 else 0)
         self.looted = False
+        self.vaulted = False
         self.news = kind == "tv"
 
 
@@ -167,7 +169,7 @@ class Car:
 class Game:
     def __init__(self):
         pygame.init()
-        pygame.display.set_caption("HEIST4D — Python Edition v2.2")
+        pygame.display.set_caption("HEIST4D — Python Edition v2.3")
         self.screen = pygame.display.set_mode((W, H))
         self.clock = pygame.time.Clock()
         self.font = pygame.font.SysFont("arial", 15, bold=True)
@@ -263,6 +265,13 @@ class Game:
     # ---------- события ----------
     def rob_building(self, b):
         if b.looted:
+            if b.kind == "казино" and not b.vaulted:
+                if not (self.inv["lockpick"] or self.inv["crowbar"]):
+                    self.msg = "Хранилище казино! Нужна отмычка или лом."
+                    return
+                self.mg = {"b": b, "vault": True, "pos": 0, "dir": 1, "need": 4, "speed": 6, "done": 0}
+                self.msg = "ХРАНИЛИЩЕ КАЗИНО: жми E в зелёной зоне!"
+                return
             self.msg = "Здесь уже всё вынесли."
             return
         if b.locked and b.lock > 0:
@@ -283,6 +292,17 @@ class Game:
         got = sum(LOOT_DB.get(i, 200) for i in self.bag)
         self.push_news(f"Кража в городе: {b.kind.upper()} обчистили! Пропало товаров на ${got}",
                        b.kind in ("банк", "ювелир", "казино", "арт"))
+        if self.heat >= 50:
+            self.spawn_cops()
+
+    def open_vault(self, b):
+        b.vaulted = True
+        for it in ("Чемодан денег", "Банковские слитки", "Платиновый слиток"):
+            if len(self.bag) < self.bag_cap + 3:
+                self.bag.append(it)
+        self.heat = min(100, self.heat + 30)
+        got = sum(LOOT_DB.get(i, 200) for i in self.bag)
+        self.push_news(f"\U0001F525 \u0414\u0416\u0415\u041a\u041f\u041e\u0422! \u0412\u0441\u043a\u0440\u044b\u0442\u043e \u0445\u0440\u0430\u043d\u0438\u043b\u0438\u0449\u0435 \u043a\u0430\u0437\u0438\u043d\u043e \u2014 \u0432 \u0441\u0443\u043c\u043a\u0435 \u0434\u043e\u0431\u044b\u0447\u0438 \u043d\u0430 ${got}!", True)
         if self.heat >= 50:
             self.spawn_cops()
 
@@ -458,6 +478,8 @@ class Game:
                     self.mode = "play"
                     if m.get("jail"):
                         self.escape_success()
+                    elif m.get("vault"):
+                        self.open_vault(m["b"])
                     else:
                         m["b"].locked = False
                         self.do_loot(m["b"])
@@ -670,7 +692,14 @@ if __name__ == "__main__":
             g.do_loot(nb)
             assert g.bag and all(i in SHOP_KINDS[kind] for i in g.bag)
         assert any(b.kind == "арт" for b in g.buildings)
-        print("SELFTEST OK — v2.2: аукцион, ломбард, отель, казино, трафик, победа")
+        cb2 = Building(200, 200, 130, 120, "казино", CASINO_C)
+        cb2.looted = True
+        g.bag = []
+        g.heat = 0
+        g.open_vault(cb2)
+        assert cb2.vaulted and "Чемодан денег" in g.bag
+        assert "хранилищ" in g.news[0].lower()
+        print("SELFTEST OK — v2.3: хранилище казино, аукцион, ломбард, отель, трафик, победа")
         pygame.quit()
         sys.exit(0)
     Game().run()
