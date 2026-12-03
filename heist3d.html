@@ -143,6 +143,27 @@
   @keyframes moneyPulse { 0%{transform:scale(1)} 40%{transform:scale(1.1)} 100%{transform:scale(1)} }
   #moneyPanel.pulse { animation:moneyPulse .5s; }
   #crosshair::after { content:''; position:absolute; left:50%; top:50%; width:22px; height:22px; margin:-11px; border:1.5px solid rgba(255,255,255,.35); border-radius:50%; }
+  /* v2.4 меню */
+  #startScreen::before { content:''; position:absolute; inset:0; pointer-events:none;
+    background:repeating-linear-gradient(90deg, transparent 0 78px, rgba(56,189,248,.06) 78px 80px),
+               repeating-linear-gradient(0deg, transparent 0 78px, rgba(56,189,248,.06) 78px 80px);
+    -webkit-mask-image:linear-gradient(180deg, transparent 35%, #000 100%); mask-image:linear-gradient(180deg, transparent 35%, #000 100%);
+    animation:gridMove 3.2s linear infinite; }
+  @keyframes gridMove { from { background-position:0 0, 0 0; } to { background-position:0 80px, 0 80px; } }
+  #startScreen h1 { font-size:clamp(52px,11vw,96px); letter-spacing:5px;
+    background:linear-gradient(135deg,#f97316 8%,#fbbf24 46%,#f97316 92%); -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation:titlePulse 2.4s ease-in-out infinite; }
+  #startScreen h1 em { font-style:normal; background:linear-gradient(135deg,#38bdf8,#818cf8);
+    -webkit-background-clip:text; background-clip:text; color:transparent; animation:emFlicker 4.2s linear infinite; }
+  @keyframes titlePulse { 0%,100% { filter:drop-shadow(0 0 10px rgba(249,115,22,.45)); } 50% { filter:drop-shadow(0 0 30px rgba(249,115,22,.85)); } }
+  @keyframes emFlicker { 0%,86%,93%,100% { opacity:1; } 88%,91% { opacity:.35; } }
+  .menuBadges { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:2px 0 10px; position:relative; }
+  .menuBadges span { font-size:10px; font-weight:800; letter-spacing:1px; padding:5px 11px; border-radius:99px;
+    border:1px solid rgba(249,115,22,.45); background:rgba(249,115,22,.08); color:#fdba74; }
+  .menuBadges span:nth-child(even) { border-color:rgba(56,189,248,.45); background:rgba(56,189,248,.08); color:#7dd3fc; }
+  #startScreen .big { background:linear-gradient(135deg,#f97316,#dc2626); animation:btnGlow 2.4s ease-in-out infinite; transition:transform .15s; }
+  #startScreen .big:hover { transform:translateY(-2px) scale(1.02); }
+  @keyframes btnGlow { 0%,100% { box-shadow:0 0 14px rgba(249,115,22,.3); } 50% { box-shadow:0 0 36px rgba(249,115,22,.6); } }
 </style>
 </head>
 <body>
@@ -193,8 +214,9 @@
 <div id="flash"><span id="flashTxt">ПОЙМАЛИ!</span></div>
 
 <div class="overlay" id="startScreen">
-  <h1>HEIST <em>3D</em></h1>
-  <p>Выбери персонажа и грабь ночной город: богатые особняки с охраной, бедные кварталы, магазины техники, ювелирки, супермаркет, автосалон, банк, порт с контейнерами и чёрный рынок. Мебель тоже можно выносить. Попался — тюрьма или залог. Прогресс сохраняется.</p>
+  <h1>HEIST <em>4D</em></h1>
+  <div class="menuBadges"><span>🏙 ЗАГОТОВЛЕННЫЙ ГОРОД</span><span>🎰 ХРАНИЛИЩЕ КАЗИНО</span><span>📱 APK OFFLINE</span><span>💼 330+ ПРЕДМЕТОВ</span></div>
+  <p>Выбери персонажа и грабь ночной город: богатые особняки с охраной, бедные кварталы, магазины техники, ювелирки, супермаркет, автосалон, банк, оружейный, бургерная, игрушечный и кондитерская, порт с контейнерами и чёрный рынок. Город заготовлен целиком — одинаковая карта каждую ночь, за периметр не выйти. Мебель тоже можно выносить. Попался — тюрьма или залог. Прогресс сохраняется.</p>
   <div id="charRow"></div>
   <div id="editorPanel">
     <canvas id="portrait" width="150" height="150"></canvas>
@@ -206,7 +228,7 @@
       <div class="edNote" id="spLeft"></div>
     </div>
   </div>
-  <div id="verBadge">HEIST4D · v2.3 · NIGHT CITY BUILD</div>
+  <div id="verBadge">HEIST4D · v2.4 · SAVED CITY BUILD</div>
   <div id="saveInfo"></div>
   <button class="big" id="btnStart">НАЧАТЬ ИГРУ</button>
   <button id="btnReset">Сбросить прогресс</button>
@@ -369,7 +391,7 @@ scene.add(moonLight);
 
 /* ============ STATE / SAVE ============ */
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
-const rng = mulberry32((Math.random()*1e9)|0);
+const rng = mulberry32(4042013); /* v2.4 ЗАГОТОВЛЕННЫЙ ГОРОД: фиксированный сид */
 const R = () => rng();
 
 const GOAL = 15000;
@@ -738,6 +760,37 @@ Object.assign(LOOT_DB, {
   'Изумруд':           { price:2300, size:[.1,.08,.08],  col:'#065f46' },
   'Платиновый слиток': { price:2800, size:[.26,.1,.12],  col:'#9ca3af' },
   'Тубус алмазов':       { price:5200, size:[.12,.34,.12],  col:'#0ea5e9' },
+  'Бургер-сет (макси)': { price:90, size:[.22,.12,.22], col:'#b45309' },
+  'Крылья (ведро)': { price:120, size:[.2,.18,.2], col:'#d97706' },
+  'Кола (бак)': { price:60, size:[.24,.3,.24], col:'#7f1d1d' },
+  'Кофе-машина': { price:700, size:[.3,.34,.26], col:'#1c1917' },
+  'Фритюрница': { price:550, size:[.3,.24,.3], col:'#57534e' },
+  'Мороженица': { price:800, size:[.26,.3,.26], col:'#e2e8f0' },
+  'Соус (бокс)': { price:40, size:[.2,.12,.14], col:'#dc2626' },
+  'Пончики (лоток)': { price:70, size:[.26,.08,.18], col:'#fbbf24' },
+  'Пистолет (витрина)': { price:1900, size:[.2,.14,.06], col:'#334155' },
+  'Ружьё (новое)': { price:2400, size:[.5,.08,.08], col:'#4b3621' },
+  'Оптика прицельная': { price:900, size:[.22,.07,.07], col:'#0f172a' },
+  'Ящик патронов 9мм': { price:450, size:[.24,.14,.16], col:'#4d7c0f' },
+  'Ящик патронов 12к': { price:500, size:[.24,.14,.16], col:'#9a3412' },
+  'Кобура кожаная': { price:350, size:[.16,.2,.08], col:'#78350f' },
+  'Нож охотничий': { price:300, size:[.22,.05,.04], col:'#1e293b' },
+  'Бронежилет (витрина)': { price:1300, size:[.34,.3,.12], col:'#292524' },
+  'Ствол без номера': { price:3200, size:[.2,.14,.06], col:'#0f172a' },
+  'Приставка ретро (новая)': { price:1100, size:[.24,.08,.18], col:'#7c3aed' },
+  'Машина на радиоуправлении': { price:450, size:[.24,.1,.12], col:'#dc2626' },
+  'Дрон-игрушка': { price:800, size:[.18,.06,.18], col:'#0ea5e9' },
+  'Набор LEGO (редкий)': { price:1500, size:[.24,.08,.18], col:'#eab308' },
+  'Мягкая игрушка (большая)': { price:200, size:[.24,.26,.18], col:'#f472b6' },
+  'Настольный хоккей': { price:600, size:[.36,.08,.22], col:'#16a34a' },
+  'Кукла (коллекционная)': { price:950, size:[.1,.26,.1], col:'#f9a8d4' },
+  'Пазл 5000': { price:150, size:[.24,.06,.18], col:'#2563eb' },
+  'Торт медовый': { price:180, size:[.2,.12,.2], col:'#f59e0b' },
+  'Шоколад (ящик)': { price:250, size:[.24,.12,.16], col:'#4a2511' },
+  'Макаруны (бокс)': { price:320, size:[.2,.08,.2], col:'#f9a8d4' },
+  'Сахарная вата (пром)': { price:90, size:[.2,.24,.2], col:'#fbcfe8' },
+  'Конфеты ручной работы': { price:400, size:[.16,.1,.12], col:'#be123c' },
+  'Тирамису (торт)': { price:350, size:[.2,.1,.2], col:'#78350f' },
   'Корона (реплика)':  { price:3500, size:[.2,.18,.2],   col:'#d4af37' },
   'Диван':             { price:300,  size:[1.4,.5,.6],   col:'#51405c' },
   'Кресло':            { price:220,  size:[.7,.5,.7],    col:'#6b4a6a' },
@@ -921,6 +974,16 @@ function groundHeightAt(x, z, feet) {
   return g;
 }
 
+/* ============ v2.4 ГРАНИЦА ГОРОДА ============ */
+{
+  const fenceMat = new THREE.MeshStandardMaterial({ color: 0x333844, roughness: .9 });
+  for (let i = -172; i <= 172; i += 8) {
+    for (const [fx, fz, w, d] of [[i, 179, 8.2, .5], [i, -179, 8.2, .5], [179, i, .5, 8.2], [-179, i, .5, 8.2]]) {
+      pushWorldBox(fx, fz, 0, 0, 0, 0, w, 3.2, d, fenceMat, { shadow: true });
+    }
+  }
+}
+
 /* ============ ДОМА ============ */
 function buildHouse(bx, bz, theme) {
   const rich = theme === 'rich';
@@ -993,8 +1056,12 @@ const SHOP_POOLS = {
   art: ['Картина в багете','Бронзовая скульптура','Древняя ваза','Редкая гравюра','Икона в окладе','Катана на подставке','Граммофон ретро','Раритетная монета'],
   pawn: ['Часы швейцарские','Золотая печатка','Серебряный портсигар','Гитара Fender','Фотоаппарат Leica','Старинный самовар','Монеты царские (мешок)','Бинокль военный','Ружьё охотничье (б/у)'],
   hotel: ['Дипломат бизнесмена','Ювелирный браслет','Ключ-карта пентхауса','Багаж туриста','Духи (лимитка)','Плащ дизайнера','Часы швейцарские','Фотоаппарат Leica'],
+  burger: ['Бургер-сет (макси)','Крылья (ведро)','Кола (бак)','Кофе-машина','Фритюрница','Мороженица','Соус (бокс)','Пончики (лоток)'],
+  guns: ['Пистолет (витрина)','Ружьё (новое)','Оптика прицельная','Ящик патронов 9мм','Ящик патронов 12к','Кобура кожаная','Нож охотничий','Бронежилет (витрина)','Ствол без номера'],
+  toys: ['Приставка ретро (новая)','Машина на радиоуправлении','Дрон-игрушка','Набор LEGO (редкий)','Мягкая игрушка (большая)','Настольный хоккей','Кукла (коллекционная)','Пазл 5000'],
+  sweet: ['Торт медовый','Шоколад (ящик)','Макаруны (бокс)','Сахарная вата (пром)','Конфеты ручной работы','Тирамису (торт)'],
 };
-const SHOP_SIGNS = { tech: ['DNS — ТЕХНИКА', '#38bdf8'], jewel: ['ЮВЕЛИР', '#fbbf24'], bank: ['БАНК', '#4ade80'], super: ['СУПЕРМАРКЕТ', '#f97316'], auto: ['АВТОСАЛОН', '#e879f9'], pharm: ['АПТЕКА 24', '#22d3ee'], sport: ['СПОРТМАСТЕР', '#22c55e'], book: ['ЧИТАЙ-ГОРОД', '#a78bfa'], pet: ['ЗООМИР', '#2dd4bf'], autozap: ['АВТОЗАПЧАСТИ', '#f43f5e'], mebel: ['МЕБЕЛЬНЫЙ', '#d97706'], casino: ['КАЗИНО «ЗОЛОТАЯ ФИШКА»', '#fde047'], art: ['АУКЦИОННЫЙ ДОМ', '#c084fc'], pawn: ['ЛОМБАРД 24', '#fb923c'], hotel: ['ОТЕЛЬ «НЕОН»', '#34d399'] };
+const SHOP_SIGNS = { tech: ['DNS — ТЕХНИКА', '#38bdf8'], jewel: ['ЮВЕЛИР', '#fbbf24'], bank: ['БАНК', '#4ade80'], super: ['СУПЕРМАРКЕТ', '#f97316'], auto: ['АВТОСАЛОН', '#e879f9'], pharm: ['АПТЕКА 24', '#22d3ee'], sport: ['СПОРТМАСТЕР', '#22c55e'], book: ['ЧИТАЙ-ГОРОД', '#a78bfa'], pet: ['ЗООМИР', '#2dd4bf'], autozap: ['АВТОЗАПЧАСТИ', '#f43f5e'], mebel: ['МЕБЕЛЬНЫЙ', '#d97706'], casino: ['КАЗИНО «ЗОЛОТАЯ ФИШКА»', '#fde047'], art: ['АУКЦИОННЫЙ ДОМ', '#c084fc'], pawn: ['ЛОМБАРД 24', '#fb923c'], hotel: ['ОТЕЛЬ «НЕОН»', '#34d399'], burger: ['БУРГЕРНАЙТ 24', '#f59e0b'], guns: ['СТВОЛ & ПАТРОН', '#ef4444'], toys: ['ИГРУШЕЧНЫЙ РАЙ', '#38bdf8'], sweet: ['СЛАДКИЙ НАЛЁТ', '#f472b6'] };
 function buildShop(bx, bz, kind) {
   const W = 24, D = 18, H = 4;
   const grp = new THREE.Group(); grp.position.set(bx, 0, bz); scene.add(grp);
@@ -1052,7 +1119,7 @@ function buildShop(bx, bz, kind) {
     h.vault = vault;
     spawnNPC(bx - 3, bz + 2, { hx: bx, hz: bz, hr: 11, guard: true, shirt: 0x1c1e26 });
     spawnNPC(bx + 5, bz - 3, { hx: bx, hz: bz, hr: 11, guard: true, shirt: 0x1c1e26 });
-  } else if (kind === 'jewel' || kind === 'art') {
+  } else if (kind === 'jewel' || kind === 'art' || kind === 'guns') {
     spawnNPC(bx, bz + 1, { hx: bx, hz: bz, hr: 12, guard: true, shirt: 0x1c1e26 });
   } else if (kind === 'auto') {
     for (const [dx, col] of [[-5, 0xd4af37], [5, 0xb91c1c]]) {
@@ -1238,6 +1305,17 @@ buildShop(120, -30, 'autozap');
 buildShop(90, 130, 'mebel');
 buildGas(-105, 30);
 
+/* ============ v2.4 ЗАГОТОВЛЕННЫЙ ГОРОД: новый контент ============ */
+buildShop(-90, 130, 'burger');
+buildShop(-90, -120, 'guns');
+buildShop(155, 60, 'toys');
+buildShop(155, -60, 'sweet');
+buildHouse(-155, 60, 'rich');
+buildHouse(155, 0, 'rich');
+buildHouse(-155, 0, 'poor');
+buildApartment(-155, -60);
+buildApartment(155, 120);
+
 /* ============ ПРОЦЕДУРНЫЕ КВАРТИРНЫЕ ДОМА ============ */
 const APT_POOL = ['Телевизор','Ноутбук','Картина','Лампа','Айфон','Наличные','Электроника','Консоль','Брендовая одежда','Кольца','Личные дела','Паспорта (пачка)','Флешка с базой'];
 function buildApartment(bx, bz) {
@@ -1294,7 +1372,7 @@ function buildApartment(bx, bz) {
   if (R() < .35) spawnNPC(bx + 3, bz + 2, { hx: bx, hz: bz, hr: 8, guard: true, shirt: 0x3a3a2e });
   return h;
 }
-for (const [ax, az] of [[-120, -120], [-120, -60], [-120, 0], [-120, 60], [120, -120], [120, -60], [120, 0], [120, 60], [0, -120]]) {
+for (const [ax, az] of [[-155, -120], [-120, -60], [-120, 0], [-120, 60], [155, -120], [120, -60], [120, 0], [120, 60], [0, -155]]) {
   buildApartment(ax, az);
   if (R() < .6) spawnNPC(ax + 8, az + 10, { hr: 12 });
 }

@@ -6,7 +6,7 @@
 
 *Две 3D-игры на Three.js — каждый кейс это один HTML-файл. Без установки. Без сборки. Просто открой и грабь.*
 
-![Version](https://img.shields.io/badge/version-2.3-blueviolet) ![License](https://img.shields.io/badge/license-MIT-green) ![Engine](https://img.shields.io/badge/engine-Three.js%20r160-blue) ![Platform](https://img.shields.io/badge/platform-Mobile%20%2B%20PC-orange) ![Size](https://img.shields.io/badge/build-0%20dependencies-success)
+![Version](https://img.shields.io/badge/version-2.4-blueviolet) ![License](https://img.shields.io/badge/license-MIT-green) ![Engine](https://img.shields.io/badge/engine-Three.js%20r160-blue) ![Platform](https://img.shields.io/badge/platform-Mobile%20%2B%20PC-orange) ![Size](https://img.shields.io/badge/build-0%20dependencies-success)
 
 </div>
 
@@ -62,6 +62,15 @@
 | 🎰 **Казино «Золотая Фишка»** | Два казино в городе: золотой неон, охрана, сигнализация и 12 новых предметов — фишки, джекпот-кубок, касса казино, рулеточное колесо, сигары, коньяк XO, платиновая цепь, стопка евро |
 | 📻 **Радио в машинах** | Сядь за руль — включается эфир: NEWS 4D FM (городские новости), SYNTHWAVE FM, ШАНСОН 4D и РЕЙВ 101.3. Станции сменяются каждые 5 секунд |
 | 💎 **200+ предметов** | 12 казино-лотов во всех версиях: HTML, pygame и консольной |
+
+## 🕹 Что нового в v2.4 «Заготовленный Город»
+
+| | |
+|---|---|
+| 🏙 **Заготовленный город** | Фиксированный сид: карта всегда одна и та же, все кварталы заполнены, по периметру — забор. Никакой догенерации «на ходу» |
+| 🍔 **4 новых магазина** | БУРГЕРНАЙТ 24, СТВОЛ & ПАТРОН (охрана + замки), ИГРУШЕЧНЫЙ РАЙ, СЛАДКИЙ НАЛЁТ |
+| 💼 **30+ предметов** | От бургер-сета $40 до «Ствола без номера» $3200 — всего 336 уникальных позиций |
+| ✨ **Новое меню** | Неоновый логотип HEIST 4D, живой фон с сеткой, светящаяся кнопка старта |
 
 ## 🆕 Что нового в v2.3 «Хранилище Казино»
 
@@ -126,7 +135,7 @@ python3 python/heist4d_console.py --selftest # самопроверка
 
 ### 📦 Релизы
 
-Готовые сборки лежат в [releases/](releases/): в каждой версии — `heist3d.html`, `heist4d.py` (pygame) и `heist4d_console.py`, а с v2.3 ещё и **`heist4d.apk`** — Android-сборка. Свежая — [releases/v2.3/](releases/v2.3/).
+Готовые сборки лежат в [releases/](releases/): в каждой версии — `heist3d.html`, `heist4d.py` (pygame) и `heist4d_console.py`, а с v2.3 ещё и **`heist4d.apk`** — Android-сборка. Свежая — [releases/v2.4/](releases/v2.4/).
 
 ---
 
@@ -137,7 +146,7 @@ python3 python/heist4d_console.py --selftest # самопроверка
 **Вариант 2** — [GitHub Pages](https://pages.github.com/): `Settings → Pages → main` → играй по адресу
 `https://abobafloppovich-crypto.github.io/Heist4d/heist3d.html`
 
-**Вариант 3 (Android)** — скачай [`heist4d.apk`](releases/v2.3/heist4d.apk), установи на телефон — игра работает **полностью офлайн** в горизонтальном фуллскрине, как настоящее 3D-приложение. Подробности: [docs/APK.md](docs/APK.md)
+**Вариант 3 (Android)** — скачай [`heist4d.apk`](releases/v2.4/heist4d.apk), установи на телефон — игра работает **полностью офлайн** в горизонтальном фуллскрине, как настоящее 3D-приложение. Подробности: [docs/APK.md](docs/APK.md)
 
 ---
 
