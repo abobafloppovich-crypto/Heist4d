@@ -126,7 +126,7 @@ python3 python/heist4d_console.py --selftest # самопроверка
 
 ### 📦 Релизы
 
-Готовые сборки лежат в [releases/](releases/): в каждой версии — `heist3d.html`, `heist4d.py` (pygame) и `heist4d_console.py` одним архивом. Свежая — [releases/v2.3/](releases/v2.3/).
+Готовые сборки лежат в [releases/](releases/): в каждой версии — `heist3d.html`, `heist4d.py` (pygame) и `heist4d_console.py`, а с v2.3 ещё и **`heist4d.apk`** — Android-сборка. Свежая — [releases/v2.3/](releases/v2.3/).
 
 ---
 
@@ -136,6 +136,8 @@ python3 python/heist4d_console.py --selftest # самопроверка
 
 **Вариант 2** — [GitHub Pages](https://pages.github.com/): `Settings → Pages → main` → играй по адресу
 `https://abobafloppovich-crypto.github.io/Heist4d/heist3d.html`
+
+**Вариант 3 (Android)** — скачай [`heist4d.apk`](releases/v2.3/heist4d.apk), установи на телефон — игра работает **полностью офлайн** в горизонтальном фуллскрине, как настоящее 3D-приложение. Подробности: [docs/APK.md](docs/APK.md)
 
 ---
 
@@ -147,6 +149,7 @@ python3 python/heist4d_console.py --selftest # самопроверка
 - **WebAudio** — синтезированные звуки: сирены, выстрелы, сигнализации
 - **mulberry32 PRNG** — детерминированная генерация мира
 - **Python 3 + pygame** — отдельная десктоп-версия в папке `python/`
+- **Android APK** — нативная WebView-обёртка, Three.js в комплекте (полный офлайн)
 
 ## 📄 Лицензия
 
