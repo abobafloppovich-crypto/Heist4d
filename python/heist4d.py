@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-HEIST4D — Python Edition (v2.1)
+HEIST4D — Python Edition (v2.2)
 Порт игры на pygame: ночной город, кражи, полиция, тюрьма,
 чёрный рынок и система ИИ-новостей NEWS 4D (ТВ + телефон).
 
@@ -49,6 +49,9 @@ GOLD = (245, 158, 11)
 RED = (239, 68, 68)
 GREEN = (74, 222, 128)
 BLUE = (96, 165, 250)
+PAWN_C = (185, 122, 87)
+ART_C = (122, 90, 248)
+HOTEL_C = (52, 211, 153)
 CASINO_C = (146, 120, 40)
 TOOLSHOP_C = (52, 78, 91)
 CAR_C = [(156, 163, 175), (30, 58, 95), (127, 29, 29), (30, 64, 50), (202, 138, 4)]
@@ -67,6 +70,19 @@ LOOT_DB = {
     "Золотая карта казино": 2000, "Джекпот-кубок": 2600,
     "Автомат-слот (мини)": 2200, "Платиновая цепь": 2400,
     "Стопка евро": 2800, "Хрустальный графин": 1300,
+    "Картина в багете": 3200, "Бронзовая скульптура": 2800,
+    "Древняя ваза": 2600, "Редкая гравюра": 1800,
+    "Икона в окладе": 3000, "Катана на подставке": 2200,
+    "Граммофон ретро": 1600, "Раритетная монета": 2400,
+    "Часы швейцарские": 2600, "Золотая печатка": 1500,
+    "Серебряный портсигар": 900, "Гитара Fender": 1700,
+    "Фотоаппарат Leica": 1900, "Старинный самовар": 1200,
+    "Монеты царские (мешок)": 2000, "Бинокль военный": 800,
+    "Ружьё охотничье (б/у)": 1100, "Дипломат бизнесмена": 2100,
+    "Ювелирный браслет": 2300, "Ключ-карта пентхауса": 1000,
+    "Багаж туриста": 700, "Духи (лимитка)": 1400,
+    "Плащ дизайнера": 1600, "Бриллиант в оправе": 4000,
+    "Серьги (коллекция)": 2100, "Ящик хрусталя": 2200, "Партия часов": 2600,
 }
 SHOP_KINDS = {
     "супермаркет": ["Еда (партия)", "Кошелёк", "Телефон"],
@@ -77,6 +93,14 @@ SHOP_KINDS = {
               "Дорогой коньяк XO", "Сигары (хьюмидор)", "Золотая карта казино",
               "Джекпот-кубок", "Автомат-слот (мини)", "Платиновая цепь",
               "Стопка евро", "Хрустальный графин"],
+    "арт": ["Картина в багете", "Бронзовая скульптура", "Древняя ваза",
+            "Редкая гравюра", "Икона в окладе", "Катана на подставке", "Граммофон ретро", "Раритетная монета"],
+    "ломбард": ["Часы швейцарские", "Золотая печатка", "Серебряный портсигар",
+                "Гитара Fender", "Фотоаппарат Leica", "Старинный самовар",
+                "Монеты царские (мешок)", "Бинокль военный", "Ружьё охотничье (б/у)"],
+    "отель": ["Дипломат бизнесмена", "Ювелирный браслет", "Ключ-карта пентхауса",
+               "Багаж туриста", "Духи (лимитка)", "Плащ дизайнера",
+               "Часы швейцарские", "Фотоаппарат Leica"],
 }
 TOOLS = [
     {"id": "lockpick", "name": "Отмычка", "price": 150},
@@ -99,7 +123,7 @@ class Building:
         self.kind = kind
         self.color = color
         self.locked = kind != "рынок"
-        self.lock = rng.randint(1, 3) if kind in ("банк", "ювелир", "казино") else (1 if rng.random() < .7 else 0)
+        self.lock = rng.randint(1, 3) if kind in ("банк", "ювелир", "казино", "арт") else (1 if rng.random() < .7 else 0)
         self.looted = False
         self.news = kind == "tv"
 
@@ -143,7 +167,7 @@ class Car:
 class Game:
     def __init__(self):
         pygame.init()
-        pygame.display.set_caption("HEIST4D — Python Edition v2.1")
+        pygame.display.set_caption("HEIST4D — Python Edition v2.2")
         self.screen = pygame.display.set_mode((W, H))
         self.clock = pygame.time.Clock()
         self.font = pygame.font.SysFont("arial", 15, bold=True)
@@ -186,8 +210,8 @@ class Game:
                 near_road_x = min(abs(bx - r) for r in roads) < 60
                 near_road_z = min(abs(bz - r) for r in roads) < 60
                 if not (near_road_x and near_road_z) and rng.random() < .8:
-                    kind = rng.choice(["дом", "дом", "дом", "богатый дом", "супермаркет", "техника", "ювелир", "банк", "казино", "инструменты"])
-                    color = CASINO_C if kind == "казино" else TOOLSHOP_C if kind == "инструменты" else RICH if kind == "богатый дом" else SHOP_C if kind in SHOP_KINDS else palette[rng.randrange(len(palette))]
+                    kind = rng.choice(["дом", "дом", "дом", "богатый дом", "супермаркет", "техника", "ювелир", "банк", "казино", "инструменты", "ломбард", "арт", "отель"])
+                    color = CASINO_C if kind == "казино" else TOOLSHOP_C if kind == "инструменты" else PAWN_C if kind == "ломбард" else ART_C if kind == "арт" else HOTEL_C if kind == "отель" else RICH if kind == "богатый дом" else SHOP_C if kind in SHOP_KINDS else palette[rng.randrange(len(palette))]
                     self.buildings.append(Building(bx, bz, rng.randint(130, 190), rng.randint(110, 160), kind, color))
                 bz += rng.randint(260, 380)
             bx += rng.randint(280, 400)
@@ -255,10 +279,10 @@ class Game:
         for _ in range(n):
             item = rng.choice(pool)
             self.bag.append(item)
-        self.heat = min(100, self.heat + (25 if b.kind in ("банк", "ювелир", "казино") else 12))
+        self.heat = min(100, self.heat + (25 if b.kind in ("банк", "ювелир", "казино", "арт") else 12))
         got = sum(LOOT_DB.get(i, 200) for i in self.bag)
         self.push_news(f"Кража в городе: {b.kind.upper()} обчистили! Пропало товаров на ${got}",
-                       b.kind in ("банк", "ювелир", "казино"))
+                       b.kind in ("банк", "ювелир", "казино", "арт"))
         if self.heat >= 50:
             self.spawn_cops()
 
@@ -638,7 +662,15 @@ if __name__ == "__main__":
         g.inv["pistol"] = 1
         g.fire()
         assert any(b.kind == "инструменты" for b in g.buildings)
-        print("SELFTEST OK — v2.1: казино, трафик, магазин, победа, огонь")
+        for kind in ("арт", "ломбард", "отель"):
+            g.bag = []
+            g.heat = 0
+            nb = Building(100, 100, 130, 120, kind, (99, 99, 99))
+            g.buildings.append(nb)
+            g.do_loot(nb)
+            assert g.bag and all(i in SHOP_KINDS[kind] for i in g.bag)
+        assert any(b.kind == "арт" for b in g.buildings)
+        print("SELFTEST OK — v2.2: аукцион, ломбард, отель, казино, трафик, победа")
         pygame.quit()
         sys.exit(0)
     Game().run()
