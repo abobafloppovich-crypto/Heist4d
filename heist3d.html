@@ -42,6 +42,13 @@
     display:none; align-items:center; justify-content:center; text-align:center; pointer-events:auto;
     background:radial-gradient(circle at 35% 30%, #f43f5e, #9f1239); box-shadow:0 4px 18px rgba(0,0,0,.5);
   }
+  #btnDrone {
+    position:absolute; right:calc(128px + env(safe-area-inset-right)); bottom:calc(192px + env(safe-area-inset-bottom));
+    width:64px; height:64px; border-radius:50%; border:3px solid rgba(34,211,238,.5);
+    color:#fff; font-weight:900; font-size:11px; text-transform:uppercase;
+    display:none; align-items:center; justify-content:center; text-align:center; pointer-events:auto;
+    background:radial-gradient(circle at 35% 30%, #0e7490, #164e63); box-shadow:0 4px 18px rgba(0,0,0,.5);
+  }
   #btnAdmin {
     position:absolute; left:12px; bottom:calc(14px + env(safe-area-inset-bottom));
     width:44px; height:44px; border-radius:12px; border:1px solid rgba(255,255,255,.25);
@@ -103,6 +110,30 @@
   #btnReload { right:calc(112px + env(safe-area-inset-right)); bottom:calc(200px + env(safe-area-inset-bottom)); width:54px; height:54px; font-size:11px; background:radial-gradient(circle at 35% 30%, #94a3b8, #334155); }
   #btnJump { right:calc(30px + env(safe-area-inset-right)); bottom:calc(26px + env(safe-area-inset-bottom)); width:70px; height:70px; font-size:11px; background:radial-gradient(circle at 35% 30%, #60a5fa, #1e40af); }
   #flash { position:fixed; inset:0; z-index:45; background:rgba(239,68,68,.35); opacity:0; pointer-events:none; transition:opacity .2s; display:flex; align-items:center; justify-content:center; font-size:34px; font-weight:900; color:#fff; text-shadow:0 3px 10px #000; }
+  #startScreen { background:radial-gradient(1200px 600px at 50% -10%, rgba(249,115,22,.16), transparent), linear-gradient(180deg, rgba(5,8,14,.97), rgba(5,8,14,.93)); }
+  #startScreen h1 { text-shadow:0 0 34px rgba(249,115,22,.55); }
+  #verBadge { margin-top:10px; font-size:10px; color:#64748b; letter-spacing:3px; font-weight:700; }
+  #editorPanel { margin-top:14px; pointer-events:auto; background:rgba(255,255,255,.05); border:1px solid #26314a; border-radius:16px; padding:12px 16px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; justify-content:center; max-width:580px; }
+  #portrait { border-radius:12px; background:#0b1220; border:1px solid #26314a; }
+  .edCol { display:flex; flex-direction:column; gap:8px; align-items:flex-start; }
+  .edHead { font-size:13px; font-weight:900; letter-spacing:2px; color:#f97316; }
+  .edRow { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .edLbl { font-size:10px; color:#94a3b8; font-weight:700; letter-spacing:1px; min-width:78px; }
+  .edNote { font-size:10px; color:#64748b; }
+  .skinSw { pointer-events:auto; width:26px; height:26px; border-radius:50%; border:2px solid #334155; cursor:pointer; display:inline-block; }
+  .skinSw.sel { border-color:#f97316; box-shadow:0 0 8px rgba(249,115,22,.6); }
+  .kitBtn { pointer-events:auto; background:rgba(255,255,255,.06); border:1px solid #334155; color:#e2e8f0; border-radius:10px; padding:6px 10px; font-size:11px; font-weight:700; cursor:pointer; }
+  .kitBtn.sel { border-color:#4ade80; color:#4ade80; }
+  .spBtn { pointer-events:auto; width:26px; height:26px; border-radius:8px; border:1px solid #334155; background:#1e293b; color:#fff; font-weight:900; cursor:pointer; }
+  .spVal { min-width:20px; text-align:center; font-weight:900; }
+  #hpBar { width:90px; height:8px; background:#1e293b; border-radius:6px; overflow:hidden; margin-top:4px; }
+  #hpFill { height:100%; width:100%; background:linear-gradient(90deg,#22c55e,#84cc16); border-radius:6px; transition:width .3s; }
+  #bagBar { width:100%; height:5px; background:#1e293b; border-radius:4px; overflow:hidden; margin-top:4px; }
+  #bagFill { height:100%; width:0%; background:#f97316; transition:width .3s; }
+  #dronePanel { position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:30; display:none; pointer-events:none; background:rgba(10,16,28,.85); border:1px solid #22d3ee; color:#22d3ee; padding:6px 14px; border-radius:12px; font-weight:900; font-size:12px; letter-spacing:1px; }
+  @keyframes moneyPulse { 0%{transform:scale(1)} 40%{transform:scale(1.1)} 100%{transform:scale(1)} }
+  #moneyPanel.pulse { animation:moneyPulse .5s; }
+  #crosshair::after { content:''; position:absolute; left:50%; top:50%; width:22px; height:22px; margin:-11px; border:1.5px solid rgba(255,255,255,.35); border-radius:50%; }
 </style>
 </head>
 <body>
@@ -110,9 +141,9 @@
   <div id="hud">
     <div class="panel" id="moneyPanel"><small>НАЛИЧНЫЕ</small>$<span id="moneyVal">0</span><span style="font-size:11px;color:#9ca3af;"> / <span id="goalVal">15000</span></span></div>
     <div id="rightPanels">
-      <div class="panel" id="hpPanel">❤ <span id="hpVal">100</span></div>
+      <div class="panel" id="hpPanel">❤ <span id="hpVal">100</span><div id="hpBar"><div id="hpFill"></div></div></div>
       <div id="stars" class="off">☆☆☆</div>
-      <div class="panel" id="bagPanel">Сумка: <span id="bagVal">$0</span> (<span id="bagCount">0</span>/<span id="bagCapVal">6</span>)</div>
+      <div class="panel" id="bagPanel">Сумка: <span id="bagVal">$0</span> (<span id="bagCount">0</span>/<span id="bagCapVal">6</span>)<div id="bagBar"><div id="bagFill"></div></div></div>
       <div class="panel" id="toolsPanel">🔧<span id="tLock">1</span> 🪓<span id="tCrow">0</span> 📵<span id="tJam">0</span> 🧴<span id="tSpray">1</span></div>
       <div class="panel" id="hintPanel">Богатые дома на севере, бедные на юге. Порт — контейнеры на востоке, салон и рынок — рядом.</div>
     </div>
@@ -124,7 +155,9 @@
   <div id="btnFire">ОГОНЬ</div>
   <div id="btnReload">R</div>
   <div id="btnJump">ПРЫЖОК</div>
+  <div id="btnDrone">🛸 ДРОН</div>
   <div id="btnAdmin">⚙</div>
+  <div id="dronePanel">🛸 ДРОН: 40с · ПРЫЖОК — вверх · СПРЕЙ — вниз</div>
   <div id="joyBase"></div>
   <div id="joyStick"></div>
 </div>
@@ -149,6 +182,17 @@
   <h1>HEIST <em>3D</em></h1>
   <p>Выбери персонажа и грабь ночной город: богатые особняки с охраной, бедные кварталы, магазины техники, ювелирки, супермаркет, автосалон, банк, порт с контейнерами и чёрный рынок. Мебель тоже можно выносить. Попался — тюрьма или залог. Прогресс сохраняется.</p>
   <div id="charRow"></div>
+  <div id="editorPanel">
+    <canvas id="portrait" width="150" height="150"></canvas>
+    <div class="edCol">
+      <div class="edHead">🧍 РЕДАКТОР ПЕРСОНАЖА</div>
+      <div class="edRow"><span class="edLbl">ВНЕШНОСТЬ</span><span id="skinRow"></span></div>
+      <div class="edRow"><span class="edLbl">СТАРТ-НАБОР</span><span id="kitRow"></span></div>
+      <div class="edRow" id="skillPts"></div>
+      <div class="edNote" id="spLeft"></div>
+    </div>
+  </div>
+  <div id="verBadge">HEIST4D · v1.0 · NIGHT CITY BUILD</div>
   <div id="saveInfo"></div>
   <button class="big" id="btnStart">НАЧАТЬ ИГРУ</button>
   <button id="btnReset">Сбросить прогресс</button>
@@ -343,7 +387,7 @@ function lockZoneBonus() { return skills.lock*10 + (charSel === 'cracker' ? 12 :
 
 function saveGame() {
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify({ money:state.money, inv, skills, char:charSel, won:state.won, hp:health.hp }));
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ money:state.money, inv, skills, char:charSel, won:state.won, hp:health.hp, editor }));
   } catch(e) {}
 }
 function loadSave() {
@@ -450,6 +494,46 @@ const LOOT_DB = {
   'Элитный алкоголь': { price:1400, size:[.16,.36,.16], col:'#14532d' },
   'Смартфоны (партия)': { price:2500, size:[.34,.22,.26], col:'#0f172a' },
   'Ключи Лексуса': { price:2000, size:[.16,.06,.1],  col:'#0ea5e9' },
+  'Бас-гитара':     { price:950,  size:[.34,.12,.94], col:'#1d4ed8' },
+  'Виниловый проигрыватель': { price:800, size:[.4,.12,.34], col:'#2a221e' },
+  'Коллекция винила': { price:1300, size:[.36,.3,.36],  col:'#3a2f28' },
+  'Ретро-приставка': { price:700, size:[.3,.1,.24],    col:'#d6d3d1' },
+  'Профессиональная дрель': { price:550, size:[.28,.14,.3], col:'#f59e0b' },
+  'Сварочный аппарат': { price:900, size:[.4,.4,.3],  col:'#ea580c' },
+  'Генератор':      { price:1200, size:[.45,.4,.35],  col:'#dc2626' },
+  'Гироскутер':     { price:450,  size:[.6,.14,.26],  col:'#111827' },
+  'Мотоциклетный шлем': { price:250, size:[.3,.28,.32], col:'#e5e7eb' },
+  'Кожаная куртка': { price:700,  size:[.4,.25,.3],   col:'#4a2c17' },
+  'Меховая шуба':   { price:2200, size:[.45,.35,.3],  col:'#5b3a29' },
+  'Кроссовки лимитка': { price:1000, size:[.32,.12,.24], col:'#f43f5e' },
+  'Часы Silver':    { price:600,  size:[.14,.1,.08],  col:'#94a3b8' },
+  'Серебряный кубок': { price:750, size:[.2,.3,.2],   col:'#cbd5e1' },
+  'Антикварная ваза': { price:1600, size:[.24,.4,.24], col:'#b45309' },
+  'Икона в окладе': { price:1900, size:[.3,.4,.06],   col:'#a16207' },
+  'Самурайский меч': { price:2100, size:[.08,.08,1.0], col:'#64748b' },
+  'Охотничье ружьё (не рабочее)': { price:1400, size:[.1,.1,1.1], col:'#7c4a21' },
+  'Таксидермия (кабан)': { price:900, size:[.6,.5,.35], col:'#6b5647' },
+  'Слиток серебра': { price:1700, size:[.3,.12,.14],  col:'#9ca3af' },
+  'Спутниковый телефон': { price:1600, size:[.12,.22,.06], col:'#0f172a' },
+  'Попугай':        { price:400,  size:[.2,.25,.2],   col:'#22c55e' },
+  'Бензопила':      { price:700,  size:[.5,.24,.2],   col:'#f97316' },
+  'Тонометр':       { price:350,  size:[.2,.1,.16],   col:'#e2e8f0' },
+  'Витамины (ящик)': { price:250, size:[.34,.22,.26], col:'#f59e0b' },
+  'Обезболивающие (опт)': { price:400, size:[.3,.18,.2], col:'#e11d48' },
+  'Ингалятор':      { price:300,  size:[.1,.16,.1],   col:'#38bdf8' },
+  'Термометр':      { price:120,  size:[.04,.2,.04],  col:'#e5e7eb' },
+  'Паспорта (пачка)': { price:900, size:[.3,.1,.22],   col:'#1e3a8a' },
+  'Медкарты':       { price:500,  size:[.32,.08,.24], col:'#0891b2' },
+  'Документы фирмы': { price:750, size:[.34,.1,.24],  col:'#4338ca' },
+  'Личные дела':    { price:600,  size:[.3,.16,.24],  col:'#7c2d12' },
+  'Флешка с базой': { price:1300, size:[.1,.04,.16],  col:'#334155' },
+  'Контрабандный ящик': { price:1600, size:[.4,.3,.4],   col:'#78350f' },
+  'Армейский сухпаёк': { price:300, size:[.3,.14,.22],  col:'#4d5d3a' },
+  'Секретные чертежи': { price:1800, size:[.34,.04,.24], col:'#0c4a6e' },
+  'Инкассаторский ящик': { price:2400, size:[.45,.35,.35], col:'#6b7280' },
+  'Сумка с золотом': { price:1900, size:[.35,.25,.25], col:'#b8860b' },
+  'Банковские слитки': { price:2200, size:[.4,.18,.24], col:'#d4af37' },
+  'Ящик с инструментами': { price:450, size:[.42,.2,.3], col:'#92400e' },
 };
 function lootDef(name) {
   const d = LOOT_DB[name];
@@ -573,10 +657,10 @@ Object.assign(LOOT_DB, {
   'Противогаз':        { price:300,  size:[.22,.16,.2],  col:'#1c1917' },
   'Ящик патронов':     { price:200,  size:[.3,.16,.2],   col:'#3f6212' },
 });
-const CARGO = ['Электроника', 'Брендовая одежда', 'Элитный алкоголь', 'Смартфоны (партия)', 'Процессоры (партия)', 'Дизайнерская обувь'];
-const POOR_POOL = ['Телевизор','Ноутбук','Еда','Алкоголь','Мелкая электроника','Стул','Лампа','Ковёр','Микроволновка','Ваза','Утюг','Пылесос','Настенные часы','Консоль','Наушники','Колонка'];
-const RICH_POOL = ['Rolex','Бриллиант','Картина (оригинал)','Видеокарта','ПК','Слиток золота','Люстра','Ваза','Сумка люкс','Антикварные часы','Парфюм','Икона','Скульптура','Платиновый слиток','Изумруд','Колье'];
-const DIG_LOOT = ['Старинная монета','Клад','Кости','Серебряный крест','Военный жетон','Золотая монета','Антикварные часы'];
+const CARGO = ['Электроника', 'Брендовая одежда', 'Элитный алкоголь', 'Смартфоны (партия)', 'Процессоры (партия)', 'Дизайнерская обувь', 'Контрабандный ящик', 'Армейский сухпаёк', 'Секретные чертежи'];
+const POOR_POOL = ['Телевизор','Ноутбук','Еда','Алкоголь','Мелкая электроника','Стул','Лампа','Ковёр','Микроволновка','Ваза','Утюг','Пылесос','Настенные часы','Консоль','Наушники','Колонка','Ретро-приставка','Гироскутер','Виниловый проигрыватель','Медкарты','Личные дела','Паспорта (пачка)'];
+const RICH_POOL = ['Rolex','Бриллиант','Картина (оригинал)','Видеокарта','ПК','Слиток золота','Люстра','Ваза','Сумка люкс','Антикварные часы','Парфюм','Икона','Скульптура','Платиновый слиток','Изумруд','Колье','Меховая шуба','Антикварная ваза','Самурайский меч','Слиток серебра','Икона в окладе','Коллекция винила','Документы фирмы','Флешка с базой'];
+const DIG_LOOT = ['Старинная монета','Клад','Кости','Серебряный крест','Военный жетон','Золотая монета','Антикварные часы','Серебряный кубок','Слиток серебра'];
 
 /* ============ ЗДОРОВЬЕ / ОРУЖИЕ / ТРАВМЫ ============ */
 const health = { hp: 100, leg: 0, arm: 0, bleed: 0, lastHurt: -99 };
@@ -634,12 +718,13 @@ for (const rx of ROADS) {
 /* ============ КОНСТРУКТОР КОРОБОК ============ */
 function pushWorldBox(hx, hz, rotY, lx, ly, lz, w, h, d, mat, o) {
   o = o || {};
+  const cos = Math.round(Math.cos(rotY)), sin = Math.round(Math.sin(rotY));
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-  m.position.set(lx, ly + h / 2, lz);
+  if (o.parent) m.position.set(lx, ly + h / 2, lz);
+  else m.position.set(hx + lx * cos + lz * sin, ly + h / 2, hz - lx * sin + lz * cos);
   m.rotation.y = rotY;
   m.castShadow = !!o.shadow; m.receiveShadow = true;
   (o.parent || scene).add(m);
-  const cos = Math.round(Math.cos(rotY)), sin = Math.round(Math.sin(rotY));
   const wx = hx + lx * cos + lz * sin;
   const wz = hz - lx * sin + lz * cos;
   const ww = Math.abs(cos) ? w : d;
@@ -718,12 +803,13 @@ function buildHouse(bx, bz, theme) {
 
 /* ============ МАГАЗИНЫ ============ */
 const SHOP_POOLS = {
-  tech: ['ПК','Видеокарта','Оперативка','Ноутбук','Монитор','Дрон','Консоль','Наушники','Процессор','Смарт-часы','Планшет','Электросамокат','VR-очки','Игровое кресло','Фотокамера','Телевизор 4K'],
+  tech: ['ПК','Видеокарта','Оперативка','Ноутбук','Монитор','Дрон','Консоль','Наушники','Процессор','Смарт-часы','Планшет','Электросамокат','VR-очки','Игровое кресло','Фотокамера','Телевизор 4K','Спутниковый телефон','Генератор'],
   jewel: ['Кольца','Цепь','Бриллиант','Колье','Серьги','Rolex','Жемчуг','Изумруд','Золотая монета','Браслет','Шкатулка'],
   super: ['Еда','Алкоголь','Икра','Конфеты','Кофе (ящик)','Сигареты (блок)','Энергетики','Сыр','Мед','Шампанское','Торт','Орехи'],
   bank: ['Пачка денег','Наличные','Чемодан денег'],
+  pharm: ['Тонометр','Витамины (ящик)','Обезболивающие (опт)','Ингалятор','Термометр'],
 };
-const SHOP_SIGNS = { tech: ['DNS — ТЕХНИКА', '#38bdf8'], jewel: ['ЮВЕЛИР', '#fbbf24'], bank: ['БАНК', '#4ade80'], super: ['СУПЕРМАРКЕТ', '#f97316'], auto: ['АВТОСАЛОН', '#e879f9'] };
+const SHOP_SIGNS = { tech: ['DNS — ТЕХНИКА', '#38bdf8'], jewel: ['ЮВЕЛИР', '#fbbf24'], bank: ['БАНК', '#4ade80'], super: ['СУПЕРМАРКЕТ', '#f97316'], auto: ['АВТОСАЛОН', '#e879f9'], pharm: ['АПТЕКА 24', '#22d3ee'] };
 function buildShop(bx, bz, kind) {
   const W = 24, D = 18, H = 4;
   const grp = new THREE.Group(); grp.position.set(bx, 0, bz); scene.add(grp);
@@ -810,6 +896,71 @@ for (const [bx, bz, kind] of BLOCKS) {
   if (kind === 'rich' || kind === 'poor') buildHouse(bx, bz, kind);
   else buildShop(bx, bz, kind);
 }
+
+/* ============ ПРОЦЕДУРНЫЕ КВАРТИРНЫЕ ДОМА ============ */
+const APT_POOL = ['Телевизор','Ноутбук','Картина','Лампа','Айфон','Наличные','Электроника','Консоль','Брендовая одежда','Кольца','Личные дела','Паспорта (пачка)','Флешка с базой'];
+function buildApartment(bx, bz) {
+  const floors = 2 + ((R() * 5) | 0);
+  const W = 14 + ((R() * 6) | 0), D = 12 + ((R() * 5) | 0), H = floors * 3;
+  const grp = new THREE.Group(); grp.position.set(bx, 0, bz); scene.add(grp);
+  const wallMat = new THREE.MeshStandardMaterial({ color: [0x6b6459, 0x5c6068, 0x75695a, 0x565d66][(R() * 4) | 0], roughness: .85 });
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0x3a3d44, roughness: .8 });
+  const h = { group: grp, cx: bx, cz: bz, w: W, d: D, h: H, theme: 'apartment', opened: false, alarmed: false, alarmMesh: null, loot: [] };
+  houses.push(h);
+  pushWorldBox(bx, bz, 0, 0, .04, 0, W, .06, D, M.floorShop, { parent: grp, noCollide: true });
+  const dw = 1.6, segW = (W - dw) / 2;
+  pushWorldBox(bx, bz, 0, 0, 0, -D / 2, W, H, .3, wallMat, { parent: grp, occluder: true, shadow: true });
+  pushWorldBox(bx, bz, 0, -W / 2, 0, 0, .3, H, D, wallMat, { parent: grp, occluder: true, shadow: true });
+  pushWorldBox(bx, bz, 0, W / 2, 0, 0, .3, H, D, wallMat, { parent: grp, occluder: true, shadow: true });
+  pushWorldBox(bx, bz, 0, -(dw / 2 + segW / 2), 0, D / 2, segW, H, .3, wallMat, { parent: grp, occluder: true, shadow: true });
+  pushWorldBox(bx, bz, 0, dw / 2 + segW / 2, 0, D / 2, segW, H, .3, wallMat, { parent: grp, occluder: true, shadow: true });
+  h.door = pushWorldBox(bx, bz, 0, 0, 0, D / 2, dw, 2.4, .14, M.door, { parent: grp, interact: { kind: 'door', house: h }, occluder: true });
+  h.window = pushWorldBox(bx, bz, 0, W / 2, 1, 0, .12, 1.3, 1.6, M.glass, { parent: grp, interact: { kind: 'window', house: h }, occluder: true });
+  pushWorldBox(bx, bz, 0, 0, H, 0, W + .6, .3, D + .6, roofMat, { parent: grp, shadow: true, occluder: true });
+  for (let f = 0; f < floors; f++) {
+    const wy = f * 3 + 1.7;
+    for (const wx of [-W / 4, W / 4]) {
+      pushWorldBox(bx, bz, 0, wx, wy, D / 2 + .07, 1.4, .9, .08, R() < .55 ? M.winGlow : M.glass, { parent: grp, noCollide: true });
+    }
+    if (f < floors - 1 && R() < .5) {
+      const bwx = (R() - .5) * (W - 4);
+      pushWorldBox(bx, bz, 0, bwx, f * 3 + .15, D / 2 + .6, 2.2, .12, 1.2, M.walk, { parent: grp, shadow: true });
+      pushWorldBox(bx, bz, 0, bwx, f * 3 + .55, D / 2 + 1.1, 2.2, .7, .06, M.pole, { parent: grp, noCollide: true });
+    }
+  }
+  pushWorldBox(bx, bz, 0, -W / 4, H + .35, 0, 1.2, .7, 1.2, M.asphalt, { parent: grp, shadow: true });
+  if (R() < .6) pushWorldBox(bx, bz, 0, W / 4, H + .45, -D / 4, .8, .9, .8, M.containerOpen, { parent: grp, shadow: true });
+  pushWorldBox(bx, bz, 0, -W / 4, 0, 0, 1.5, .78, .9, M.table, { parent: grp, shadow: true });
+  pushWorldBox(bx, bz, 0, W / 4, 0, D / 4, 1.1, .55, .7, M.sofa, { parent: grp, shadow: true });
+  const n = 2 + ((R() * 3) | 0);
+  for (let i = 0; i < n; i++) {
+    const item = APT_POOL[(R() * APT_POOL.length) | 0];
+    const d = lootDef(item);
+    const m = new THREE.Mesh(d.geo, d.mat);
+    m.position.set(bx + (R() - .5) * (W - 3), d.size[1] / 2 + .1, bz + (R() - .5) * (D - 3));
+    m.castShadow = true; grp.add(m);
+    m.userData = { kind: 'loot', item, house: h };
+    interactables.push(m);
+    h.loot.push(m);
+  }
+  if (R() < .18) {
+    h.alarmed = true;
+    h.alarmMesh = pushWorldBox(bx, bz, 0, 0, 2.2, -D / 2 - .2, .34, .22, .12, M.alarmOff, { parent: grp, noCollide: true });
+  }
+  if (R() < .3) {
+    h.safe = pushWorldBox(bx, bz, 0, W / 2 - 1, 0, -D / 2 + .9, .8, .8, .8, M.safeM, { parent: grp, interact: { kind: 'safe', house: h, big: false }, shadow: true });
+  }
+  if (R() < .35) spawnNPC(bx + 3, bz + 2, { hx: bx, hz: bz, hr: 8, guard: true, shirt: 0x3a3a2e });
+  return h;
+}
+for (const [ax, az] of [[-120, -120], [-120, -60], [-120, 0], [-120, 60], [120, -120], [120, -60], [120, 0], [120, 60], [0, -120]]) {
+  buildApartment(ax, az);
+  if (R() < .6) spawnNPC(ax + 8, az + 10, { hr: 12 });
+}
+buildHouse(-120, 90, 'poor'); buildHouse(120, 90, 'poor');
+buildHouse(-30, -120, 'rich'); buildHouse(30, -120, 'rich');
+buildShop(-60, -120, 'pharm');
+buildShop(60, -120, 'jewel');
 
 /* ============ ЛЮДИ ============ */
 function makePerson(shirtC, pantsC) {
@@ -940,6 +1091,14 @@ let marketPos = { x: 72, z: 14 };
   zone.position.set(bx, .06, bz - 6); scene.add(zone);
   zone.userData = { kind: 'market' };
   interactables.push(zone);
+  const czone = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, .1, 16), new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: .35 }));
+  czone.position.set(bx + 5.5, .06, bz - 6); scene.add(czone);
+  czone.userData = { kind: 'contract' };
+  interactables.push(czone);
+  const dzone = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, .1, 16), new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: .35 }));
+  dzone.position.set(bx - 5.5, .06, bz - 6); scene.add(dzone);
+  dzone.userData = { kind: 'dataZone' };
+  interactables.push(dzone);
   spawnNPC(bx - 2, bz - 2, { hx: bx, hz: bz, hr: 4, guard: false, shirt: 0x4a2c2c, see: false });
 }
 
@@ -1031,22 +1190,71 @@ const train = { x: -170, speed: 9, wagons: [] };
     const tie = new THREE.Mesh(new THREE.BoxGeometry(.22, .08, 2.4), tieMat);
     tie.position.set(x, .06, TRACK_Z); scene.add(tie);
   }
+  pushWorldBox(-32, TRACK_Z + 4.9, 0, 0, 0, 0, 24, 1.1, 5, M.table, { shadow: true });
+  pushWorldBox(-32, TRACK_Z + 4.9, 0, 0, 3.5, 0, 24, .22, 5.8, M.table, { shadow: true });
+  for (const px of [-42, -32, -22]) pushWorldBox(px, TRACK_Z + 6.9, 0, 0, 0, 0, .25, 3.5, .25, M.pole, { shadow: true });
   pushWorldBox(-20, TRACK_Z - 3.2, 0, 0, 0, 0, 1.4, 1.2, 1.4, M.table, { shadow: true });
   pushWorldBox(-18.2, TRACK_Z - 3.2, 0, 0, 0, 0, 1.4, 1.2, 1.4, M.table, { shadow: true });
   pushWorldBox(-19.1, TRACK_Z - 1.8, 0, 0, 0, 0, 1.4, 1.2, 1.4, M.table, { shadow: true });
-  const tg = new THREE.Group(); scene.add(tg);
-  const wagMat = [0x7a4a3a, 0x4a5a6a, 0x5a6a4a].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: .7, metalness: .3 }));
-  for (let i = 0; i < 5; i++) {
-    const lx = -i * 15;
-    const m = new THREE.Mesh(new THREE.BoxGeometry(13, 3, 3), wagMat[i % 3]);
-    m.position.set(lx, 2, 0); m.castShadow = true; tg.add(m);
-    train.wagons.push({ mesh: m, lx, looted: false });
+  for (const [crx, crz] of [[-60, TRACK_Z - 3.4], [20, TRACK_Z + 3.4], [80, TRACK_Z - 3.4], [-110, TRACK_Z + 3.4], [130, TRACK_Z - 3.4]]) {
+    pushWorldBox(crx, crz, 0, 0, 0, 0, 1.6, 2.2, 1.6, M.table, { shadow: true });
   }
+  const tg = new THREE.Group(); scene.add(tg);
+  const wg = new THREE.Group(); tg.add(wg);
+  train.wagonGroup = wg;
   const loco = new THREE.Mesh(new THREE.BoxGeometry(10, 4, 3.4), new THREE.MeshStandardMaterial({ color: 0x2a2f38, roughness: .5, metalness: .5 }));
   loco.position.set(11, 2.2, 0); loco.castShadow = true; tg.add(loco);
   const chim = new THREE.Mesh(new THREE.CylinderGeometry(.4, .5, 1.4, 10), M.pole);
   chim.position.set(14, 4.8, 0); tg.add(chim);
   train.group = tg;
+  rebuildTrainCargo();
+}
+function rebuildTrainCargo() {
+  const wg = train.wagonGroup;
+  while (wg.children.length) wg.remove(wg.children[0]);
+  train.wagons.length = 0;
+  const pool = ['box', 'box', 'box', 'box', 'flat', 'flat', 'tank', 'tank', 'pass', 'pass', 'secur'];
+  const types = [];
+  for (let i = 0; i < 8; i++) types.push(pool[(R() * pool.length) | 0]);
+  if (!types.includes('secur') && R() < .5) types[(R() * 8) | 0] = 'secur';
+  const wagMat = [0x7a4a3a, 0x4a5a6a, 0x5a6a4a, 0x6a5a2a].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: .7, metalness: .3 }));
+  const tankMat = new THREE.MeshStandardMaterial({ color: 0x3f4650, roughness: .35, metalness: .65 });
+  const passMat = new THREE.MeshStandardMaterial({ color: 0x2e4a3a, roughness: .6, metalness: .2 });
+  const secMat = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: .4, metalness: .7 });
+  const secStripeMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: .5 });
+  const crateMat = new THREE.MeshStandardMaterial({ color: 0x8a6a3a, roughness: .9 });
+  for (let i = 0; i < types.length; i++) {
+    const lx = -8 - i * 15;
+    const type = types[i];
+    let m;
+    if (type === 'tank') {
+      m = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 12, 14), tankMat);
+      m.rotation.z = Math.PI / 2; m.position.set(lx, 2.3, 0); m.castShadow = true; wg.add(m);
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(12, .3, 2.6), wagMat[3]);
+      frame.position.set(lx, .8, 0); wg.add(frame);
+    } else if (type === 'flat') {
+      m = new THREE.Mesh(new THREE.BoxGeometry(13, .5, 3), wagMat[i % 3]);
+      m.position.set(lx, .9, 0); m.castShadow = true; wg.add(m);
+      for (const [ccx, ccz] of [[-3.5, .7], [-1, -.7], [2, .5], [4.5, -.5]]) {
+        const crate = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.4, 1.6), crateMat);
+        crate.position.set(lx + ccx, 1.85, ccz); crate.castShadow = true; wg.add(crate);
+      }
+    } else if (type === 'pass') {
+      m = new THREE.Mesh(new THREE.BoxGeometry(13, 3, 3), passMat);
+      m.position.set(lx, 2, 0); m.castShadow = true; wg.add(m);
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(11, .5, 3.08), M.winGlow);
+      strip.position.set(lx, 2.4, 0); wg.add(strip);
+    } else if (type === 'secur') {
+      m = new THREE.Mesh(new THREE.BoxGeometry(13, 3.2, 3.2), secMat);
+      m.position.set(lx, 2.1, 0); m.castShadow = true; wg.add(m);
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(13, .4, 3.28), secStripeMat);
+      stripe.position.set(lx, 1.3, 0); wg.add(stripe);
+    } else {
+      m = new THREE.Mesh(new THREE.BoxGeometry(13, 3, 3), wagMat[i % 3]);
+      m.position.set(lx, 2, 0); m.castShadow = true; wg.add(m);
+    }
+    train.wagons.push({ mesh: m, lx, looted: false, type });
+  }
 }
 
 /* ============ ПРОХОЖИЕ ============ */
@@ -1104,14 +1312,51 @@ function gunshotSnd() { beep(95, .13, 'square', .13, -55); beep(1500, .05, 'sawt
 /* ============ ОРУЖИЕ В РУКАХ ============ */
 scene.add(camera);
 const vmGroup = new THREE.Group();
-const vmBody = new THREE.Mesh(new THREE.BoxGeometry(.07, .11, .34), new THREE.MeshStandardMaterial({ color: 0x191b20, roughness: .4, metalness: .6 }));
+const vmSkinMat = new THREE.MeshStandardMaterial({ color: 0xd9a066, roughness: .8 });
+const vmSleeveMat = new THREE.MeshStandardMaterial({ color: 0x272b34, roughness: .9 });
+const vmGunMat = new THREE.MeshStandardMaterial({ color: 0x191b20, roughness: .4, metalness: .6 });
+const vmMetalMat = new THREE.MeshStandardMaterial({ color: 0x2b2f36, roughness: .35, metalness: .7 });
+const vmMagMat = new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: .5, metalness: .4 });
+const vmBody = new THREE.Mesh(new THREE.BoxGeometry(.07, .11, .34), vmGunMat);
 vmBody.position.set(.24, -.2, -.45);
 vmGroup.add(vmBody);
-const vmBarrel = new THREE.Mesh(new THREE.BoxGeometry(.04, .04, .22), new THREE.MeshStandardMaterial({ color: 0x2b2f36, roughness: .35, metalness: .7 }));
-vmBarrel.position.set(.24, -.16, -.7);
-vmGroup.add(vmBarrel);
+const vmBarrelS = new THREE.Mesh(new THREE.BoxGeometry(.04, .04, .22), vmMetalMat);
+vmBarrelS.position.set(.24, -.16, -.7);
+vmGroup.add(vmBarrelS);
+const vmBarrelL = new THREE.Mesh(new THREE.BoxGeometry(.04, .045, .5), vmMetalMat);
+vmBarrelL.position.set(.24, -.16, -.8); vmBarrelL.visible = false;
+vmGroup.add(vmBarrelL);
+const vmStock = new THREE.Mesh(new THREE.BoxGeometry(.05, .09, .2), vmGunMat);
+vmStock.position.set(.24, -.23, -.24); vmStock.visible = false;
+vmGroup.add(vmStock);
+const vmMag = new THREE.Mesh(new THREE.BoxGeometry(.05, .13, .08), vmMagMat);
+vmMag.position.set(.24, -.3, -.52);
+vmGroup.add(vmMag);
+function mkHand(side) {
+  const h = new THREE.Group();
+  const palm = new THREE.Mesh(new THREE.BoxGeometry(.09, .05, .12), vmSkinMat); h.add(palm);
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(.11, .11, .3), vmSleeveMat);
+  arm.position.set(side * .04, -.07, .2); h.add(arm);
+  return h;
+}
+const vmHandR = mkHand(1); vmHandR.position.set(.25, -.24, -.4); vmGroup.add(vmHandR);
+const vmHandL = mkHand(-1); vmHandL.position.set(.15, -.31, -.62); vmGroup.add(vmHandL);
+const vmShovel = new THREE.Mesh(new THREE.BoxGeometry(.05, .05, .9), new THREE.MeshStandardMaterial({ color: 0x6b4a2a, roughness: .8 }));
+vmShovel.position.set(-.18, -.28, -.5); vmShovel.rotation.set(.7, .3, 0); vmShovel.visible = false;
+vmGroup.add(vmShovel);
 camera.add(vmGroup);
 vmGroup.visible = false;
+let vmSwayX = 0, vmSwayY = 0, vmBobT = 0, vmRecoil = 0, vmLastYaw = null, vmLastPitch = null, vmMagOut = false;
+const vmDebris = [];
+function dropMag() {
+  const wp = new THREE.Vector3();
+  vmMag.getWorldPosition(wp);
+  const m = new THREE.Mesh(vmMag.geometry, vmMagMat);
+  m.position.copy(wp); m.rotation.set(R() * 3, R() * 3, 0);
+  scene.add(m);
+  vmDebris.push({ m, vy: -.4, vx: (R() - .5) * .7, vz: (R() - .5) * .7, vr: (R() - .5) * 9 });
+  beep(300, .07, 'square', .05);
+}
 const muzzle = new THREE.PointLight(0xffc36e, 0, 9);
 scene.add(muzzle);
 
@@ -1126,6 +1371,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyE') resolveAction();
   else if (e.code === 'KeyQ') useSpray();
   else if (e.code === 'KeyR') doReload();
+  else if (e.code === 'KeyV') launchDrone();
   else if (e.code === 'KeyF') firing = true;
   else if (e.code === 'Space') { wantJump = true; e.preventDefault(); }
 });
@@ -1139,7 +1385,7 @@ addEventListener('mousemove', e => {
     player.pitch = Math.max(-1.35, Math.min(1.35, player.pitch - e.movementY * .0022));
   }
 });
-const CTRL_SEL = '#btnAction,#btnSpray,#btnFire,#btnReload,#btnJump,#btnAdmin';
+const CTRL_SEL = '#btnAction,#btnSpray,#btnFire,#btnReload,#btnJump,#btnDrone,#btnAdmin';
 addEventListener('touchstart', e => {
   if (state.mode !== 'play') return;
   for (const t of e.changedTouches) {
@@ -1195,10 +1441,19 @@ bindBtn('btnAdmin', () => openAdmin());
   bf.addEventListener('click', e => { e.stopPropagation(); firing = true; setTimeout(() => firing = false, 150); });
 }
 bindBtn('btnReload', () => doReload());
+bindBtn('btnDrone', () => launchDrone());
 bindBtn('btnJump', () => { wantJump = true; });
 
 /* ============ HUD ============ */
+let hudMoney = -1;
 function updateHUD() {
+  if (state.money !== hudMoney) {
+    hudMoney = state.money;
+    const mp = $('moneyPanel');
+    mp.classList.remove('pulse');
+    void mp.offsetWidth;
+    mp.classList.add('pulse');
+  }
   $('moneyVal').textContent = state.money;
   const s = starsCount();
   const st = $('stars');
@@ -1212,17 +1467,28 @@ function updateHUD() {
   let tools = `🔧${inv.lockpick} 🪝${inv.crowbar} 📵${inv.jammer} 🧴${inv.spray}`;
   if (inv.shovel) tools += ` ⛏${inv.shovel}`;
   if (inv.medkit) tools += ` 💊${inv.medkit}`;
+  if (inv.drone) tools += ` 🛸${inv.drone}`;
+  if (state.dataFiles) tools += ` 📁${state.dataFiles}`;
   if (gd) tools += ` 🔫${gunState.mag}/${inv.ammo}`;
   $('toolsPanel').innerHTML = tools;
   $('hpVal').textContent = Math.max(0, Math.round(health.hp));
+  $('hpFill').style.width = Math.max(0, health.hp) + '%';
+  $('bagFill').style.width = Math.min(100, player.bag.length / bagCap() * 100) + '%';
+  $('btnDrone').style.display = inPlay && inv.drone && !drone.active ? 'flex' : 'none';
+  if (drone.active) $('dronePanel').textContent = `🛸 ДРОН: ${Math.ceil(drone.battery)}с · ПРЫЖОК — вверх · СПРЕЙ — вниз`;
   const inPlay = state.mode === 'play';
   $('btnFire').style.display = gd && inPlay ? 'flex' : 'none';
   $('btnReload').style.display = gd && inPlay ? 'flex' : 'none';
   $('btnSpray').style.display = inPlay ? 'flex' : 'none';
-  vmGroup.visible = !!gd && inPlay && !player.car && !state.ride;
-  vmBody.scale.z = inv.rifle ? 1.5 : 1;
-  vmBarrel.position.z = inv.rifle ? -.85 : -.7;
-  vmBarrel.visible = true;
+  vmGroup.visible = inPlay && !player.car && !state.ride;
+  const rifle = !!inv.rifle;
+  vmBody.visible = !!gd; vmBarrelS.visible = !!gd && !rifle; vmBarrelL.visible = !!gd && rifle;
+  vmStock.visible = !!gd && rifle;
+  if (!gd) vmMag.visible = false; else if (gunState.reload === 0) vmMag.visible = true;
+  vmHandL.visible = vmHandR.visible = vmGroup.visible;
+  vmShovel.visible = !!state.dig && vmGroup.visible;
+  if (gd) { vmHandR.position.set(.25, -.24, -.4); vmHandL.position.set(.15, -.31, -.62); }
+  else { vmHandR.position.set(.28, -.32, -.5); vmHandL.position.set(.08, -.34, -.52); }
 }
 
 /* ============ ФОКУС / КНОПКА ДЕЙСТВИЯ ============ */
@@ -1249,6 +1515,7 @@ function trainInfo() {
 function updateFocus() {
   focus = null;
   if (state.mode !== 'play') return;
+  if (drone.active) { hideBtn(); return; }
   if (player.car) { setBtn('ВЫЙТИ', 'blue'); return; }
   if (state.ride) {
     if (!state.ride.wagon.looted) setBtn('ОБИРЕТЬ ВАГОН', 'blue');
@@ -1278,6 +1545,15 @@ function updateFocus() {
     }
   }
   if (!focus) focus = trainInfo();
+  if (!focus) {
+    let bn = null, bnd = 2.6;
+    for (const n of npcs) {
+      if (n.dead) continue;
+      const d = Math.hypot(n.x - player.pos.x, n.z - player.pos.z);
+      if (d < bnd) { bnd = d; bn = n; }
+    }
+    if (bn) focus = { kind: 'scanNpc', npc: bn };
+  }
   if (focus) {
     const k = focus.kind;
     if (k === 'loot') setBtn('ВЗЯТЬ', 'green');
@@ -1294,6 +1570,9 @@ function updateFocus() {
     else if (k === 'dig') setBtn('КОПАТЬ', 'green');
     else if (k === 'prisonDoor') setBtn('ОСМОТРЕТЬ', '');
     else if (k === 'trainRide') setBtn('ЗАЦЕПИТЬСЯ', 'blue');
+    else if (k === 'contract') setBtn(contract.active ? 'СМЕНИТЬ ЦЕЛЬ' : 'ВЗЯТЬ ЗАКАЗ', '');
+    else if (k === 'dataZone') setBtn('ПРОДАТЬ ДАННЫЕ (' + state.dataFiles + ')', 'green');
+    else if (k === 'scanNpc') setBtn('СНЯТЬ ДАННЫЕ', 'green');
     else setBtn('ДЕЙСТВИЕ', '');
   } else hideBtn();
 }
@@ -1503,22 +1782,33 @@ function detachTrain() {
   player.pos.y = r.variant === 'roof' ? 5.1 : 2.2;
   phys.vy = 0; phys.onGround = false; phys.air = true;
   phys.fallFrom = Math.min(player.pos.y, 3.4);
-  if (train.speed > 5 && R() < .5) {
-    health.hp -= 12;
-    health.leg = Math.max(health.leg, 25);
+  let hurtChance = train.speed > 7.5 ? .55 : train.speed > 6 ? .35 : .15;
+  if (r.variant === 'inside') hurtChance *= .7;
+  else if (r.variant === 'roof') hurtChance *= 1.2;
+  if (train.speed > 5 && R() < hurtChance) {
+    health.hp -= Math.round(5 + train.speed * .9);
+    if (R() < .3) health.leg = Math.max(health.leg, Math.round(15 + train.speed));
     health.lastHurt = state.time;
-    toast('Ушибся при спрыгивании!');
+    toast('Ушибся при спрыгивании! (' + train.speed.toFixed(1) + ' м/с)');
     flashScreen('ТРАВМА');
   } else toast('Спрыгнул с поезда');
   updateHUD();
   if (health.hp <= 0) die('Разбился, спрыгнув с поезда');
 }
 function lootWagon(w) {
-  startMG('ОБНОС ВАГОНА', 3, 2, 28 - lockZoneBonus(), 2.6, () => {
+  const sec = w.type === 'secur', hard = sec || w.type === 'pass';
+  startMG(sec ? 'ИНКАССАТОРСКИЙ ВАГОН' : hard ? 'ПАССАЖИРСКИЙ ВАГОН' : 'ОБНОС ВАГОНА', sec ? 4 : hard ? 3 : 2, sec ? 4 : hard ? 3 : 2, (hard ? 22 : 28) - lockZoneBonus(), sec ? 3.2 : hard ? 3 : 2.6, () => {
     w.looted = true;
-    const item = R() < .2 ? 'Чемодан денег' : CARGO[(R() * CARGO.length) | 0];
+    let item;
+    if (sec) item = R() < .45 ? 'Инкассаторский ящик' : ['Сумка с золотом', 'Банковские слитки', 'Чемодан денег'][(R() * 3) | 0];
+    else if (w.type === 'pass') item = R() < .35 ? 'Чемодан денег' : ['Ноутбук', 'Айфон', 'Rolex', 'Брендовая одежда', 'Наличные'][(R() * 5) | 0];
+    else if (w.type === 'tank') item = R() < .3 ? 'Элитный алкоголь' : CARGO[(R() * CARGO.length) | 0];
+    else if (w.type === 'flat') item = R() < .25 ? 'Ящик с инструментами' : CARGO[(R() * CARGO.length) | 0];
+    else item = R() < .2 ? 'Чемодан денег' : CARGO[(R() * CARGO.length) | 0];
     addToBag(item);
-    crimeNoise(player.pos.x, player.pos.z, 10, 5);
+    if (sec && R() < .35) { state.alarmT = 4; toast('Сигнализация инкассации сработала!'); }
+    else if (w.type === 'pass' && R() < .25) { crimeNoise(player.pos.x, player.pos.z, 20, 10); toast('Пассажир заметил тебя!'); }
+    crimeNoise(player.pos.x, player.pos.z, sec ? 16 : hard ? 14 : 10, sec ? 10 : hard ? 8 : 5);
     toast('Из вагона: ' + item);
   }, null);
 }
@@ -1543,6 +1833,12 @@ function killCop(cop) {
   toast('Ты застрелил копа! Теперь ты в розыске по-крупному');
 }
 function killNPC(n) {
+  if (contract.active && n === contract.npc) {
+    state.money += contract.reward;
+    toast('ЗАКАЗ ВЫПОЛНЕН! +$' + contract.reward);
+    flashScreen('+$' + contract.reward);
+    clearContract();
+  }
   n.dead = true;
   scene.remove(n.mesh);
   const i = npcs.indexOf(n); if (i >= 0) npcs.splice(i, 1);
@@ -1558,6 +1854,7 @@ function fireShot(gd) {
   muzzle.intensity = 4;
   muzzle.position.set(player.pos.x, player.pos.y, player.pos.z);
   vmGroup.position.z = .12;
+  vmRecoil = 1;
   state.heat = Math.min(100, state.heat + 6);
   state.lastCrime = state.time;
   updateHUD();
@@ -1586,13 +1883,45 @@ function updateGun(dt) {
       gunState.reload = 0;
       const take = Math.min(gd.mag - gunState.mag, inv.ammo);
       gunState.mag += take; inv.ammo -= take;
-      beep(760, .12, 'square', .06);
+      beep(760, .12, 'square', .06); beep(240, .05, 'square', .07);
       toast('Готов!');
       updateHUD();
     }
-  }
-  vmGroup.position.z = Math.max(0, vmGroup.position.z - dt * .8);
+    let p = 1 - Math.max(0, gunState.reload) / (gd ? gd.rel : 2);
+    if (!vmMagOut && p > .3) { vmMagOut = true; dropMag(); }
+    if (vmMagOut && p > .72) vmMagOut = false;
+    if (p < .3) { const q = p / .3; vmGroup.rotation.x = -q * .55; vmGroup.position.y = -q * .12; }
+    else if (p < .72) { const q = 1 - (p - .3) / .42; vmGroup.rotation.x = -q * .55; vmGroup.position.y = -q * .12; }
+    else vmGroup.rotation.x = Math.sin(((p - .72) / .28) * Math.PI * 2) * .04;
+  } else vmGroup.rotation.x = 0;
+  if (gunState.reload <= 0) vmGroup.position.y = 0;
+  vmRecoil = Math.max(0, vmRecoil - dt * 6);
+  if (vmLastYaw === null) { vmLastYaw = player.yaw; vmLastPitch = player.pitch; }
+  let dy = player.yaw - vmLastYaw;
+  if (dy > Math.PI) dy -= Math.PI * 2;
+  if (dy < -Math.PI) dy += Math.PI * 2;
+  const dp = player.pitch - vmLastPitch;
+  vmLastYaw = player.yaw; vmLastPitch = player.pitch;
+  vmSwayX += (THREE.MathUtils.clamp(-dy * 2.2, -.05, .05) - vmSwayX) * Math.min(1, dt * 10);
+  vmSwayY += (THREE.MathUtils.clamp(-dp * 1.6, -.04, .04) - vmSwayY) * Math.min(1, dt * 10);
+  const moving = keys['KeyW'] || keys['KeyA'] || keys['KeyS'] || keys['KeyD'] || Math.abs(joyDX) > .15 || Math.abs(joyDY) > .15;
+  if (moving && phys.onGround) vmBobT += dt * 7.5;
+  const bobY = moving && phys.onGround ? Math.sin(vmBobT * 2) * .007 : 0;
+  vmGroup.rotation.z = vmSwayX * .8;
+  vmGroup.rotation.y = vmSwayX * .5;
+  vmGroup.rotation.x -= vmRecoil * .2;
+  vmGroup.position.x = vmSwayX;
+  vmGroup.position.y += vmSwayY + bobY;
+  vmGroup.position.z = Math.max(0, vmGroup.position.z - dt * .8) + vmRecoil * .07;
+  vmHandL.position.y = -.31 + (vmMagOut ? .06 : 0);
   muzzle.intensity = Math.max(0, muzzle.intensity - dt * 22);
+  for (let i = vmDebris.length - 1; i >= 0; i--) {
+    const d = vmDebris[i];
+    d.vy -= 9.8 * dt;
+    d.m.position.x += d.vx * dt; d.m.position.y += d.vy * dt; d.m.position.z += d.vz * dt;
+    d.m.rotation.x += d.vr * dt;
+    if (d.m.position.y < player.pos.y - 1.5 || vmDebris.length > 6) { scene.remove(d.m); vmDebris.splice(i, 1); }
+  }
   if (firing && gd && gunState.reload <= 0 && !state.ride && state.mode === 'play') {
     if (state.time - gunState.last >= gd.rate) {
       if (gunState.mag <= 0) {
@@ -1604,6 +1933,7 @@ function updateGun(dt) {
 }
 function useSpray() {
   if (state.mode !== 'play') return;
+  if (drone.active) { drone.y = Math.max(1, drone.y - 1.3); return; }
   if (!consume('spray')) { toast('Баллончиков больше нет!'); return; }
   beep(2200, .4, 'sawtooth', .05, -600);
   const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
@@ -1620,6 +1950,130 @@ function useSpray() {
   }
   toast(hitAny ? 'Ослепил! Беги!' : 'Пшик в воздух...');
   updateHUD();
+}
+
+/* ============ ДРОН / ЗАКАЗЫ / ДАННЫЕ ============ */
+state.dataFiles = 0;
+const drone = { active: false, battery: 0, x: 0, y: 0, z: 0, mesh: null, rotors: [], markers: [] };
+const contract = { active: false, npc: null, reward: 0, taken: 0, marker: null };
+function ensureDroneMesh() {
+  if (drone.mesh) return;
+  const g = new THREE.Group();
+  const bodyM = new THREE.MeshStandardMaterial({ color: 0x1b1e24, roughness: .4, metalness: .6 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(.5, .12, .5), bodyM); g.add(body);
+  const armM = new THREE.MeshStandardMaterial({ color: 0x2b2f36, roughness: .5 });
+  const rotorM = new THREE.MeshBasicMaterial({ color: 0x9aa4b2, transparent: true, opacity: .35 });
+  for (const [ax, az] of [[.32, .32], [-.32, .32], [.32, -.32], [-.32, -.32]]) {
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(.3, .04, .06), armM);
+    arm.position.set(ax * .5, 0, az * .5); arm.rotation.y = Math.atan2(az, ax); g.add(arm);
+    const rot = new THREE.Mesh(new THREE.CylinderGeometry(.22, .22, .02, 10), rotorM);
+    rot.position.set(ax, .07, az); g.add(rot); drone.rotors.push(rot);
+  }
+  const led = new THREE.Mesh(new THREE.SphereGeometry(.05, 8, 6), new THREE.MeshBasicMaterial({ color: 0x22d3ee }));
+  led.position.set(0, -.09, .28); g.add(led);
+  g.visible = false; scene.add(g);
+  drone.mesh = g;
+}
+function makeMarker(color) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+  const c = cv.getContext('2d');
+  c.fillStyle = color;
+  c.beginPath(); c.moveTo(32, 6); c.lineTo(58, 54); c.lineTo(6, 54); c.closePath(); c.fill();
+  c.fillStyle = '#0b1220'; c.font = 'bold 32px sans-serif'; c.textAlign = 'center';
+  c.fillText('!', 32, 47);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false }));
+  sp.scale.set(.55, .55, 1); sp.renderOrder = 999;
+  return sp;
+}
+function launchDrone() {
+  if (state.mode !== 'play') return;
+  if (!inv.drone) { toast('Купи квадрокоптер на чёрном рынке ($1200)'); return; }
+  if (player.car || state.ride || state.dig) return;
+  if (drone.active) { landDrone(); return; }
+  ensureDroneMesh();
+  drone.active = true; drone.battery = 40;
+  drone.x = player.pos.x; drone.z = player.pos.z; drone.y = player.pos.y + 2;
+  drone.mesh.visible = true;
+  drone.mesh.position.set(drone.x, drone.y, drone.z);
+  for (const n of [...npcs, ...cops]) {
+    if (n.dead) continue;
+    const mk = makeMarker(n.guard || cops.includes(n) ? '#ef4444' : '#4ade80');
+    mk.position.y = 2.4; n.mesh.add(mk); drone.markers.push([n, mk]);
+  }
+  toast('Дрон в воздухе! Джойстик — полёт, ПРЫЖОК вверх, СПРЕЙ вниз, Действие — посадка');
+  beep(880, .15, 'sine', .05);
+  updateHUD();
+}
+function landDrone() {
+  drone.active = false;
+  if (drone.mesh) drone.mesh.visible = false;
+  for (const [n, mk] of drone.markers) n.mesh.remove(mk);
+  drone.markers = [];
+  toast('Дрон сел');
+  beep(500, .12, 'sine', .05);
+  updateHUD();
+}
+function updateDrone(dt) {
+  if (!drone.active) return;
+  state.time += dt;
+  drone.battery -= dt;
+  if (drone.battery <= 0) { landDrone(); toast('Батарея села! Дрон вернулся'); return; }
+  const sp = 9;
+  const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
+  const px = Math.cos(player.yaw), pz = -Math.sin(player.yaw);
+  drone.x += (fx * -joyDY + px * joyDX) * sp * dt;
+  drone.z += (fz * -joyDY + pz * joyDX) * sp * dt;
+  if (keys['Space']) drone.y += 6 * dt;
+  if (keys['ShiftLeft'] || keys['ShiftRight']) drone.y -= 6 * dt;
+  if (wantJump) { drone.y += 1.3; wantJump = false; }
+  drone.x = THREE.MathUtils.clamp(drone.x, -140, 140);
+  drone.z = THREE.MathUtils.clamp(drone.z, -140, 140);
+  drone.y = THREE.MathUtils.clamp(drone.y, groundHeightAt(drone.x, drone.z, 99) + .5, 26);
+  drone.mesh.position.set(drone.x, drone.y, drone.z);
+  drone.mesh.rotation.y = player.yaw;
+  for (const r of drone.rotors) r.rotation.y += dt * 40;
+}
+function takeContract() {
+  const pool = npcs.filter(n => !n.dead && n !== contract.npc);
+  if (!pool.length) { toast('Нет целей. Попробуй позже'); return; }
+  clearContract();
+  contract.npc = pool[(R() * pool.length) | 0];
+  contract.reward = 800 + ((R() * 14) | 0) * 100;
+  contract.active = true; contract.taken = state.time;
+  contract.marker = makeMarker('#ef4444');
+  contract.marker.position.y = 2.7; contract.marker.scale.set(.75, .75, 1);
+  contract.npc.mesh.add(contract.marker);
+  toast('ЗАКАЗ: ликвидируй цель (красная метка). Награда $' + contract.reward);
+  beep(220, .25, 'square', .06);
+  updateHUD();
+}
+function clearContract() {
+  if (contract.marker && contract.npc) contract.npc.mesh.remove(contract.marker);
+  contract.marker = null; contract.npc = null; contract.active = false;
+}
+function sellData() {
+  if (!state.dataFiles) { toast('Нет данных. Подкрадись к людям и «СНИМИ ДАННЫЕ»'); return; }
+  const sum = state.dataFiles * 150;
+  state.money += sum;
+  state.dataFiles = 0;
+  toast('Данные проданы: +$' + sum);
+  beep(900, .12, 'sine', .05);
+  saveGame();
+  updateHUD();
+}
+function scanNpc(n) {
+  if (!n || n.dead) return;
+  startMG('СБОР ДАННЫХ', 2, 2, 34, 2.4, () => {
+    state.dataFiles++;
+    toast('Досье собрано! Продай на чёрном рынке ($150/шт)');
+    crimeNoise(n.x, n.z, 6, 2);
+    beep(1000, .1, 'sine', .05);
+    updateHUD();
+  }, () => {
+    crimeNoise(n.x, n.z, witnessRange(), 6);
+    toast('Человек заметил сканирование!');
+  });
 }
 
 /* ============ МИНИ-ИГРА ВЗЛОМА ============ */
@@ -1682,6 +2136,7 @@ $('mgClose').addEventListener('click', () => { if (mg.on) endMG(false); });
 /* ============ ГЛАВНОЕ ДЕЙСТВИЕ ============ */
 function resolveAction() {
   if (state.mode !== 'play') return;
+  if (drone.active) { landDrone(); return; }
   if (player.car) { exitCar(); return; }
   if (state.ride) {
     if (!state.ride.wagon.looted) lootWagon(state.ride.wagon);
@@ -1708,6 +2163,9 @@ function resolveAction() {
   else if (kind === 'dig') startDig(mesh);
   else if (kind === 'prisonDoor') { toast('Из этой тюрьмы ещё никто не сбегал...'); beep(200, .2, 'square', .04); }
   else if (kind === 'trainRide') attachTrain(mesh, variant, wagon);
+  else if (kind === 'contract') takeContract();
+  else if (kind === 'dataZone') sellData();
+  else if (kind === 'scanNpc') scanNpc(focus.npc);
 }
 function takeLoot(mesh) {
   const ud = mesh.userData;
@@ -1743,7 +2201,7 @@ function policeCalled() {
 /* ============ ФИЗИКА ИГРОКА ============ */
 const phys = { vy: 0, onGround: true, air: false, fallFrom: 0 };
 function updatePlayer(dt) {
-  if (state.ride) return;
+  if (state.ride || drone.active) return;
   const feet = player.pos.y - 1.6;
   if (phys.air) {
     phys.fallFrom = Math.max(phys.fallFrom, feet);
@@ -1925,9 +2383,22 @@ function updateTrain(dt) {
   train.x += train.speed * dt;
   if (train.x > 200) {
     train.x = -330;
-    for (const w of train.wagons) w.looted = false;
+    train.speed = 7.5 + R() * 3;
+    rebuildTrainCargo();
+    toast('Новый состав пошёл — грузы обновились');
   }
   train.group.position.x = train.x;
+  if (!state.ride && !drone.active && Math.abs(player.pos.z - TRACK_Z) < 1.3 && Math.abs(player.pos.x - (train.x + 15)) < 2.5) {
+    health.hp -= 45;
+    health.leg = Math.max(health.leg, 25);
+    health.lastHurt = state.time;
+    phys.vy = 5; phys.air = true; phys.onGround = false;
+    player.pos.z = TRACK_Z + (player.pos.z > TRACK_Z ? 3.2 : -3.2);
+    flashScreen('ПОЕЗД!');
+    toast('Тебя сбил поезд!');
+    updateHUD();
+    if (health.hp <= 0) { die('Сбит поездом'); return; }
+  }
   if (state.ride) {
     const r = state.ride;
     const wx = train.x + r.wagon.lx;
@@ -1986,6 +2457,10 @@ function updateWorldState(dt) {
     state.alarmT -= dt;
     if (state.alarmT <= 0) { state.alarmT = 0; policeCalled(); }
   }
+  if (contract.active && state.time - contract.taken > 150) {
+    clearContract();
+    toast('Заказ истёк — клиент недоволен');
+  }
   if (state.time - state.lastCrime > 12 && state.heat > 0) {
     state.heat = Math.max(0, state.heat - dt * 2.5);
     if (state.heat <= 0) {
@@ -2020,6 +2495,7 @@ const TOOLS = [
   { id: 'pistol', name: 'Пистолет ПМ', desc: '12 патронов, перезарядка 1.6с', price: 1200 },
   { id: 'rifle', name: 'Автомат АК', desc: '30 патронов, перезарядка 2.4с', price: 3500 },
   { id: 'companion', name: 'Напарник Гоша', desc: 'Ходит за тобой, оглушает копов', price: 800 },
+  { id: 'drone', name: 'Квадрокоптер-шпион', desc: 'Разведка с воздуха: метки врагов сквозь стены, батарея 40с', price: 1200 },
 ];
 const SKILL_DEFS = [
   { id: 'speed', name: 'Бегун', desc: '+8% скорость за уровень' },
@@ -2046,12 +2522,13 @@ function renderShop() {
     row.className = 'row';
     let owned = '';
     if (t.id === 'pistol' && inv.pistol) owned = ' — есть';
+    if (t.id === 'drone' && inv.drone) owned = ' — есть';
     if (t.id === 'rifle' && inv.rifle) owned = ' — есть';
     row.innerHTML = '<div><div class="nm">' + t.name + owned + '</div><div class="ds">' + t.desc + '</div></div>';
     const btn = document.createElement('button');
     btn.className = 'buyBtn';
     btn.textContent = '$' + t.price;
-    btn.disabled = state.money < t.price || (t.id === 'pistol' && inv.pistol) || (t.id === 'rifle' && inv.rifle) || (t.id === 'companion' && (companion || inv.companion));
+    btn.disabled = state.money < t.price || (t.id === 'pistol' && inv.pistol) || (t.id === 'rifle' && inv.rifle) || (t.id === 'drone' && inv.drone) || (t.id === 'companion' && (companion || inv.companion));
     btn.onclick = () => {
       if (state.money < t.price) return;
       state.money -= t.price;
@@ -2271,9 +2748,79 @@ function renderChars() {
     const card = document.createElement('div');
     card.className = 'charCard' + (c.id === charSel ? ' sel' : '');
     card.innerHTML = '<div style="font-size:30px">' + c.emoji + '</div><div style="font-weight:900;font-size:13px;margin:4px 0">' + c.name + '</div><div style="font-size:10px;color:#94a3b8">' + c.desc + '</div>';
-    card.onclick = () => { charSel = c.id; renderChars(); beep(500, .08, 'sine', .05); };
+    card.onclick = () => { charSel = c.id; renderChars(); drawPortrait(); beep(500, .08, 'sine', .05); };
     row.appendChild(card);
   }
+}
+
+/* ============ РЕДАКТОР ПЕРСОНАЖА ============ */
+const SKINS = ['#d9a066', '#8a5a33', '#c98e5a', '#e8c39a', '#f0d0b0'];
+const KITS = {
+  lock:  { name:'🔓 Взломщик', items:{ lockpick:3 } },
+  crow:  { name:'🪓 Силач', items:{ crowbar:1, lockpick:1 } },
+  medic: { name:'🩺 Медик', items:{ medkit:2, spray:2 } },
+  spy:   { name:'🛸 Шпион', items:{ lockpick:1, drone:1 } },
+};
+const SKILL_INFO = { speed:['🏃 СКОРОСТЬ'], lock:['🔓 ВЗЛОМ'], quiet:['🤫 ТИХОСТЬ'], bag:['🎒 СУМКА'] };
+const editor = { skin: 0, kit: 'lock', pts: { speed:0, lock:0, quiet:0, bag:0 } };
+const SP_TOTAL = 3;
+function spUsed() { return editor.pts.speed + editor.pts.lock + editor.pts.quiet + editor.pts.bag; }
+function drawPortrait() {
+  const cv = $('portrait');
+  if (!cv) return;
+  const c = cv.getContext('2d');
+  const grd = c.createLinearGradient(0, 0, 0, 150);
+  grd.addColorStop(0, '#101a2e'); grd.addColorStop(1, '#05080e');
+  c.fillStyle = grd; c.fillRect(0, 0, 150, 150);
+  const jac = { thug:'#b45309', cracker:'#1d4ed8', ghost:'#6d28d9' }[charSel] || '#334155';
+  c.fillStyle = jac;
+  c.beginPath(); c.roundRect(38, 92, 74, 58, 10); c.fill();
+  c.fillStyle = SKINS[editor.skin];
+  c.beginPath(); c.arc(75, 62, 26, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#0f172a';
+  c.beginPath(); c.roundRect(48, 30, 54, 20, [10, 10, 0, 0]); c.fill();
+  c.fillStyle = '#0f172a';
+  c.beginPath(); c.arc(66, 64, 3, 0, Math.PI * 2); c.arc(84, 64, 3, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 2;
+  c.beginPath(); c.arc(75, 70, 9, .2, Math.PI - .2); c.stroke();
+  if (charSel === 'ghost') {
+    c.fillStyle = 'rgba(109,40,217,.45)';
+    c.beginPath(); c.arc(75, 62, 27, 0, Math.PI * 2); c.fill();
+  }
+}
+function renderEditor() {
+  const sk = $('skinRow');
+  sk.innerHTML = '';
+  SKINS.forEach((s, i) => {
+    const b = document.createElement('span');
+    b.className = 'skinSw' + (i === editor.skin ? ' sel' : '');
+    b.style.background = s;
+    b.onclick = () => { editor.skin = i; renderEditor(); beep(600, .06, 'sine', .04); };
+    sk.appendChild(b);
+  });
+  const kr = $('kitRow');
+  kr.innerHTML = '';
+  for (const k in KITS) {
+    const b = document.createElement('button');
+    b.className = 'kitBtn' + (k === editor.kit ? ' sel' : '');
+    b.textContent = KITS[k].name;
+    b.onclick = () => { editor.kit = k; renderEditor(); beep(700, .06, 'square', .04); };
+    kr.appendChild(b);
+  }
+  const sp = $('skillPts');
+  sp.innerHTML = '<span class="edLbl">НАВЫКИ</span>';
+  for (const k in SKILL_INFO) {
+    const lbl = document.createElement('span');
+    lbl.className = 'edLbl'; lbl.style.minWidth = 'auto'; lbl.textContent = SKILL_INFO[k][0];
+    const minus = document.createElement('button'); minus.className = 'spBtn'; minus.textContent = '−';
+    const val = document.createElement('span'); val.className = 'spVal'; val.textContent = editor.pts[k];
+    const plus = document.createElement('button'); plus.className = 'spBtn'; plus.textContent = '+';
+    minus.onclick = () => { if (editor.pts[k] > 0) { editor.pts[k]--; renderEditor(); beep(400, .05, 'sine', .04); } };
+    plus.onclick = () => { if (spUsed() < SP_TOTAL) { editor.pts[k]++; renderEditor(); beep(800, .05, 'sine', .04); } };
+    sp.append(lbl, minus, val, plus);
+  }
+  $('spLeft').textContent = 'Очков свободно: ' + (SP_TOTAL - spUsed()) + ' · навыки применятся при НОВОЙ игре';
+  drawPortrait();
 }
 function updateStartUI() {
   const sv = loadSave();
@@ -2295,11 +2842,18 @@ function applySave(sv) {
   if (sv.char) charSel = sv.char;
   if (typeof sv.hp === 'number') health.hp = Math.max(20, sv.hp);
   if (sv.won) state.won = true;
+  if (sv.editor) {
+    editor.skin = sv.editor.skin || 0;
+    editor.kit = sv.editor.kit || 'lock';
+    editor.pts = Object.assign({ speed:0, lock:0, quiet:0, bag:0 }, sv.editor.pts);
+    renderEditor();
+  }
 }
 function startGame() {
   audio();
   $('startScreen').style.display = 'none';
   state.mode = 'play';
+  vmSkinMat.color.set(SKINS[editor.skin]);
   player.pos.set(70, 1.6, 10);
   player.yaw = Math.PI * .8; player.pitch = 0;
   phys.vy = 0; phys.onGround = true; phys.air = false;
@@ -2358,6 +2912,7 @@ function animate() {
     updateDig(dt);
     updateCompanion(dt);
     updateWorldState(dt);
+    updateDrone(dt);
     updateFocus();
   } else if (state.mode === 'mg') {
     updateMG(dt);
@@ -2386,7 +2941,13 @@ renderChars();
 {
   const sv = loadSave();
   if (sv) applySave(sv);
+  else {
+    Object.assign(skills, editor.pts);
+    Object.assign(inv, KITS[editor.kit].items);
+  }
 }
+renderEditor();
+vmSkinMat.color.set(SKINS[editor.skin]);
 updateStartUI();
 updateHUD();
 scene.traverse(o => { const m = o.material; if (m && m.envMapIntensity !== undefined && m.envMapIntensity === 1) m.envMapIntensity = .3; });
