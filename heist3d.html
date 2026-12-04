@@ -164,6 +164,28 @@
   #startScreen .big { background:linear-gradient(135deg,#f97316,#dc2626); animation:btnGlow 2.4s ease-in-out infinite; transition:transform .15s; }
   #startScreen .big:hover { transform:translateY(-2px) scale(1.02); }
   @keyframes btnGlow { 0%,100% { box-shadow:0 0 14px rgba(249,115,22,.3); } 50% { box-shadow:0 0 36px rgba(249,115,22,.6); } }
+  /* v2.5.1 — мгновенный старт + полировка меню */
+  #startScreen::after { content:''; position:absolute; left:0; right:0; bottom:0; height:132px; pointer-events:none;
+    background:
+      repeating-linear-gradient(90deg, rgba(30,41,59,0) 0 34px, rgba(30,41,59,.9) 34px 58px, rgba(30,41,59,0) 58px 92px, rgba(30,41,59,.65) 92px 128px, rgba(30,41,59,0) 128px 150px, rgba(30,41,59,.95) 150px 186px, rgba(30,41,59,0) 186px 208px, rgba(30,41,59,.7) 208px 236px, rgba(30,41,59,0) 236px 260px),
+      repeating-linear-gradient(90deg, rgba(251,191,36,0) 0 46px, rgba(251,191,36,.14) 46px 48px, rgba(251,191,36,0) 48px 132px),
+      linear-gradient(180deg, transparent 0%, rgba(2,6,12,.92) 100%);
+    -webkit-mask-image:linear-gradient(180deg, transparent 0, #000 55%); mask-image:linear-gradient(180deg, transparent 0, #000 55%);
+  }
+  #startScreen .big { margin-top:22px; padding:17px 54px; border-radius:16px; font-size:20px; letter-spacing:3px; cursor:pointer;
+    background:linear-gradient(135deg,#fb923c 0%,#f97316 42%,#dc2626 100%);
+    box-shadow:0 8px 30px rgba(249,115,22,.5), inset 0 1px 0 rgba(255,255,255,.35); }
+  #startScreen .big.waiting { filter:saturate(.35) brightness(.75); animation:none; }
+  #bootHint { margin-top:9px; font-size:11px; font-weight:800; letter-spacing:1.5px; color:#94a3b8; min-height:15px; }
+  #bootHint.ready { color:#4ade80; }
+  #editorPanel { background:rgba(13,19,32,.6); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border-color:#334155; box-shadow:0 10px 40px rgba(0,0,0,.45); }
+  .menuBadges span { backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); box-shadow:0 2px 12px rgba(0,0,0,.35); }
+  .charCard { backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); transition:transform .15s, border-color .15s; }
+  .charCard:hover { transform:translateY(-3px); }
+  .charCard.sel { box-shadow:0 0 20px rgba(249,115,22,.35); }
+  #startScreen p { max-width:560px; color:#b6c2d6; }
+  #btnReset:hover { border-color:#ef4444; }
+  #btnAdminOpen:hover { border-color:#f97316; color:#fdba74; }
 </style>
 </head>
 <body>
@@ -215,7 +237,7 @@
 
 <div class="overlay" id="startScreen">
   <h1>HEIST <em>4D</em></h1>
-  <div class="menuBadges"><span>🏙 ЗАГОТОВЛЕННЫЙ ГОРОД</span><span>🎰 ХРАНИЛИЩЕ КАЗИНО</span><span>📱 APK OFFLINE</span><span>💼 330+ ПРЕДМЕТОВ</span></div>
+  <div class="menuBadges"><span>🏙 ЗАГОТОВЛЕННЫЙ ГОРОД</span><span>🎰 ХРАНИЛИЩЕ КАЗИНО</span><span>📱 APK OFFLINE</span><span>💼 385 ПРЕДМЕТОВ</span></div>
   <p>Выбери персонажа и грабь ночной город: богатые особняки с охраной, бедные кварталы, магазины техники, ювелирки, супермаркет, автосалон, банк, оружейный, бургерная, игрушечный и кондитерская, порт с контейнерами и чёрный рынок. Город заготовлен целиком — одинаковая карта каждую ночь, за периметр не выйти. Мебель тоже можно выносить. Попался — тюрьма или залог. Прогресс сохраняется.</p>
   <div id="charRow"></div>
   <div id="editorPanel">
@@ -228,9 +250,10 @@
       <div class="edNote" id="spLeft"></div>
     </div>
   </div>
-  <div id="verBadge">HEIST4D · v2.5 · MENU FIRST + CITY RING</div>
+  <div id="verBadge">HEIST4D · v2.5.1 · ЗАШЁЛ И СРАЗУ ИГРАЕШЬ</div>
   <div id="saveInfo"></div>
-  <button class="big" id="btnStart" disabled>НАЧАТЬ ИГРУ</button>
+  <button class="big" id="btnStart">НАЧАТЬ ИГРУ</button>
+  <div id="bootHint">⚙ город готовится в фоне…</div>
   <button id="btnReset">Сбросить прогресс</button>
   <button id="btnAdminOpen">⚙ Админ-панель</button>
 </div>
@@ -3696,7 +3719,15 @@ function applySave(sv) {
     renderEditor();
   }
 }
+let worldReady = false, pendingStart = false;
 function startGame() {
+  if (!worldReady) {
+    pendingStart = true;
+    const b0 = $('btnStart');
+    b0.textContent = 'ГОТОВИМ ГОРОД…';
+    b0.classList.add('waiting');
+    return;
+  }
   audio();
   $('startScreen').style.display = 'none';
   state.mode = 'play';
@@ -3802,7 +3833,11 @@ updateHUD();
 scene.traverse(o => { const m = o.material; if (m && m.envMapIntensity !== undefined && m.envMapIntensity === 1) m.envMapIntensity = .3; });
 $('loading').style.display = 'none';
 $('btnStart').disabled = false;
+worldReady = true;
+const bh = $('bootHint');
+if (bh) { bh.textContent = '✅ ГОРОД ГОТОВ'; bh.classList.add('ready'); }
 animate();
+if (pendingStart) { pendingStart = false; startGame(); }
 }
 setTimeout(bootWorld, 80);
 </script>

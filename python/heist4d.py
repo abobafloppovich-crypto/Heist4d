@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-HEIST4D — Python Edition (v2.5)
+HEIST4D — Python Edition (v2.5.1)
 Порт игры на pygame: ночной город, кражи, полиция, тюрьма,
 чёрный рынок и система ИИ-новостей NEWS 4D (ТВ + телефон).
 
@@ -210,7 +210,7 @@ class Car:
 class Game:
     def __init__(self):
         pygame.init()
-        pygame.display.set_caption("HEIST4D — Python Edition v2.5")
+        pygame.display.set_caption("HEIST4D — Python Edition v2.5.1")
         self.screen = pygame.display.set_mode((W, H))
         self.clock = pygame.time.Clock()
         self.font = pygame.font.SysFont("arial", 15, bold=True)
@@ -742,7 +742,7 @@ if __name__ == "__main__":
         assert "хранилищ" in g.news[0].lower()
         for kind in ("бургерная", "оружейный", "игрушки", "сладости", "сотовый", "кофейня", "кроссовки", "музмаг", "пк-мастерская"):
             assert SHOP_KINDS[kind] and all(i in LOOT_DB for i in SHOP_KINDS[kind])
-        print("SELFTEST OK — v2.5: меню-первое, пк-мастерская, текстуры, 8 новых магазинов, внешнее кольцо города")
+        print("SELFTEST OK — v2.5.1: мгновенный старт, редизайн меню, пк-мастерская, 8 магазинов, кольцо города")
         pygame.quit()
         sys.exit(0)
     Game().run()

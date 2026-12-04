@@ -1,6 +1,6 @@
 # 📱 HEIST4D — Android APK
 
-Готовый APK лежит в [releases/v2.5/heist4d.apk](../releases/v2.5/heist4d.apk) (~1.5 МБ, версия 2.5 / versionCode 3).
+Готовый APK лежит в [releases/v2.5.1/heist4d.apk](../releases/v2.5.1/heist4d.apk) (~1.5 МБ, версия 2.5.1 / versionCode 4).
 
 ## Что внутри
 

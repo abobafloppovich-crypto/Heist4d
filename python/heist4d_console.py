@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-HEIST4D — Console Edition (v2.5)
+HEIST4D — Console Edition (v2.5.1)
 Текстовая версия игры на чистом Python (stdlib, без зависимостей):
 ночной город, кражи, казино, трафик, магазин инструментов, полиция,
 тюрьма, побег туннелем, чёрный рынок и новости NEWS 4D.
@@ -424,7 +424,7 @@ class Game:
 
     def run(self):
         print("=" * 62)
-        print("  HEIST4D — Console Edition v2.5 · Меню первое, город ждёт.")
+        print("  HEIST4D — Console Edition v2.5.1 · Меню первое, город ждёт.")
         print("=" * 62)
         self.help()
         self.status()
@@ -523,7 +523,7 @@ def selftest():
     assert casino.vaulted and "Чемодан денег" in g.bag
     for kind in ("бургерная", "оружейный", "игрушки", "сладости", "сотовый", "кофейня", "кроссовки", "музмаг", "пк-мастерская"):
         assert SHOP_KINDS[kind] and all(i in LOOT_DB for i in SHOP_KINDS[kind])
-    print("SELFTEST OK — v2.5: меню-первое, пк-мастерская, текстуры, 8 новых магазинов, внешнее кольцо города")
+    print("SELFTEST OK — v2.5.1: мгновенный старт, редизайн меню, пк-мастерская, 8 магазинов, кольцо города")
     return True
 
 
