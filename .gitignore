@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 heist4d_save.json
+heist4d_console_save.json
+build/
+.tmp/

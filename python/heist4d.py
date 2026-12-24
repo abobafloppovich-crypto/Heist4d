@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-HEIST4D — Python Edition (v2.5.1)
+HEIST4D — Python Edition (v2.6 «Город отвечает»)
 Порт игры на pygame: ночной город, кражи, полиция, тюрьма,
 чёрный рынок и система ИИ-новостей NEWS 4D (ТВ + телефон).
 
@@ -14,6 +14,8 @@ HEIST4D — Python Edition (v2.5.1)
     E — действие (взлом, кража, продажа, покупка)
     Q — телефон (лента новостей NEWS 4D)
     F — выстрел (нужен пистолет)
+    M — метро (быстрое перемещение между станциями)
+    K — игровой автомат (стоя рядом с казино)
     ESC — выход
 
 Смерть/арест не конец: залог, отсидка или ПОБЕГ ТУННЕЛЬ!
@@ -63,10 +65,19 @@ COFFEE_C = (224, 164, 88)
 SNEAK_C = (251, 113, 133)
 MUSIC_C = (129, 140, 248)
 PC_C = (94, 234, 212)
+MINT_C = (253, 224, 71)
+WATCH_C = (96, 165, 250)
+FISH_C = (34, 211, 238)
+GALLERY_C = (240, 171, 252)
+MINE_C = (74, 222, 128)
+HOSP_C = (134, 239, 172)
+PIZZA_C = (251, 113, 133)
+METRO_C = (30, 64, 175)
 CAR_C = [(156, 163, 175), (30, 58, 95), (127, 29, 29), (30, 64, 50), (202, 138, 4)]
 
 LOOT_DB = {
     "Кошелёк": 60, "Телефон": 220, "Ноутбук": 900, "Телевизор": 500,
+    "Еда (партия)": 180, "Колёса (четвёрка)": 900, "Сумка-холодильник": 260,
     "Игровая приставка": 700, "Видеокарта": 1400, "Процессор": 1100,
     "Оперативка": 650, "Ювелирное кольцо": 1200, "Золотая цепь": 950,
     "Шуба": 800, "Ружьё": 1300, "Сейф (малый)": 2000,
@@ -117,6 +128,29 @@ LOOT_DB = {
     "Ryzen Threadripper 7980X": 8500, "Core i9-14900KS": 4200, "AMD EPYC 9754": 11000, "Mac Studio M2 Ultra": 9000,
     "Оперативка DDR5 64GB": 2600, "Материнка X670E": 2400, "Материнка TRX50": 3800, "SSD 4TB NVMe": 1400,
     "СЖО (водянка)": 1200, "Блок питания 1600W": 900, "Монитор 8K": 4800, "Серверная стойка": 7000,
+    # v2.6 — монетный двор
+    "Пачка новых купюр": 1500, "Гурт монет": 900, "Пробный слиток": 2600, "Штемпель монет": 1800,
+    "Печатная форма": 1200, "Золотой дукат": 3200, "Сейф-кассета": 1600, "Мешок с медью": 700,
+    # v2.6 — часовой бутик
+    "Часы Patek": 4600, "Турбийон": 5800, "Часы с бриллиантами": 3900, "Коллекция циферблатов": 1900,
+    "Карманные часы рококо": 1500, "Часовой механизм": 1100, "Витрина часов (съёмная)": 2400,
+    # v2.6 — рыбный ряд
+    "Икорка (банка)": 1700, "Белужина": 2200, "Осётрина (туша)": 1300, "Крабы (ящик)": 800,
+    "Устрицы (лоток)": 900, "Роллы (сет)": 450, "Саке (бутыль)": 1200, "Коптильня (промышленная)": 1500,
+    # v2.6 — арт-галерея
+    "Полотно модернизма": 5400, "Инсталляция": 2600, "Надпись уличного автора": 7200, "Бронзовый торсо": 3300,
+    "Ваза династии Мин": 4600, "Скетч гения": 1800, "Постер ретро (подпись)": 1000, "Пьедестал (бронза)": 1400,
+    # v2.6 — майнинг-ферма
+    "ASIC-майнер S19": 3600, "ASIC-майнер S21": 5200, "Ферма 6 GPU": 7600, "GPU-пул (стойка)": 6400,
+    "Холодный кошелёк": 2900, "Флешка с приватниками": 4200, "Риг-каркас": 900, "Блок хешрейта (сувенир)": 1600,
+    # v2.6 — больница
+    "Дефибриллятор": 2000, "Монитор сердца": 1500, "Аппарат ИВЛ (портативный)": 3400, "УЗ-сканер": 2200,
+    "Ящик вакцин": 1400, "Архив медкарт": 900, "Хирургический набор": 1800, "Инфузомат": 1700, "Каталка": 600,
+    # v2.6 — пиццерия и разное
+    "Печь для пиццы": 1300, "Пицца (термосумка)": 350, "Касса пиццерии": 1100, "Мука (мешок)": 200,
+    "Сыр моцарелла (блок)": 400, "Кошелёк туриста": 300, "Портфель с акциями": 2700, "Антикварный компас": 1300,
+    "Шахматные часы": 800, "Тубус с чертежами": 1500, "Палета косметики": 1600, "Драгмет (сейф-ящик)": 3100,
+    "Касса клуба": 1400, "Топливо (канистры)": 500,
 }
 SHOP_KINDS = {
     "супермаркет": ["Еда (партия)", "Кошелёк", "Телефон"],
@@ -142,7 +176,16 @@ SHOP_KINDS = {
     "сотовый": ["Смартфон Pro (витрина)", "Склад телефонов (паллета)", "Умные часы (витрина)", "Планшет (новый)", "Наушники TWS (палка)", "Флешки (коробка)", "GPS-ретранслятор", "Стойка зарядных станций"],
     "кофейня": ["Кофе в зёрнах (мешок)", "Капсулы (кейс)", "Эспрессо-машина", "Мельница промышленная", "Чай улун (шкатулка)", "Сиропы (набор)", "Кассовый лоток", "Керамика ручной работы"],
     "кроссовки": ["Кроссовки лимитка", "Сникер-коробка (скуп)", "Баскетбольные (витрина)", "Кроссовки ретро", "Футболка лимитка", "Худи стрит", "Кепка (серия)", "Беговые термо"],
-    "музмаг": ["Электрогитара (новая)", "Бас-гитара", "Синтезатор", "Драм-машина", "Микрофон студийный", "Винил (стойка)", "Наушники мониторные", "Усилитель ламповый", "DJ-пульт"],    "пк-мастерская": ["Видеокарта RTX 5090", "NVIDIA A100", "NVIDIA H100", "Ryzen Threadripper 7980X", "Core i9-14900KS", "AMD EPYC 9754", "Mac Studio M2 Ultra", "Видеокарта RTX 4090", "Оперативка DDR5 64GB", "Материнка TRX50", "Монитор 8K", "Серверная стойка"],
+    "музмаг": ["Электрогитара (новая)", "Бас-гитара", "Синтезатор", "Драм-машина", "Микрофон студийный", "Винил (стойка)", "Наушники мониторные", "Усилитель ламповый", "DJ-пульт"],
+    "монетный двор": ["Пачка новых купюр", "Гурт монет", "Пробный слиток", "Штемпель монет", "Печатная форма", "Золотой дукат", "Сейф-кассета"],
+    "часовой бутик": ["Часы Patek", "Турбийон", "Часы с бриллиантами", "Коллекция циферблатов", "Карманные часы рококо", "Часовой механизм"],
+    "рыбный ряд": ["Икорка (банка)", "Белужина", "Осётрина (туша)", "Крабы (ящик)", "Устрицы (лоток)", "Роллы (сет)", "Саке (бутыль)"],
+    "галерея": ["Полотно модернизма", "Инсталляция", "Надпись уличного автора", "Бронзовый торсо", "Ваза династии Мин", "Скетч гения"],
+    "майнинг-ферма": ["ASIC-майнер S19", "ASIC-майнер S21", "Ферма 6 GPU", "GPU-пул (стойка)", "Холодный кошелёк", "Флешка с приватниками"],
+    "больница": ["Дефибриллятор", "Монитор сердца", "Аппарат ИВЛ (портативный)", "УЗ-сканер", "Ящик вакцин", "Архив медкарт", "Хирургический набор"],
+    "пиццерия": ["Печь для пиццы", "Пицца (термосумка)", "Касса пиццерии", "Мука (мешок)", "Сыр моцарелла (блок)"],
+    "метро": [],
+    "пк-мастерская": ["Видеокарта RTX 5090", "NVIDIA A100", "NVIDIA H100", "Ryzen Threadripper 7980X", "Core i9-14900KS", "AMD EPYC 9754", "Mac Studio M2 Ultra", "Видеокарта RTX 4090", "Оперативка DDR5 64GB", "Материнка TRX50", "Монитор 8K", "Серверная стойка"],
 }
 TOOLS = [
     {"id": "lockpick", "name": "Отмычка", "price": 150},
@@ -150,6 +193,8 @@ TOOLS = [
     {"id": "medkit", "name": "Аптечка", "price": 300},
     {"id": "shovel", "name": "Лопата (туннель)", "price": 250},
     {"id": "pistol", "name": "Пистолет", "price": 1200},
+    {"id": "bomb", "name": "Бомба (взрывной ящик)", "price": 600},
+    {"id": "keycard", "name": "Ключ-карта", "price": 900},
 ]
 
 rng = random.Random()
@@ -164,8 +209,8 @@ class Building:
         self.rect = pygame.Rect(x, y, w, h)
         self.kind = kind
         self.color = color
-        self.locked = kind != "рынок"
-        self.lock = rng.randint(1, 3) if kind in ("банк", "ювелир", "казино", "арт", "оружейный") else (1 if rng.random() < .7 else 0)
+        self.locked = kind not in ("рынок", "метро")
+        self.lock = rng.randint(1, 3) if kind in ("банк", "ювелир", "казино", "арт", "оружейный", "монетный двор", "галерея", "майнинг-ферма", "часовой бутик") else (1 if rng.random() < .7 else 0)
         self.looted = False
         self.vaulted = False
         self.news = kind == "tv"
@@ -210,7 +255,7 @@ class Car:
 class Game:
     def __init__(self):
         pygame.init()
-        pygame.display.set_caption("HEIST4D — Python Edition v2.5.1")
+        pygame.display.set_caption("HEIST4D — Python Edition v2.6 «Город отвечает»")
         self.screen = pygame.display.set_mode((W, H))
         self.clock = pygame.time.Clock()
         self.font = pygame.font.SysFont("arial", 15, bold=True)
@@ -253,14 +298,22 @@ class Game:
                 near_road_x = min(abs(bx - r) for r in roads) < 60
                 near_road_z = min(abs(bz - r) for r in roads) < 60
                 if not (near_road_x and near_road_z) and rng.random() < .8:
-                    kind = rng.choice(["дом", "дом", "дом", "богатый дом", "супермаркет", "техника", "ювелир", "банк", "казино", "инструменты", "ломбард", "арт", "отель", "бургерная", "оружейный", "игрушки", "сладости", "сотовый", "кофейня", "кроссовки", "музмаг", "пк-мастерская"])
-                    color = CASINO_C if kind == "казино" else TOOLSHOP_C if kind == "инструменты" else BURGER_C if kind == "бургерная" else GUNSHOP_C if kind == "оружейный" else TOYS_C if kind == "игрушки" else SWEET_C if kind == "сладости" else PAWN_C if kind == "ломбард" else ART_C if kind == "арт" else HOTEL_C if kind == "отель" else RICH if kind == "богатый дом" else PHONES_C if kind == "сотовый" else COFFEE_C if kind == "кофейня" else SNEAK_C if kind == "кроссовки" else MUSIC_C if kind == "музмаг" else PC_C if kind == "пк-мастерская" else SHOP_C if kind in SHOP_KINDS else palette[rng.randrange(len(palette))]
+                    kind = rng.choice(["дом", "дом", "дом", "богатый дом", "супермаркет", "техника", "ювелир", "банк", "казино", "инструменты", "ломбард", "арт", "отель", "бургерная", "оружейный", "игрушки", "сладости", "сотовый", "кофейня", "кроссовки", "музмаг", "пк-мастерская", "монетный двор", "часовой бутик", "рыбный ряд", "галерея", "майнинг-ферма", "больница", "пиццерия"])
+                    color = CASINO_C if kind == "казино" else TOOLSHOP_C if kind == "инструменты" else BURGER_C if kind == "бургерная" else GUNSHOP_C if kind == "оружейный" else TOYS_C if kind == "игрушки" else SWEET_C if kind == "сладости" else PAWN_C if kind == "ломбард" else ART_C if kind == "арт" else HOTEL_C if kind == "отель" else RICH if kind == "богатый дом" else PHONES_C if kind == "сотовый" else COFFEE_C if kind == "кофейня" else SNEAK_C if kind == "кроссовки" else MUSIC_C if kind == "музмаг" else PC_C if kind == "пк-мастерская" else MINT_C if kind == "монетный двор" else WATCH_C if kind == "часовой бутик" else FISH_C if kind == "рыбный ряд" else GALLERY_C if kind == "галерея" else MINE_C if kind == "майнинг-ферма" else HOSP_C if kind == "больница" else PIZZA_C if kind == "пиццерия" else SHOP_C if kind in SHOP_KINDS else palette[rng.randrange(len(palette))]
                     self.buildings.append(Building(bx, bz, rng.randint(130, 190), rng.randint(110, 160), kind, color))
                 bz += rng.randint(260, 380)
             bx += rng.randint(280, 400)
         self.buildings.append(Building(WORLD // 2 - 90, WORLD // 2 - 60, 180, 120, "рынок", (74, 44, 44)))
         self.buildings.append(Building(WORLD // 2 + 160, WORLD // 2 - 60, 120, 90, "tv", (34, 38, 44)))
         self.buildings.append(Building(WORLD // 2 - 340, WORLD // 2 - 60, 120, 90, "инструменты", TOOLSHOP_C))
+        # v2.6 — три станции метро: быстрый перемещение по городу
+        for i, (mx, my) in enumerate(((360, 1180), (1240, 340), (1880, 1620))):
+            self.buildings.append(Building(mx, my, 110, 80, "метро", METRO_C))
+        self.cps = []          # блокпосты
+        self.cp_timer = 6
+        self.slot = None       # игровой автомат
+        self.metro_rides = 0
+        self.slot_spins = 0
 
     # ---------- новости ----------
     def push_news(self, text, hot=False):
@@ -283,6 +336,16 @@ class Game:
         pool.append("Прогноз: ночью снова дождь. По крышам не гулять")
         pool.append("Чёрный рынок: спрос на электронику и люкс держится")
         pool.append("Дорожная хроника: инкассаторские рейсы под усиленной охраной")
+        pool.append("Монетный двор усилил охрану: слухи о новой партии золотых дукатов")
+        pool.append("Часовой бутик жалуется: «исчез турбийон, который ещё не привезли»")
+        pool.append("Майнинг-ферма торгует хешрейтом дешевле — соседи жалуются на счёт за свет")
+        pool.append("Больница «ЗЕЛЁНЫЙ КЛИН» ввела ночные наличные тарифы: очередей нет")
+        if self.metro_rides:
+            pool.append("Метро: пассажиры жалуются на аномальный поток подозрительных пассажиров")
+        if self.slot_spins:
+            pool.append(f"Казино: один игрок крутанул автоматов {self.slot_spins} раз — кассиры нервничают")
+        if self.cps:
+            pool.append("ГИБДД и патрули держат блокпосты на выездах из квартала")
         self.push_news(rng.choice(pool))
 
     # ---------- сохранение ----------
@@ -316,9 +379,24 @@ class Game:
             self.msg = "Здесь уже всё вынесли."
             return
         if b.locked and b.lock > 0:
-            self.mg = {"b": b, "pos": 0, "dir": 1, "need": b.lock, "speed": 4 + b.lock, "done": 0}
-            self.msg = "Взлом: жми E в зелёной зоне!"
-            return
+            # v2.6: ключ-карта снимает замок без миниигры, бомба — вскрывает взломом
+            if self.inv.get("keycard", 0) > 0:
+                self.inv["keycard"] -= 1
+                b.lock = 0
+                self.heat = min(100, self.heat + 4)
+                self.msg = "Ключ-карта сработала. Ты вошёл как сотрудник."
+            elif self.inv.get("bomb", 0) > 0:
+                self.inv["bomb"] -= 1
+                b.lock = 0
+                self.heat = min(100, self.heat + 26)
+                self.push_news("Грохот в торговом ряду: взрывная дверь, свидетели в шоке", True)
+                self.msg = "Бум! Дверь сорвало с петель. Розыск взлетел."
+                if rng.random() < .6:
+                    self.spawn_cops()
+            else:
+                self.mg = {"b": b, "pos": 0, "dir": 1, "need": b.lock, "speed": 4 + b.lock, "done": 0}
+                self.msg = "Взлом: жми E в зелёной зоне!"
+                return
         self.do_loot(b)
 
     def do_loot(self, b):
@@ -329,10 +407,10 @@ class Game:
         for _ in range(n):
             item = rng.choice(pool)
             self.bag.append(item)
-        self.heat = min(100, self.heat + (25 if b.kind in ("банк", "ювелир", "казино", "арт") else 12))
+        big = b.kind in ("банк", "ювелир", "казино", "арт", "монетный двор", "галерея", "майнинг-ферма", "часовой бутик")
+        self.heat = min(100, self.heat + (25 if big else 12))
         got = sum(LOOT_DB.get(i, 200) for i in self.bag)
-        self.push_news(f"Кража в городе: {b.kind.upper()} обчистили! Пропало товаров на ${got}",
-                       b.kind in ("банк", "ювелир", "казино", "арт"))
+        self.push_news(f"Кража в городе: {b.kind.upper()} обчистили! Пропало товаров на ${got}", big)
         if self.heat >= 50:
             self.spawn_cops()
 
@@ -437,6 +515,22 @@ class Game:
                 self.action()
             if e.key == pygame.K_f:
                 self.fire()
+            if e.key == pygame.K_k:
+                self.open_slot()
+            if e.key == pygame.K_m:
+                self.metro_ride()
+        elif self.mode == "slot":
+            if e.key == pygame.K_e:
+                self.slot = None
+                self.mode = "play"
+            elif e.key == pygame.K_k:
+                self.slot_spin()
+            elif e.key == pygame.K_1:
+                self.slot["bet"] = 50
+            elif e.key == pygame.K_2:
+                self.slot["bet"] = 100
+            elif e.key == pygame.K_3:
+                self.slot["bet"] = 250
             if e.key == pygame.K_q:
                 self.msg = "ТЕЛЕФОН | " + " // ".join(self.news[:3])
         elif self.mode == "jail":
@@ -466,6 +560,10 @@ class Game:
                     self.tool_shop()
                 elif b.kind == "tv":
                     self.msg = "NEWS 4D | " + (self.tv or "Эфир пуст")
+                elif b.kind == "метро":
+                    self.metro_ride(b)
+                elif b.kind == "больница" and b.looted:
+                    self.hospital_heal()
                 else:
                     self.rob_building(b)
                 return
@@ -473,6 +571,103 @@ class Game:
             if t["id"] == "lockpick":
                 continue
         self.msg = "Рядом ничего нет. Подойди к зданию."
+
+    SLOT_ICONS = ["Лимон", "Алмаз", "Подкова", "Ключ", "Клевер", "Звезда"]
+    SLOT_PAY = {"Лимон": 6, "Алмаз": 14, "Подкова": 9, "Ключ": 5, "Клевер": 11, "Звезда": 8}
+
+    def open_slot(self):
+        near = [b for b in self.buildings if b.kind == "казино"
+                and math.hypot(b.rect.centerx - self.px, b.rect.centery - self.py) < 190]
+        if not near:
+            self.msg = "Автоматы стоят только в казино. Нажми K у вывески «казино»."
+            return
+        if self.money < 50:
+            self.msg = "Нужно минимум $50, чтобы крутить автомат."
+            return
+        self.slot = {"bet": 100, "reels": ["Лимон", "Лимон", "Лимон"],
+                     "msg": "Ставка $100. Клавиши 1/2/3 — ставка, K — крутить, E — уйти."}
+        self.mode = "slot"
+
+    def slot_spin(self):
+        if not self.slot:
+            return
+        bet = self.slot["bet"]
+        if self.money < bet:
+            self.slot["msg"] = "Не хватает на ставку — уменьши её (1/2/3)."
+            return
+        self.money -= bet
+        self.slot_spins += 1
+        reels = [rng.choice(self.SLOT_ICONS) for _ in range(3)]
+        a, b, c = reels
+        if a == b == c:
+            win = int(bet * self.SLOT_PAY.get(a, 6))
+        elif a == b or b == c or a == c:
+            win = int(bet * 1.4)
+        else:
+            win = 0
+        self.slot["reels"] = reels
+        if win:
+            self.money += win
+            self.slot["msg"] = f"ВЫИГРЫШ ${win}" + (" — ДЖЕКПОТ!" if a == b == c else " (пара)")
+            if a == b == c:
+                self.rep = min(100, self.rep + 3)
+                self.push_news(f"Автомат в казино выплатил джекпот ${win} — владелец нервничает", True)
+                if rng.random() < .5:
+                    self.heat = min(100, self.heat + 20)
+                    self.spawn_cops()
+        else:
+            self.slot["msg"] = "Мимо. Фишки остались в автомате."
+            if rng.random() < .15:
+                self.heat = min(100, self.heat + 12)
+
+    def metro_ride(self, b=None):
+        stations = [x for x in self.buildings if x.kind == "метро"]
+        if len(stations) < 2:
+            self.msg = "Метро ещё не открыто."
+            return
+        if self.heat >= 60:
+            self.msg = "Станции закрыты по розыску (две звезды и выше)."
+            return
+        if self.money < 60:
+            self.msg = "Билет стоит $60 — не хватает наличных."
+            return
+        self.money -= 60
+        others = [x for x in stations if x is not b] or stations
+        dst = rng.choice(others)
+        self.px, self.py = dst.rect.centerx, dst.rect.centery + dst.rect.height // 2 + 34
+        self.metro_rides += 1
+        self.push_news("Метро: камера узнала лицо, но вагон уже ушёл")
+        self.msg = "Ты на другой станции метро."
+
+    def hospital_heal(self):
+        if self.money < 250:
+            self.msg = "Процедура в медтерминале стоит $250."
+            return
+        if self.heat <= 0:
+            self.msg = "Ты чист — отмывать нечего."
+            return
+        self.money -= 250
+        self.heat = max(0, self.heat - 45)
+        self.msg = "Медтерминал «ЗЕЛЁНЫЙ КЛИН»: справки подделаны, розыск спал."
+        self.push_news("Ночной пациент оплатил процедуру наличными — регистратор молчит")
+
+    def spawn_checkpoint(self):
+        road = rng.choice([300, 900, 1500])
+        axis = rng.choice(["h", "v"])
+        pos = rng.uniform(240, WORLD - 240)
+        self.cps.append({"x": pos if axis == "h" else road, "y": road if axis == "h" else pos})
+        self.push_news("На дороге — ночной блокпост: патруль проверяет сумки", True)
+
+    def hit_checkpoint(self, cp):
+        self.cps.remove(cp)
+        if self.money >= 300:
+            self.money -= 300
+            self.heat = max(0, self.heat - 25)
+            self.msg = "Откупился за $300 — отпустили, розыск немного спал."
+            self.push_news("На блокпосте оштрафовали подозрительного пешехода")
+        else:
+            self.msg = "На блокпосте наличных не нашлось — задержание!"
+            self.busted()
 
     def tool_shop(self):
         for t in TOOLS:
@@ -538,6 +733,17 @@ class Game:
                     self.msg = "Замок сломан, сигнализация! Ты в розыске."
             pygame.event.clear(pygame.KEYDOWN)
 
+    def update_city_timers(self, dt):
+        self.cp_timer -= dt
+        if self.cp_timer <= 0:
+            self.cp_timer = rng.uniform(10, 18)
+            if self.heat >= 60 and len(self.cps) < 2:
+                self.spawn_checkpoint()
+        for cp in list(self.cps):
+            if math.hypot(cp["x"] - self.px, cp["y"] - self.py) < 46:
+                self.hit_checkpoint(cp)
+                break
+
     def update_play(self, dt):
         keys = pygame.key.get_pressed()
         sp = 240 * dt
@@ -564,6 +770,7 @@ class Game:
             c.update(self.px, self.py)
             if math.hypot(c.x - self.px, c.y - self.py) < 22:
                 self.busted()
+        self.update_city_timers(dt)
 
     # ---------- отрисовка ----------
     def draw(self):
@@ -608,6 +815,13 @@ class Game:
         self.draw_hud()
         if self.mode == "jail":
             self.draw_jail()
+        for cp in self.cps:
+            r = pygame.Rect(int(cp["x"] - cam_x) - 26, int(cp["y"] - cam_y) - 14, 52, 28)
+            pygame.draw.rect(s, (217, 119, 6), r, border_radius=3)
+            pygame.draw.rect(s, (255, 236, 150), r.inflate(-12, -20))
+            pygame.draw.circle(s, (59, 130, 246), (r.centerx + 30, r.centery), 7)
+        if self.mode == "slot":
+            self.draw_slot()
         if self.mode == "mg":
             self.draw_mg()
         if self.mode == "win":
@@ -641,6 +855,25 @@ class Game:
         s.blit(t, (W - int(self.marquee * 2) % (t.get_width() + W), H - 27))
         s.set_clip(clip)
         s.blit(self.small.render("Q — телефон · E — действие · F — огонь", True, (100, 116, 139)), (W - 280, H - 50))
+
+    def draw_slot(self):
+        s = self.screen
+        box = pygame.Rect(W // 2 - 220, H // 2 - 130, 440, 260)
+        pygame.draw.rect(s, UI_BG, box, border_radius=14)
+        pygame.draw.rect(s, GOLD, box, 3, border_radius=14)
+        head = self.big.render("ИГРАЛЬНЫЙ АВТОМАТ", True, GOLD)
+        s.blit(head, (box.centerx - head.get_width() // 2, box.top + 16))
+        if self.slot:
+            for i, icon in enumerate(self.slot["reels"]):
+                r = pygame.Rect(box.left + 30 + i * 132, box.top + 64, 118, 96)
+                pygame.draw.rect(s, (18, 28, 48), r, border_radius=10)
+                pygame.draw.rect(s, (60, 76, 110), r, 2, border_radius=10)
+                t = self.small.render(icon[:6], True, UI_FG)
+                s.blit(t, (r.centerx - t.get_width() // 2, r.centery - t.get_height() // 2))
+            m = self.small.render(self.slot["msg"], True, UI_FG)
+            s.blit(m, (box.centerx - m.get_width() // 2, box.top + 176))
+            b = self.small.render(f"ставка ${self.slot['bet']} · наличные ${int(self.money)} · 1/2/3 — ставка · K — крутить · E — уйти", True, (148, 163, 184))
+            s.blit(b, (box.centerx - b.get_width() // 2, box.bottom - 26))
 
     def draw_jail(self):
         s = self.screen
@@ -681,8 +914,10 @@ class Game:
         pygame.draw.rect(s, UI_BG, box, border_radius=14)
         pygame.draw.rect(s, GOLD, box, 2, border_radius=14)
         s.blit(self.big.render("🏆 ЛЕГЕНДА ГОРОДА", True, GOLD), (box.centerx - 170, box.y + 20))
-        s.blit(self.font.render(f"Собрано: ${self.money}. Город у твоих ног.", True, UI_FG),
-               (box.centerx - 160, box.y + 80))
+        s.blit(self.font.render(f"Собрано: ${self.money}. Репутация: {self.rep}/100. Город у твоих ног.", True, UI_FG),
+               (box.centerx - 220, box.y + 76))
+        s.blit(self.small.render(f"автостеалсов вынесено: {len([b for b in self.buildings if b.looted])} · метро: {self.metro_rides} · спинов: {self.slot_spins} · станций: {len(self.cps)}", True, (148, 163, 184)),
+               (box.centerx - 220, box.y + 104))
         s.blit(self.font.render("[E] продолжить налёты   [ESC] выход", True, GREEN),
                (box.centerx - 160, box.y + 130))
 
@@ -716,6 +951,54 @@ if __name__ == "__main__":
         g.do_loot(cb)
         assert g.bag and all(i in SHOP_KINDS["казино"] for i in g.bag)
         assert len(g.cars) >= 10
+        # v2.6 — новые лавки, метро, автоматы, блокпосты
+        assert len([b for b in g.buildings if b.kind == "метро"]) == 3
+        for kind in ("монетный двор", "часовой бутик", "рыбный ряд", "галерея", "майнинг-ферма", "больница", "пиццерия"):
+            assert kind in SHOP_KINDS and all(i in LOOT_DB for i in SHOP_KINDS[kind]), kind
+        assert all(v in LOOT_DB for row in SHOP_KINDS.values() for v in row)
+        assert len(LOOT_DB) >= 200
+        new_v26 = [k for k in SHOP_KINDS if k in ("монетный двор", "часовой бутик", "рыбный ряд", "галерея", "майнинг-ферма", "больница", "пиццерия")]
+        assert len(new_v26) == 7
+        assert sum(len(SHOP_KINDS[k]) for k in new_v26) >= 40
+        for b in g.buildings:
+            if b.kind == "метро":
+                g.heat = 0
+                g.money = 1000
+                before = (g.px, g.py)
+                g.metro_ride(b)
+                assert (g.px, g.py) != before and g.metro_rides == 1 and g.money == 940
+                break
+        g.heat = 70
+        g.cps = []
+        g.spawn_checkpoint()
+        assert len(g.cps) == 1
+        cp = g.cps[0]
+        g.money = 500
+        g.hit_checkpoint(cp)
+        assert g.cps == [] and g.money == 200
+        g.spawn_checkpoint()
+        g.draw()
+        g.cps = []
+        cb = Building(100, 100, 130, 120, "казино", CASINO_C)
+        g.buildings.append(cb)
+        g.px, g.py = cb.rect.centerx, cb.rect.centery
+        g.money = 1000
+        g.mode = "play"
+        g.open_slot()
+        assert g.mode == "slot", g.msg
+        assert g.slot and g.slot["bet"] == 100
+        g.slot_spin()
+        g.draw()          # экран автомата + блокпосты должны отрисовываться
+        for _ in range(8):
+            g.slot_spin()
+        assert g.slot_spins >= 8 and g.money > 0
+        g.slot = None
+        g.mode = "play"
+        g.buildings.remove(cb)
+        g.heat = 60
+        g.money = 1000
+        g.hospital_heal()
+        assert g.heat < 60 and g.money == 750
         g.cars[0].update()
         g.cars[0].update_rect()
         assert g.cars[0].rect.w in (20, 34)
@@ -742,7 +1025,7 @@ if __name__ == "__main__":
         assert "хранилищ" in g.news[0].lower()
         for kind in ("бургерная", "оружейный", "игрушки", "сладости", "сотовый", "кофейня", "кроссовки", "музмаг", "пк-мастерская"):
             assert SHOP_KINDS[kind] and all(i in LOOT_DB for i in SHOP_KINDS[kind])
-        print("SELFTEST OK — v2.5.1: мгновенный старт, редизайн меню, пк-мастерская, 8 магазинов, кольцо города")
+        print("SELFTEST OK — v2.6 «Город отвечает»: 7 новых лавок, метро, игровые автоматы, блокпосты, медтерминал, ключ-карта и бомба, 200+ предметов")
         pygame.quit()
         sys.exit(0)
     Game().run()

@@ -186,6 +186,39 @@
   #startScreen p { max-width:560px; color:#b6c2d6; }
   #btnReset:hover { border-color:#ef4444; }
   #btnAdminOpen:hover { border-color:#f97316; color:#fdba74; }
+  /* ============ v2.6 «ГОРОД ОТВЕЧАЕТ»: МЕТРО · АВТОМАТЫ · БЛОКПОСТЫ · СЛОТЫ ============ */
+  #btnBomb { position:absolute; right:calc(20px + env(safe-area-inset-right)); bottom:calc(214px + env(safe-area-inset-bottom));
+    width:64px; height:64px; border-radius:50%; border:3px solid rgba(255,255,255,.35); color:#fff; font-weight:900; font-size:11px;
+    text-transform:uppercase; display:none; align-items:center; justify-content:center; text-align:center; pointer-events:auto;
+    background:radial-gradient(circle at 35% 30%, #fb923c, #7c2d12); box-shadow:0 4px 18px rgba(0,0,0,.5); }
+  #btnBomb:active { transform:scale(.92); }
+  #btnMetro { position:absolute; left:calc(12px + env(safe-area-inset-left)); bottom:calc(200px + env(safe-area-inset-bottom));
+    width:60px; height:60px; border-radius:16px; border:2px solid rgba(56,189,248,.55); color:#fff; font-weight:900; font-size:13px;
+    display:none; align-items:center; justify-content:center; pointer-events:auto; background:radial-gradient(circle at 35% 30%, #1d4ed8, #0b1220);
+    box-shadow:0 4px 18px rgba(0,0,0,.5); }
+  #metroOverlay, #slotsOverlay { display:none; }
+  #escapePanel { position:absolute; top:calc(12px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); display:none;
+    padding:9px 20px; border-radius:14px; text-align:center; background:rgba(127,29,29,.75); border:2px solid #ef4444; color:#fff;
+    font-weight:800; font-size:11px; letter-spacing:1.4px; text-shadow:0 2px 6px #000; animation:escPulse 1s ease-in-out infinite; pointer-events:none; }
+  #escapePanel b { font-size:22px; letter-spacing:2px; display:block; line-height:1.1; }
+  @keyframes escPulse { 0%,100% { box-shadow:0 0 12px rgba(239,68,68,.4); } 50% { box-shadow:0 0 32px rgba(239,68,68,.9); } }
+  .slotMachine { display:flex; gap:10px; justify-content:center; margin:14px 0 10px; }
+  .reel { width:82px; height:94px; border-radius:14px; background:linear-gradient(180deg,#1b2436,#0b1120); border:2px solid #3b4a68;
+    display:flex; align-items:center; justify-content:center; font-size:42px; box-shadow:inset 0 -14px 22px rgba(0,0,0,.65), 0 0 18px rgba(251,191,36,.12); }
+  #slotBets { display:flex; gap:8px; justify-content:center; margin-bottom:12px; flex-wrap:wrap; }
+  .betBtn { pointer-events:auto; cursor:pointer; border:1px solid #3b4a68; border-radius:10px; padding:8px 14px; background:#0f172a; color:#cbd5e1; font-weight:900; font-size:12px; }
+  .betBtn.sel { border-color:#fbbf24; color:#fde68a; background:#1c2233; }
+  .betBtn:disabled { opacity:.4; cursor:default; }
+  #slotMsg { font-size:12px; color:#94a3b8; text-align:center; min-height:34px; margin-bottom:10px; }
+  .metroMap { display:flex; gap:8px; align-items:center; justify-content:center; margin:4px 0 12px; font-size:11px; color:#94a3b8; letter-spacing:.6px; }
+  #slotRow { display:flex; gap:8px; justify-content:center; margin:12px 0 4px; flex-wrap:wrap; }
+  .slotBtn { cursor:pointer; min-width:126px; text-align:left; padding:8px 12px; border-radius:12px; border:1px solid #334155;
+    background:rgba(13,19,32,.6); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:#cbd5e1; font-size:11px; transition:border-color .15s, transform .15s; }
+  .slotBtn:hover { transform:translateY(-2px); }
+  .slotBtn b { display:block; font-size:10px; letter-spacing:1.6px; color:#7dd3fc; margin-bottom:2px; }
+  .slotBtn.sel { border-color:#f97316; box-shadow:0 0 18px rgba(249,115,22,.32); }
+  .slotBtn.sel b { color:#fdba74; }
+  .charCard { min-width:96px; }
 </style>
 </head>
 <body>
@@ -197,7 +230,7 @@
       <div id="stars" class="off">☆☆☆</div>
       <div class="panel" id="bagPanel">Сумка: <span id="bagVal">$0</span> (<span id="bagCount">0</span>/<span id="bagCapVal">6</span>)<div id="bagBar"><div id="bagFill"></div></div></div>
       <div class="panel" id="toolsPanel">🔧<span id="tLock">1</span> 🪓<span id="tCrow">0</span> 📵<span id="tJam">0</span> 🧴<span id="tSpray">1</span></div>
-      <div class="panel" id="hintPanel">Богатые дома на севере, бедные на юге. Порт — контейнеры на востоке, салон и рынок — рядом.</div>
+      <div class="panel" id="hintPanel">v2.6 · Метро — под неоновой «M». При 2★ копы ставят блокпосты. В казино — хранилище и автоматы. G — бомба, M — карта метро.</div>
     </div>
   </div>
   <div id="crosshair"></div>
@@ -211,6 +244,9 @@
   <div id="btnAdmin">⚙</div>
   <div id="btnNitro">⚡<br>НИТРО</div>
   <div id="btnPhone">📱</div>
+  <div id="btnBomb">🧨<br>БОМБА</div>
+  <div id="btnMetro">🚇</div>
+  <div id="escapePanel"></div>
   <div id="newsTicker" style="display:none;"></div>
   <div id="phoneNews"><h4>📰 NEWS 4D · ТЕЛЕФОН</h4><div id="newsList"></div></div>
   <div id="dronePanel">🛸 ДРОН: 40с · ПРЫЖОК — вверх · СПРЕЙ — вниз</div>
@@ -237,9 +273,10 @@
 
 <div class="overlay" id="startScreen">
   <h1>HEIST <em>4D</em></h1>
-  <div class="menuBadges"><span>🏙 ЗАГОТОВЛЕННЫЙ ГОРОД</span><span>🎰 ХРАНИЛИЩЕ КАЗИНО</span><span>📱 APK OFFLINE</span><span>💼 385 ПРЕДМЕТОВ</span></div>
-  <p>Выбери персонажа и грабь ночной город: богатые особняки с охраной, бедные кварталы, магазины техники, ювелирки, супермаркет, автосалон, банк, оружейный, бургерная, игрушечный и кондитерская, порт с контейнерами и чёрный рынок. Город заготовлен целиком — одинаковая карта каждую ночь, за периметр не выйти. Мебель тоже можно выносить. Попался — тюрьма или залог. Прогресс сохраняется.</p>
+  <div class="menuBadges"><span>🚇 МЕТРО И БЛОКПОСТЫ</span><span>🎰 АВТОМАТЫ</span><span>🧨 ВЗРЫВЧАТКА</span><span>🏙 30 ТОЧЕК</span><span>💼 453 ПРЕДМЕТОВ</span><span>📱 APK OFFLINE</span></div>
+  <p>Выбери персонажа и грабь ночной город: 30 точек — монетный двор, часовой бутик, майнинг-ферма, арт-галерея, больница с медтерминалом, рыбный ряд, пиццерия, два казино с хранилищем и автоматами, банк, ювелирка, порт, поезда и чёрный рынок. Метро возит между станциями, копы ставят блокпосты при розыске, прохожие снимают тебя на телефон. Взрывчатка сносит сигнализации. Попался — суд, тюрьма или побег туннелем. Прогресс хранится в трёх слотах.</p>
   <div id="charRow"></div>
+  <div id="slotRow"></div>
   <div id="editorPanel">
     <canvas id="portrait" width="150" height="150"></canvas>
     <div class="edCol">
@@ -248,9 +285,10 @@
       <div class="edRow"><span class="edLbl">СТАРТ-НАБОР</span><span id="kitRow"></span></div>
       <div class="edRow" id="skillPts"></div>
       <div class="edNote" id="spLeft"></div>
+      <div class="edNote">Слота сохранения: 3 · автосейв каждые 25 с</div>
     </div>
   </div>
-  <div id="verBadge">HEIST4D · v2.5.1 · ЗАШЁЛ И СРАЗУ ИГРАЕШЬ</div>
+  <div id="verBadge">HEIST4D · v2.6 · ГОРОД ОТВЕЧАЕТ</div>
   <div id="saveInfo"></div>
   <button class="big" id="btnStart">НАЧАТЬ ИГРУ</button>
   <div id="bootHint">⚙ город готовится в фоне…</div>
@@ -290,6 +328,35 @@
   </div>
 </div>
 
+<div class="overlay" id="metroOverlay">
+  <div class="modal">
+    <h2>🚇 МЕТРО НОЧНОГО ГОРОДА</h2>
+    <div class="sub">Три станции. Копы в вагон не заходят — но при 2★ метро перекрывают.</div>
+    <div class="metroMap" id="metroClock"></div>
+    <div id="metroLines"></div>
+    <div class="sub" id="metroNote" style="margin:10px 0 0;color:#fbbf24;"></div>
+    <button class="big" id="metroClose" style="width:100%;margin-top:14px;">ВЫЙТИ</button>
+  </div>
+</div>
+
+<div class="overlay" id="slotsOverlay">
+  <div class="modal">
+    <h2>🎰 ИГРАЛЬНЫЙ АВТОМАТ</h2>
+    <div class="sub">Ставка — наличные. Три в ряд — джекпот. Крупный выигрыш поднимает шум в зале.</div>
+    <div class="slotMachine" id="slotReels"></div>
+    <div id="slotBets">
+      <button class="betBtn" data-bet="50">$50</button>
+      <button class="betBtn" data-bet="100">$100</button>
+      <button class="betBtn" data-bet="250">$250</button>
+      <button class="betBtn" data-bet="500">$500</button>
+    </div>
+    <div id="slotMsg"></div>
+    <div class="row"><div class="nm">Ставка: <span id="slotBet">$100</span></div><div class="nm">Касса: <span id="slotBank">$0</span></div></div>
+    <button class="big" id="slotGo" style="width:100%;margin-top:12px;">КРУТИТЬ</button>
+    <button id="slotsClose" style="margin-top:10px;pointer-events:auto;background:none;border:none;color:#94a3b8;font-size:13px;text-decoration:underline;">Уйти от автомата</button>
+  </div>
+</div>
+
 <div class="overlay" id="adminOverlay">
   <div class="modal" id="adminLoginBox">
     <h2>⚙ АДМИН-ПАНЕЛЬ</h2>
@@ -308,6 +375,10 @@
       <button class="buyBtn" data-admin="gear">Снаряжение +5</button>
       <button class="buyBtn" data-admin="tp">Телепорт на рынок</button>
       <button class="buyBtn" data-admin="skill">+1 все навыки</button>
+      <button class="buyBtn" data-admin="bomb">🧨 Взрывчатки +9</button>
+      <button class="buyBtn" data-admin="rep">⭐ Репутация 100</button>
+      <button class="buyBtn" data-admin="casino">🎰 Телепорт к казино</button>
+      <button class="buyBtn" data-admin="metro">🚇 Телепорт в метро</button>
       <button class="buyBtn gold" data-admin="close">Закрыть</button>
     </div>
   </div>
@@ -421,14 +492,19 @@ const rng = mulberry32(4042013); /* v2.4 ЗАГОТОВЛЕННЫЙ ГОРОД: 
 const R = () => rng();
 
 const GOAL = 15000;
-const SAVE_KEY = 'heist3d_save_v2';
-const state = { mode:'start', prevMode:'start', time:0, money:0, heat:0, lastThreat:-99, lastCrime:-99, won:false, alarmT:0, rep:0 };
-const inv = { lockpick:1, crowbar:0, jammer:0, spray:1, shovel:0, pistol:0, rifle:0, ammo:0, medkit:0, companion:0 };
-const skills = { speed:0, lock:0, quiet:0, bag:0 };
+const SAVE_BASE = 'heist3d_save_v2';
+let saveSlot = 0;
+function slotKey(i) { return i === 0 ? SAVE_BASE : SAVE_BASE + '_slot' + (i + 1); }
+const state = { mode:'start', prevMode:'start', time:0, money:0, heat:0, lastThreat:-99, lastCrime:-99, won:false, alarmT:0, rep:0,
+  bombs: 0, metroCd: 0, autosaveT: 0, slots: 0, slotWins: 0, slotLoss: 0, escapes: 0, checkpointsBusted: 0, heals: 0 };
+const inv = { lockpick:1, crowbar:0, jammer:0, spray:1, shovel:0, pistol:0, rifle:0, ammo:0, medkit:0, companion:0, bomb:0 };
+const skills = { speed:0, lock:0, quiet:0, bag:0, nerve:0 };
 const CHARS = [
   { id:'thug',    name:'ТЕНЬ',        emoji:'🏃', desc:'+15% скорость передвижения' },
   { id:'cracker', name:'МЕДВЕЖАТНИК', emoji:'🔓', desc:'+12° зона взлома' },
   { id:'ghost',   name:'ПРИЗРАК',     emoji:'👻', desc:'Свидетели видят хуже, +1 слот' },
+  { id:'mole',    name:'КРОТ',        emoji:'🐀', desc:'Копает вдвое быстрее, метро бесплатно' },
+  { id:'shark',   name:'ШУЛЕР',       emoji:'🎰', desc:'Автоматы казино платят щедрее' },
 ];
 let charSel = 'thug';
 const player = { pos:new THREE.Vector3(70, 1.6, 10), yaw:Math.PI*.8, pitch:0, bag:[], car:null };
@@ -445,19 +521,51 @@ const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3();
 
 function bagCap() { return 6 + skills.bag*2 + (charSel === 'ghost' ? 1 : 0) + (player.car && player.car.vtype === 'van' ? 6 : 0); }
 function playerSpeed() { return 3.6 * (1 + .08*skills.speed) * (charSel === 'thug' ? 1.15 : 1); }
-function witnessRange() { return 13 - skills.quiet*2 - (charSel === 'ghost' ? 3 : 0); }
+function witnessRange() { return 13 - skills.quiet*2 - (charSel === 'ghost' ? 3 : 0) - (charSel === 'mole' ? 1 : 0); }
 function lockZoneBonus() { return skills.lock*10 + (charSel === 'cracker' ? 12 : 0); }
 
 function saveGame() {
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify({ money:state.money, inv, skills, char:charSel, won:state.won, hp:health.hp, editor, rep:state.rep, dataFiles:state.dataFiles }));
+    localStorage.setItem(slotKey(saveSlot), JSON.stringify({
+      v: 26, slot: saveSlot, money: Math.round(state.money), inv, skills, char: charSel, won: state.won, hp: health.hp,
+      editor, rep: state.rep, dataFiles: state.dataFiles, bombs: state.bombs, slots: state.slots, slotWins: state.slotWins,
+      escapes: state.escapes, heals: state.heals, checkpointsBusted: state.checkpointsBusted, at: Date.now(),
+    }));
   } catch(e) {}
 }
-function loadSave() {
+function loadSave(slot) {
   try {
-    const s = localStorage.getItem(SAVE_KEY);
+    const s = localStorage.getItem(slotKey(slot === undefined ? saveSlot : slot));
     return s ? JSON.parse(s) : null;
   } catch(e) { return null; }
+}
+function slotInfo(i) {
+  const sv = loadSave(i);
+  if (!sv) return null;
+  const ch = CHARS.find(c => c.id === sv.char) || {};
+  return { money: sv.money || 0, rep: sv.rep || 0, char: ch.name || '—', emoji: ch.emoji || '🕶', at: sv.at || 0, won: !!sv.won };
+}
+function refreshSlots() {
+  const row = $('slotRow');
+  if (!row) return;
+  row.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const inf = slotInfo(i);
+    const b = document.createElement('button');
+    b.className = 'slotBtn' + (i === saveSlot ? ' sel' : '');
+    b.innerHTML = '<b>' + (i === 0 ? 'АВТО' : 'СЛОТ ' + (i + 1)) + '</b><span>' +
+      (inf ? inf.emoji + ' ' + inf.char + ' · $' + inf.money + (inf.won ? ' 🏆' : '') : 'пусто') + '</span>';
+    b.onclick = () => {
+      if (state.mode !== 'start') return;
+      saveSlot = i;
+      const sv = loadSave(i);
+      if (sv) applySave(sv);
+      else resetToDefaults();
+      refreshSlots(); updateStartUI(); updateHUD();
+      beep(620, .06, 'sine', .05);
+    };
+    row.appendChild(b);
+  }
 }
 
 /* ============ v2.5 ТЕКСТУРЫ (процедурные canvas) ============ */
@@ -996,7 +1104,88 @@ Object.assign(LOOT_DB, {
   'Брендовые шубы':            { price:1800, size:[.5,.6,.3],     col:'#7f1d1d' },
   'Инструменты (опт)':          { price:1200, size:[.5,.3,.35],    col:'#a16207' },
 });
-const CARGO = ['Электроника', 'Брендовая одежда', 'Элитный алкоголь', 'Смартфоны (партия)', 'Процессоры (партия)', 'Дизайнерская обувь', 'Контрабандный ящик', 'Армейский сухпаёк', 'Секретные чертежи', 'Медтехника (партия)', 'Автозапчасти (партия)', 'Коллекционный винил', 'Брендовые шубы', 'Инструменты (опт)', 'Ящик хрусталя', 'Партия часов'];
+
+/* ============ v2.6 «ГОРОД ОТВЕЧАЕТ»: МОНЕТНЫЙ ДВОР, ЧАСОВЩИК, РЫБНЫЙ РЯД, ГАЛЕРЕЯ, ФЕРМА, БОЛЬНИЦА ============ */
+Object.assign(LOOT_DB, {
+  /* 🏦 Монетный двор */
+  'Пачка новых купюр':   { price:1500, size:[.3,.12,.2],   col:'#166534' },
+  'Гурт монет':          { price:900,  size:[.18,.14,.18], col:'#e5e7eb' },
+  'Пробный слиток':      { price:2600, size:[.28,.1,.14],  col:'#facc15' },
+  'Штемпель монет':      { price:1800, size:[.14,.3,.14],  col:'#94a3b8' },
+  'Печатная форма':      { price:1200, size:[.4,.24,.06],  col:'#64748b' },
+  'Золотой дукат':       { price:3200, size:[.1,.04,.1],   col:'#fbbf24' },
+  'Сейф-кассета':        { price:1600, size:[.3,.18,.24],  col:'#334155' },
+  'Мешок с медью':       { price:700,  size:[.36,.3,.36],  col:'#b45309' },
+  /* ⌚ Часовой бутик */
+  'Часы Patek':          { price:4600, size:[.12,.1,.12],  col:'#0f172a' },
+  'Турбийон':            { price:5800, size:[.16,.16,.16], col:'#1e293b' },
+  'Часы с бриллиантами': { price:3900, size:[.12,.1,.12],  col:'#e0f2fe' },
+  'Коллекция циферблатов':{ price:1900, size:[.4,.16,.3],  col:'#a16207' },
+  'Карманные часы рококо':{ price:1500, size:[.12,.14,.05], col:'#d4af37' },
+  'Часовой механизм':    { price:1100, size:[.2,.2,.08],   col:'#78716c' },
+  'Витрина часов (съёмная)':{ price:2400, size:[.5,.4,.36], col:'#93c5fd' },
+  /* 🐟 Рыбный ряд */
+  'Икорка (банка)':      { price:1700, size:[.14,.12,.14], col:'#f97316' },
+  'Белужина':            { price:2200, size:[.16,.4,.16],  col:'#4ade80' },
+  'Осётрина (туша)':     { price:1300, size:[.5,.16,.18],  col:'#475569' },
+  'Крабы (ящик)':        { price:800,  size:[.44,.26,.34], col:'#dc2626' },
+  'Устрицы (лоток)':     { price:900,  size:[.42,.12,.3],  col:'#cbd5e1' },
+  'Роллы (сет)':         { price:450,  size:[.34,.1,.24],  col:'#166534' },
+  'Саке (бутыль)':       { price:1200, size:[.12,.3,.12],  col:'#fde68a' },
+  'Коптильня (промышленная)':{ price:1500, size:[.6,.5,.4], col:'#7c2d12' },
+  /* 🎨 Арт-галерея */
+  'Полотно модернизма':  { price:5400, size:[.9,.7,.08],   col:'#7c3aed' },
+  'Инсталляция':         { price:2600, size:[.6,.6,.6],    col:'#22d3ee' },
+  'Надпись уличного автора':{ price:7200, size:[1.1,.8,.05], col:'#f43f5e' },
+  'Бронзовый торсо':     { price:3300, size:[.3,.6,.3],    col:'#854d0e' },
+  'Ваза династии Мин':   { price:4600, size:[.24,.36,.24], col:'#1d4ed8' },
+  'Скетч гения':         { price:1800, size:[.4,.5,.04],   col:'#e7e5e4' },
+  'Постер ретро (подпись)':{ price:1000, size:[.5,.7,.04], col:'#f59e0b' },
+  'Пьедестал (бронза)':  { price:1400, size:[.4,.5,.4],    col:'#57534e' },
+  /* ⛏️ Майнинг-ферма «ХАШ» */
+  'ASIC-майнер S19':     { price:3600, size:[.4,.2,.3],    col:'#0f172a' },
+  'ASIC-майнер S21':     { price:5200, size:[.42,.22,.32], col:'#111827' },
+  'Ферма 6 GPU':         { price:7600, size:[.7,.5,.5],    col:'#1e293b' },
+  'GPU-пул (стойка)':    { price:6400, size:[.6,1.4,.5],   col:'#0b1220' },
+  'Холодный кошелёк':    { price:2900, size:[.14,.06,.08], col:'#22c55e' },
+  'Флешка с приватниками':{ price:4200, size:[.08,.03,.02], col:'#a3e635' },
+  'Риг-каркас':          { price:900,  size:[.7,.6,.4],    col:'#4b5563' },
+  'Блок хешрейта (сувенир)':{ price:1600, size:[.2,.1,.14], col:'#38bdf8' },
+  /* 🏥 Больница «ЗЕЛЁНЫЙ КЛИН» */
+  'Дефибриллятор':       { price:2000, size:[.36,.26,.24], col:'#facc15' },
+  'Монитор сердца':      { price:1500, size:[.4,.3,.12],   col:'#0f172a' },
+  'Аппарат ИВЛ (портативный)':{ price:3400, size:[.44,.6,.36], col:'#e2e8f0' },
+  'УЗ-сканер':           { price:2200, size:[.4,.34,.2],   col:'#94a3b8' },
+  'Ящик вакцин':         { price:1400, size:[.42,.24,.32], col:'#60a5fa' },
+  'Архив медкарт':       { price:900,  size:[.4,.3,.3],    col:'#d6d3d1' },
+  'Хирургический набор': { price:1800, size:[.34,.12,.24], col:'#64748b' },
+  'Инфузомат':           { price:1700, size:[.3,.6,.3],    col:'#f1f5f9' },
+  'Каталка':             { price:600,  size:[.7,.3,.4],    col:'#9ca3af' },
+  /* 🍕 Пиццерия */
+  'Печь для пиццы':      { price:1300, size:[.6,.5,.5],    col:'#b91c1c' },
+  'Пицца (термосумка)':  { price:350,  size:[.4,.2,.4],    col:'#f59e0b' },
+  'Касса пиццерии':      { price:1100, size:[.3,.2,.26],   col:'#111827' },
+  'Мука (мешок)':        { price:200,  size:[.34,.4,.24],  col:'#e7e5e4' },
+  'Сыр моцарелла (блок)':{ price:400,  size:[.24,.14,.16], col:'#fef3c7' },
+  /* 📦 Разное новое + фикс v2.5.1: клуб ссылался на несуществующий предмет и ронял генерацию города */
+  'Касса клуба':         { price:1400, size:[.34,.24,.3],  col:'#e879f9' },
+  'Топливо (канистры)':  { price:500,  size:[.24,.26,.18], col:'#b91c1c' },
+  'Кальянная стойка':    { price:1200, size:[.4,.6,.4],    col:'#7c3aed' },
+  'Бутылочка шампанского':{ price:600,  size:[.12,.3,.12],  col:'#fde047' },
+  'Лазер-головка':       { price:1900, size:[.36,.24,.3],   col:'#22d3ee' },
+  'Микрофон клуба':      { price:700,  size:[.08,.28,.08],  col:'#9ca3af' },
+  'Кошелёк туриста':     { price:300,  size:[.16,.1,.1],   col:'#78350f' },
+  'Портфель с акциями':  { price:2700, size:[.4,.3,.12],   col:'#1c1917' },
+  'Антикварный компас':  { price:1300, size:[.12,.06,.12], col:'#a16207' },
+  'Шахматные часы':      { price:800,  size:[.24,.14,.12], col:'#292524' },
+  'Тубус с чертежами':   { price:1500, size:[.1,.6,.1],    col:'#0ea5e9' },
+  'Палета косметики':    { price:1600, size:[.5,.4,.5],    col:'#f472b6' },
+  'Драгмет (сейф-ящик)': { price:3100, size:[.4,.3,.34],   col:'#fde047' },
+  'Наручи с брикетами':  { price:2500, size:[.16,.08,.16], col:'#67e8f9' },
+  'Ключ от хранилища':   { price:1200, size:[.1,.06,.02],  col:'#fbbf24' },
+  'Статуэтка «Золотой льв»':{ price:2100, size:[.2,.34,.18], col:'#eab308' },
+});
+const CARGO = ['Электроника', 'Брендовая одежда', 'Элитный алкоголь', 'Смартфоны (партия)', 'Процессоры (партия)', 'Дизайнерская обувь', 'Контрабандный ящик', 'Армейский сухпаёк', 'Секретные чертежи', 'Медтехника (партия)', 'Автозапчасти (партия)', 'Коллекционный винил', 'Брендовые шубы', 'Инструменты (опт)', 'Ящик хрусталя', 'Партия часов', 'Палета косметики', 'Мешок с медью', 'Драгмет (сейф-ящик)', 'Ящик вакцин', 'ASIC-майнер S19', 'Тубус с чертежами'];
 const POOR_POOL = ['Телевизор','Ноутбук','Еда','Алкоголь','Мелкая электроника','Стул','Лампа','Ковёр','Микроволновка','Ваза','Утюг','Пылесос','Настенные часы','Консоль','Наушники','Колонка','Ретро-приставка','Гироскутер','Виниловый проигрыватель','Медкарты','Личные дела','Паспорта (пачка)','Кофе в зёрнах (мешок)','Кроссовки ретро','Наушники TWS (палка)','Винил (стойка)'];
 const RICH_POOL = ['Rolex','Бриллиант','Картина (оригинал)','Видеокарта','ПК','Слиток золота','Люстра','Ваза','Сумка люкс','Антикварные часы','Парфюм','Икона','Скульптура','Платиновый слиток','Изумруд','Колье','Меховая шуба','Антикварная ваза','Самурайский меч','Слиток серебра','Икона в окладе','Коллекция винила','Документы фирмы','Флешка с базой','DJ-пульт','Эспрессо-машина'];
 const DIG_LOOT = ['Старинная монета','Клад','Кости','Серебряный крест','Военный жетон','Золотая монета','Антикварные часы','Серебряный кубок','Слиток серебра'];
@@ -1175,13 +1364,23 @@ const SHOP_POOLS = {
   sneakers: ['Кроссовки лимитка','Сникер-коробка (скуп)','Баскетбольные (витрина)','Кроссовки ретро','Футболка лимитка','Худи стрит','Кепка (серия)','Беговые термо'],
   music: ['Электрогитара (новая)','Бас-гитара','Синтезатор','Драм-машина','Микрофон студийный','Винил (стойка)','Наушники мониторные','Усилитель ламповый','DJ-пульт'],
   pcshop: ['Видеокарта RTX 5090','NVIDIA A100','NVIDIA H100','Ryzen Threadripper 7980X','Core i9-14900KS','AMD EPYC 9754','Mac Studio M2 Ultra','Видеокарта RTX 4090','Оперативка DDR5 64GB','Материнка TRX50','Монитор 8K','Серверная стойка'],
+  mint: ['Пачка новых купюр','Гурт монет','Пробный слиток','Штемпель монет','Печатная форма','Золотой дукат','Сейф-кассета','Слиток золота'],
+  watches: ['Часы Patek','Турбийон','Часы с бриллиантами','Коллекция циферблатов','Карманные часы рококо','Часовой механизм','Витрина часов (съёмная)','Rolex'],
+  fish: ['Икорка (банка)','Белужина','Осётрина (туша)','Крабы (ящик)','Устрицы (лоток)','Роллы (сет)','Саке (бутыль)','Коптильня (промышленная)'],
+  gallery: ['Полотно модернизма','Инсталляция','Надпись уличного автора','Бронзовый торсо','Ваза династии Мин','Скетч гения','Постер ретро (подпись)','Пьедестал (бронза)'],
+  mine: ['ASIC-майнер S19','ASIC-майнер S21','Ферма 6 GPU','GPU-пул (стойка)','Холодный кошелёк','Флешка с приватниками','Риг-каркас','Блок хешрейта (сувенир)'],
+  hospital: ['Дефибриллятор','Монитор сердца','Аппарат ИВЛ (портативный)','УЗ-сканер','Ящик вакцин','Архив медкарт','Хирургический набор','Инфузомат','Каталка'],
+  pizza: ['Печь для пиццы','Пицца (термосумка)','Касса пиццерии','Мука (мешок)','Сыр моцарелла (блок)','Кофе-машина','Элитный алкоголь'],
 };
-const SHOP_SIGNS = { tech: ['DNS — ТЕХНИКА', '#38bdf8'], jewel: ['ЮВЕЛИР', '#fbbf24'], bank: ['БАНК', '#4ade80'], super: ['СУПЕРМАРКЕТ', '#f97316'], auto: ['АВТОСАЛОН', '#e879f9'], pharm: ['АПТЕКА 24', '#22d3ee'], sport: ['СПОРТМАСТЕР', '#22c55e'], book: ['ЧИТАЙ-ГОРОД', '#a78bfa'], pet: ['ЗООМИР', '#2dd4bf'], autozap: ['АВТОЗАПЧАСТИ', '#f43f5e'], mebel: ['МЕБЕЛЬНЫЙ', '#d97706'], casino: ['КАЗИНО «ЗОЛОТАЯ ФИШКА»', '#fde047'], art: ['АУКЦИОННЫЙ ДОМ', '#c084fc'], pawn: ['ЛОМБАРД 24', '#fb923c'], hotel: ['ОТЕЛЬ «НЕОН»', '#34d399'], burger: ['БУРГЕРНАЙТ 24', '#f59e0b'], guns: ['СТВОЛ & ПАТРОН', '#ef4444'], toys: ['ИГРУШЕЧНЫЙ РАЙ', '#38bdf8'], sweet: ['СЛАДКИЙ НАЛЁТ', '#f472b6'], phones: ['СОТОВЫЙ ЦЕНТР', '#a3e635'], coffee: ['КОФЕЙНЯ «ДЫМ»', '#e0a458'], sneakers: ['КРОССОВКИ ПРЕМИУМ', '#fb7185'], music: ['МУЗМАГАЗИН', '#818cf8'], pcshop: ['ПК-МАСТЕРСКАЯ «ЯДРО»', '#5eead4'] };
+const SHOP_SIGNS = { tech: ['DNS — ТЕХНИКА', '#38bdf8'], jewel: ['ЮВЕЛИР', '#fbbf24'], bank: ['БАНК', '#4ade80'], super: ['СУПЕРМАРКЕТ', '#f97316'], auto: ['АВТОСАЛОН', '#e879f9'], pharm: ['АПТЕКА 24', '#22d3ee'], sport: ['СПОРТМАСТЕР', '#22c55e'], book: ['ЧИТАЙ-ГОРОД', '#a78bfa'], pet: ['ЗООМИР', '#2dd4bf'], autozap: ['АВТОЗАПЧАСТИ', '#f43f5e'], mebel: ['МЕБЕЛЬНЫЙ', '#d97706'], casino: ['КАЗИНО «ЗОЛОТАЯ ФИШКА»', '#fde047'], art: ['АУКЦИОННЫЙ ДОМ', '#c084fc'], pawn: ['ЛОМБАРД 24', '#fb923c'], hotel: ['ОТЕЛЬ «НЕОН»', '#34d399'], burger: ['БУРГЕРНАЙТ 24', '#f59e0b'], guns: ['СТВОЛ & ПАТРОН', '#ef4444'], toys: ['ИГРУШЕЧНЫЙ РАЙ', '#38bdf8'], sweet: ['СЛАДКИЙ НАЛЁТ', '#f472b6'], phones: ['СОТОВЫЙ ЦЕНТР', '#a3e635'], coffee: ['КОФЕЙНЯ «ДЫМ»', '#e0a458'], sneakers: ['КРОССОВКИ ПРЕМИУМ', '#fb7185'], music: ['МУЗМАГАЗИН', '#818cf8'], pcshop: ['ПК-МАСТЕРСКАЯ «ЯДРО»', '#5eead4'], mint: ['МОНЕТНЫЙ ДВОР', '#fde047'], watches: ['ТИК-ТАК · ЧАСЫ', '#60a5fa'], fish: ['РЫБНЫЙ РЯД «ИКОРКА»', '#22d3ee'], gallery: ['ГАЛЕРЕЯ «БЕЛЫЙ ШУМ»', '#f0abfc'], mine: ['МАЙН-ФЕРМА «ХАШ»', '#4ade80'], hospital: ['БОЛЬНИЦА «ЗЕЛЁНЫЙ КЛИН»', '#86efac'], pizza: ['ПИЦЦЕРИЯ «ДО-МИНО»', '#fb7185'] };
+/* v2.6: где стоит сигнализация и сколько охраны (0 = без охраны) */
+const SHOPS_SECURE = { bank: 2, jewel: 1, art: 1, casino: 2, pcshop: 1, guns: 1, pawn: 1, hotel: 1, mint: 3, watches: 2, gallery: 2, mine: 2, hospital: 1, fish: 0, pizza: 0 };
 function buildShop(bx, bz, kind) {
   const W = 24, D = 18, H = 4;
   const grp = new THREE.Group(); grp.position.set(bx, 0, bz); scene.add(grp);
   const wallMat = kind === 'bank' ? M.bankWall : M.shopWall;
-  const h = { group: grp, cx: bx, cz: bz, w: W, d: D, h: H, theme: kind, opened: false, alarmed: kind === 'bank' || kind === 'jewel' || kind === 'art' || kind === 'casino' || kind === 'pcshop', alarmMesh: null, loot: [], exitPos: { x: bx, z: bz + 13 } };
+  const sec = SHOPS_SECURE[kind] || 0;
+  const h = { group: grp, cx: bx, cz: bz, w: W, d: D, h: H, theme: kind, opened: false, alarmed: ['bank', 'jewel', 'art', 'casino', 'pcshop', 'guns', 'mint', 'watches', 'gallery', 'mine'].indexOf(kind) >= 0, alarmMesh: null, loot: [], exitPos: { x: bx, z: bz + 13 } };
   houses.push(h);
   pushWorldBox(bx, bz, 0, 0, .04, 0, W, .06, D, M.floorShop, { parent: grp, noCollide: true });
   const dw = 1.6, segW = (W - dw) / 2;
@@ -1257,8 +1456,39 @@ function buildShop(bx, bz, kind) {
     h.vault = vault;
     spawnNPC(bx - 3, bz + 2, { hx: bx, hz: bz, hr: 11, guard: true, shirt: 0x1c1e26 });
     spawnNPC(bx + 5, bz - 3, { hx: bx, hz: bz, hr: 11, guard: true, shirt: 0x1c1e26 });
+    /* v2.6 — ИГРАЛЬНЫЕ АВТОМАТЫ: три слота у правой стены */
+    const slotMat = new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: .4, metalness: .35 });
+    for (let i = 0; i < 3; i++) {
+      const sx = bx + 9.4, sz = bz - 4 + i * 4.4;
+      const sm = pushWorldBox(bx, bz, 0, 9.4, 0, -4 + i * 4.4, 1.2, 1.8, 1, slotMat, { parent: grp, interact: { kind: 'slot', house: h }, shadow: true });
+      const scr = new THREE.Mesh(new THREE.PlaneGeometry(.86, .5), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
+      scr.position.set(9.4, 1.45, -4 + i * 4.4 + .52); grp.add(scr);
+      const lamp = new THREE.Mesh(new THREE.BoxGeometry(1.05, .16, .12), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x38bdf8 : 0xf472b6 }));
+      lamp.position.set(9.4, 1.92, -4 + i * 4.4 + .3); grp.add(lamp);
+      h.slots = h.slots || []; h.slots.push(sm);
+    }
   } else {
     spawnNPC(bx, bz + counterZ - 2, { hx: bx, hz: bz, hr: 12, guard: false, shirt: 0x0e7490 });
+  }
+  /* v2.6 — НОВЫЕ ТОЧКИ: хранилища, аптечный терминал, дополнительная охрана */
+  if (kind === 'mint' || kind === 'mine' || kind === 'gallery' || kind === 'watches') {
+    const vsafe = pushWorldBox(bx, bz, 0, 7, 0, -D / 2 + 1.4, 1.5, 1.5, 1.1, M.safeM, { parent: grp, interact: { kind: 'safe', house: h, big: true }, shadow: true });
+    h.vault = vsafe;
+    const glow = new THREE.Mesh(new THREE.BoxGeometry(1.7, .12, 1.3), new THREE.MeshBasicMaterial({ color: SHOP_SIGNS[kind][1] }));
+    glow.position.set(7, 1.62, -D / 2 + 1.4); grp.add(glow);
+  }
+  if (kind === 'hospital') {
+    const term = pushWorldBox(bx, bz, 0, -9, 0, 3.4, 1, 1.9, .8, M.counter, { parent: grp, interact: { kind: 'heal', house: h }, shadow: true });
+    const cross = new THREE.Mesh(new THREE.BoxGeometry(.5, .12, .06), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
+    cross.position.set(-9, 1.95, 4); grp.add(cross);
+    const cross2 = new THREE.Mesh(new THREE.BoxGeometry(.12, .5, .06), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
+    cross2.position.set(-9, 1.95, 4); grp.add(cross2);
+    h.heal = term;
+    spawnNPC(bx - 7, bz + 4, { hx: bx, hz: bz, hr: 10, guard: false, shirt: 0x166534, see: false });
+  }
+  let already = (kind === 'bank' || kind === 'casino') ? 2 : (kind === 'jewel' || kind === 'art' || kind === 'guns' || kind === 'pcshop') ? 1 : 0;
+  for (let i = already; i < sec; i++) {
+    spawnNPC(bx - 7 + i * 3.5, bz - 1 + (i % 2) * 6, { hx: bx, hz: bz, hr: 12, guard: true, shirt: 0x1c1e26 });
   }
   return h;
 }
@@ -1382,6 +1612,62 @@ function buildGas(bx, bz) {
   spawnNPC(kx, kz + 1, { hx: kx, hz: kz, hr: 8, guard: false, shirt: 0xb45309 });
   return h;
 }
+/* ============ v2.6 МЕТРО: СТАНЦИИ + БЫСТРОЕ ПЕРЕМЕЩЕНИЕ ============ */
+const metroStations = [];
+function buildMetro(bx, bz, name, color) {
+  const grp = new THREE.Group(); scene.add(grp);
+  const W = 9, D = 6.5;
+  const pavMat = new THREE.MeshStandardMaterial({ color: 0x2f3742, roughness: .6, metalness: .2, map: texWall });
+  pushWorldBox(bx, bz, 0, 0, .04, 0, W + 3, .06, D + 3, M.asphalt, { parent: grp, noCollide: true });
+  pushWorldBox(bx, bz, 0, 0, 0, -D / 2, W, 3.4, .3, pavMat, { parent: grp, occluder: true, shadow: true });
+  pushWorldBox(bx, bz, 0, -W / 2, 0, 0, .3, 3.4, D, pavMat, { parent: grp, occluder: true, shadow: true });
+  pushWorldBox(bx, bz, 0, W / 2, 0, 0, .3, 3.4, D, pavMat, { parent: grp, occluder: true, shadow: true });
+  pushWorldBox(bx, bz, 0, 0, 3.4, 0, W + .8, .35, D + .8, M.roofP[2], { parent: grp, shadow: true, occluder: true });
+  const stair = pushWorldBox(bx, bz, 0, 0, .02, D / 2 + 1.2, 3.4, .1, 2.2, new THREE.MeshStandardMaterial({ color: 0x0a0d12, roughness: .9 }), { parent: grp, noCollide: true });
+  for (let i = 0; i < 4; i++) {
+    pushWorldBox(bx, bz, 0, 0, .12 + i * .28, D / 2 + 2.1 - i * .55, 3.4, .3, .55, M.concrete, { parent: grp, noCollide: true });
+  }
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 1.3), new THREE.MeshBasicMaterial({ map: signTex('МЕТРО · ' + name, color) }));
+  sign.position.set(bx, 4.3, bz + D / 2 - .2); grp.add(sign);
+  const neonMat = new THREE.MeshBasicMaterial({ color });
+  for (const [nx, ny, nw, nh] of [[0, 5.02, 8.6, .09], [0, 3.62, 8.6, .09], [-4.2, 4.32, .09, 1.5], [4.2, 4.32, .09, 1.5]]) {
+    const nb = new THREE.Mesh(new THREE.BoxGeometry(nw, nh, .08), neonMat);
+    nb.position.set(bx + nx, ny, bz + D / 2 - .16); grp.add(nb);
+  }
+  const Mm = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), new THREE.MeshBasicMaterial({ map: metroBadgeTex(color) }));
+  Mm.position.set(bx - W / 2 - .2, 2.2, bz); Mm.rotation.y = -Math.PI / 2; grp.add(Mm);
+  const lampSpr = new THREE.Sprite(lampGlowMat); lampSpr.scale.set(4.2, 4.2, 1); lampSpr.position.set(bx, 3.8, bz + D / 2 + 1.6); scene.add(lampSpr);
+  const zone = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.7, .1, 20), new THREE.MeshBasicMaterial({ color: new THREE.Color(color), transparent: true, opacity: .32 }));
+  zone.position.set(bx, .06, bz + D / 2 + 1.5); scene.add(zone);
+  const st = { name, color, x: bx, z: bz, exit: { x: bx, z: bz + D / 2 + 1.5 }, mesh: zone };
+  zone.userData = { kind: 'metro', station: st };
+  interactables.push(zone);
+  metroStations.push(st);
+  spawnNPC(bx - 2.6, bz + D / 2 + 2, { hx: bx, hz: bz + 4, hr: 3.5, guard: false, shirt: 0x334155, see: false });
+  spawnNPC(bx + 2.4, bz + D / 2 + 2.6, { hx: bx, hz: bz + 4, hr: 3, guard: false, shirt: 0x1e293b, see: false });
+  return st;
+}
+let _recTex = null;
+function recTex() {
+  if (_recTex) return _recTex;
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d');
+  g.fillStyle = '#0f172a'; g.beginPath(); g.roundRect(18, 8, 28, 48, 5); g.fill();
+  g.fillStyle = '#38bdf8'; g.fillRect(21, 12, 22, 34);
+  g.fillStyle = '#ef4444'; g.beginPath(); g.arc(44, 12, 6, 0, Math.PI * 2); g.fill();
+  _recTex = new THREE.CanvasTexture(c); _recTex.colorSpace = THREE.SRGBColorSpace;
+  return _recTex;
+}
+function metroBadgeTex(color) {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  g.fillStyle = '#0b1220'; g.fillRect(0, 0, 128, 128);
+  g.strokeStyle = color; g.lineWidth = 7; g.beginPath(); g.arc(64, 64, 52, 0, Math.PI * 2); g.stroke();
+  g.fillStyle = color; g.font = '900 74px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('M', 64, 70);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
 /* ============ ТРАФИК ============ */
 const npcCars = [];
 for (let i = 0; i < 9; i++) {
@@ -1402,6 +1688,8 @@ function updateTraffic(dt) {
   }
 }
 
+/* v2.6 фикс TDZ: APT_POOL использовался в buildApartment до объявления — генерация города падала */
+const APT_POOL = ['Телевизор','Ноутбук','Картина','Лампа','Айфон','Наличные','Электроника','Консоль','Брендовая одежда','Кольца','Личные дела','Паспорта (пачка)','Флешка с базой','Смартфон Pro (витрина)','Кроссовки лимитка','Электрогитара (новая)','Синтезатор'];
 /* ============ КВАРТАЛЫ ============ */
 const BLOCKS = [[-60, -60, 'rich'], [0, -60, 'rich'], [60, -60, 'rich'], [-60, 0, 'tech'], [0, 0, 'bank'], [60, 0, 'jewel'], [-60, 60, 'poor'], [0, 60, 'super'], [60, 60, 'auto']];
 for (const [bx, bz, kind] of BLOCKS) {
@@ -1416,9 +1704,21 @@ buildClub(0, 132);
 buildShop(-30, 130, 'sport');
 buildShop(30, 130, 'book');
 buildShop(-120, -30, 'pet');
-buildShop(120, -30, 'autozap');
+buildShop(150, -90, 'autozap');
 buildShop(90, 130, 'mebel');
 buildGas(-105, 30);
+
+/* ============ v2.6 «ГОРОД ОТВЕЧАЕТ»: 7 НОВЫХ ТОЧЕК + МЕТРО ============ */
+buildShop(-160, -100, 'mint');
+buildShop(-160, -30, 'watches');
+buildShop(140, 80, 'gallery');
+buildShop(160, 20, 'mine');
+buildShop(-160, 80, 'hospital');
+buildShop(-140, -80, 'fish');
+buildShop(-160, 40, 'pizza');
+buildMetro(-45, -45, 'ЦЕНТРАЛЬНАЯ', '#38bdf8');
+buildMetro(-45, 45, 'ЗАВОДСКАЯ', '#f472b6');
+buildMetro(75, 45, 'ПОРТОВАЯ', '#4ade80');
 
 /* ============ v2.4 ЗАГОТОВЛЕННЫЙ ГОРОД: новый контент ============ */
 buildShop(-90, 130, 'burger');
@@ -1452,7 +1752,6 @@ buildOffice(-30, 155);
 buildShop(30, 155, 'pcshop');
 
 /* ============ ПРОЦЕДУРНЫЕ КВАРТИРНЫЕ ДОМА ============ */
-const APT_POOL = ['Телевизор','Ноутбук','Картина','Лампа','Айфон','Наличные','Электроника','Консоль','Брендовая одежда','Кольца','Личные дела','Паспорта (пачка)','Флешка с базой','Смартфон Pro (витрина)','Кроссовки лимитка','Электрогитара (новая)','Синтезатор'];
 function buildApartment(bx, bz) {
   const floors = 2 + ((R() * 5) | 0);
   const W = 14 + ((R() * 6) | 0), D = 12 + ((R() * 5) | 0), H = floors * 3;
@@ -1507,7 +1806,7 @@ function buildApartment(bx, bz) {
   if (R() < .35) spawnNPC(bx + 3, bz + 2, { hx: bx, hz: bz, hr: 8, guard: true, shirt: 0x3a3a2e });
   return h;
 }
-for (const [ax, az] of [[-155, -120], [-120, -60], [-120, 0], [-120, 60], [155, -120], [120, -60], [120, 0], [120, 60], [0, -155]]) {
+for (const [ax, az] of [[-155, -120], [-120, -60], [-160, 20], [-120, 60], [155, -120], [120, -60], [160, -20], [120, 60], [30, -150]]) {
   buildApartment(ax, az);
   if (R() < .6) spawnNPC(ax + 8, az + 10, { hr: 12 });
 }
@@ -1516,7 +1815,7 @@ buildHouse(-30, -120, 'rich'); buildHouse(30, -120, 'rich');
 buildShop(-60, -120, 'pharm');
 buildShop(60, -120, 'jewel');
 buildShop(0, -120, 'casino');
-buildShop(120, 130, 'casino');
+buildShop(160, 40, 'casino');
 buildShop(96, -120, 'art');
 buildShop(-120, -120, 'pawn');
 buildShop(120, -120, 'hotel');
@@ -1956,6 +2255,10 @@ function ambientNews() {
   pool.push('Дорожная хроника: инкассаторские рейсы теперь под усиленной охраной');
   pool.push('Спецвыпуск: в доках видели подозрительных у контейнеров');
   pool.push('Свежие спекуляции: говорят, вокзал обитаем зацеперами. МВД проверяет');
+  if (state.slotWins) pool.push('Казино «Золотая Фишка» меняет автоматы: слишком щедрой стала линия для одного игрока');
+  if (state.slots >= 3) pool.push('Азартная хроника: за ночь автоматы в городе выплюнули больше, чем приняли');
+  if (bombs.length || state.checkpointsBusted) pool.push('Движение на кольце парализовано: водители объезжают блокпосты');
+  if (metroStations.length) pool.push('Мэрия обещает ночью закрыть метро — профсоюз машинистов против');
   pushNews(pool[(R() * pool.length) | 0]);
 }
 const RADIO_STATIONS = [
@@ -2115,6 +2418,8 @@ addEventListener('keydown', e => {
   else if (e.code === 'KeyQ') useSpray();
   else if (e.code === 'KeyR') doReload();
   else if (e.code === 'KeyV') launchDrone();
+  else if (e.code === 'KeyG') throwBomb();
+  else if (e.code === 'KeyM') { if (state.mode === 'play') openMetro(); }
   else if (e.code === 'KeyF') firing = true;
   else if (e.code === 'Space') { wantJump = true; e.preventDefault(); }
 });
@@ -2128,7 +2433,7 @@ addEventListener('mousemove', e => {
     player.pitch = Math.max(-1.35, Math.min(1.35, player.pitch - e.movementY * .0022));
   }
 });
-const CTRL_SEL = '#btnAction,#btnSpray,#btnFire,#btnReload,#btnJump,#btnDrone,#btnAdmin,#btnNitro,#btnPhone';
+const CTRL_SEL = '#btnAction,#btnSpray,#btnFire,#btnReload,#btnJump,#btnDrone,#btnAdmin,#btnNitro,#btnPhone,#btnBomb,#btnMetro';
 addEventListener('touchstart', e => {
   if (state.mode !== 'play') return;
   for (const t of e.changedTouches) {
@@ -2185,6 +2490,8 @@ bindBtn('btnAdmin', () => openAdmin());
 }
 bindBtn('btnReload', () => doReload());
 bindBtn('btnDrone', () => launchDrone());
+bindBtn('btnBomb', () => throwBomb());
+bindBtn('btnMetro', () => { if (state.mode === 'play') openMetro(); });
 bindBtn('btnJump', () => { wantJump = true; });
 {
   const bn = $('btnNitro');
@@ -2224,6 +2531,9 @@ function updateHUD() {
   if (inv.shovel) tools += ` ⛏${inv.shovel}`;
   if (inv.medkit) tools += ` 💊${inv.medkit}`;
   if (inv.drone) tools += ` 🛸${inv.drone}`;
+  if (inv.bomb) tools += ` 🧨${inv.bomb}`;
+  if (inv.keycard) tools += ` 🎟${inv.keycard}`;
+  if (state.rep) tools += ` ⭐${state.rep}`;
   if (state.dataFiles) tools += ` 📁${state.dataFiles}`;
   if (gd) tools += ` 🔫${gunState.mag}/${inv.ammo}`;
   $('toolsPanel').innerHTML = tools;
@@ -2235,6 +2545,9 @@ function updateHUD() {
   if (drone.active) $('dronePanel').textContent = `🛸 ДРОН: ${Math.ceil(drone.battery)}с · ПРЫЖОК — вверх · СПРЕЙ — вниз`;
   $('btnNitro').style.display = inPlay && player.car ? 'flex' : 'none';
   $('btnPhone').style.display = inPlay && state.news.length ? 'flex' : 'none';
+  $('btnBomb').style.display = inPlay && inv.bomb > 0 && !player.car ? 'flex' : 'none';
+  const nearMetro = metroStations.some(s => Math.hypot(s.exit.x - player.pos.x, s.exit.z - player.pos.z) < 16);
+  $('btnMetro').style.display = inPlay && nearMetro && !player.car ? 'flex' : 'none';
   $('radioPanel').style.display = inPlay && player.car ? 'block' : 'none';
   $('btnFire').style.display = gd && inPlay ? 'flex' : 'none';
   $('btnReload').style.display = gd && inPlay ? 'flex' : 'none';
@@ -2336,6 +2649,9 @@ function updateFocus() {
     else if (k === 'auctionZone') setBtn('АУКЦИОН', 'green');
     else if (k === 'inkas') setBtn('ВСКРЫТЬ ИНКАССАЦИЮ', 'blue');
     else if (k === 'scanNpc') setBtn('СНЯТЬ ДАННЫЕ', 'green');
+    else if (k === 'metro') setBtn('🚇 МЕТРО', 'green');
+    else if (k === 'slot') setBtn('🎰 АВТОМАТ', 'gold');
+    else if (k === 'heal') setBtn('💊 ЛЕЧИТЬСЯ $250', 'green');
     else setBtn('ДЕЙСТВИЕ', '');
   } else hideBtn();
 }
@@ -2361,12 +2677,25 @@ function removeMesh(mesh) {
 }
 function crimeNoise(x, z, range, heatAdd) {
   state.lastCrime = state.time;
-  state.heat = Math.min(100, state.heat + (heatAdd || 8));
+  const nerveCut = 1 - .12 * (skills.nerve || 0);
+  state.heat = Math.min(100, state.heat + (heatAdd || 8) * nerveCut);
+  const wanted = starsCount() >= 1;
   for (const n of npcs) {
     if (n.dead || !n.see) continue;
     const d = Math.hypot(n.x - x, n.z - z);
     if (d < range && !losBlocked(n.x, 1.5, n.z, x, 1.5, z)) {
-      if (n.callT < 0) n.callT = 2 + R() * 2;
+      if (n.callT < 0) {
+        n.callT = (wanted ? 1 : 2) + R() * 2;
+        /* v2.6 — прохожие снимают на телефон: лишние очки розыска и сюжет в NEWS 4D */
+        if (wanted && R() < .45) {
+          n.rec = 6;
+          state.heat = Math.min(100, state.heat + 4 * nerveCut);
+          if (!state.recNewsT || state.time - state.recNewsT > 45) {
+            state.recNewsT = state.time;
+            pushNews('Очевидец выложил видео в эфир NEWS 4D: на кадрах — человек в твоей куртке');
+          }
+        }
+      }
     }
   }
   updateHUD();
@@ -2394,8 +2723,16 @@ function openDoor(door) {
 function tryDoor(h) {
   if (!h) return;
   if (h.opened) { openDoor(h.door); return; }
+  if (inv.keycard > 0) {
+    inv.keycard--;
+    openDoor(h.door);
+    crimeNoise(h.cx, h.cz, witnessRange() * .6, 3);
+    toast('Ключ-карта сработала — дверь открыта без взлома');
+    updateHUD();
+    return;
+  }
   if (inv.lockpick <= 0) { toast('Нужна отмычка! Купи на чёрном рынке'); return; }
-  const hard = h.theme === 'rich' || h.theme === 'bank' || h.theme === 'jewel';
+  const hard = ['rich', 'bank', 'jewel', 'art', 'casino', 'mint', 'watches', 'gallery', 'mine', 'pcshop', 'guns'].indexOf(h.theme) >= 0;
   startMG(hard ? 'СЛОЖНЫЙ ЗАМОК' : 'ВСКРЫТИЕ ЗАМКА', 2, hard ? 3 : 2, (hard ? 30 : 40) - lockZoneBonus(), (hard ? 2.8 : 2.2) + R() * .6, () => {
     if (R() < .25) { if (consume('lockpick')) toast('Отмычка сломалась!'); }
     openDoor(h.door);
@@ -2430,7 +2767,13 @@ function crackSafe(mesh, ud) {
   const big = !!ud.big;
   if (big && ud.vault) { crackVault(mesh, ud); return; }
   startMG(big ? 'СЕЙФ БАНКА' : 'ВЗЛОМ СЕЙФА', big ? 4 : 3, big ? 4 : 3, Math.max(12, (big ? 20 : 28) - lockZoneBonus()), (big ? 3 : 2.6) + R() * .8, () => {
-    if (big) { addToBag('Чемодан денег'); addToBag('Слиток золота'); crimeNoise(player.pos.x, player.pos.z, 25, 30); }
+    if (big) {
+      addToBag('Чемодан денег'); addToBag('Слиток золота');
+      if (R() < .35) addToBag(RICH_POOL[(R() * RICH_POOL.length) | 0]);
+      crimeNoise(player.pos.x, player.pos.z, 25, 30);
+      pushNews('Сейф в центре города вскрыт за одну ночь: инкассаторы меняют маршруты', true);
+      if (ud.house && ud.house.theme === 'bank') { spawnCopCar(); spawnCopCar(); }
+    }
     else {
       addToBag('Пачка денег');
       addToBag(RICH_POOL[(R() * RICH_POOL.length) | 0]);
@@ -2450,6 +2793,7 @@ function crackVault(mesh, ud) {
     removeMesh(mesh);
     toast('ДЖЕКПОТ! Хранилище казино вскрыто!');
     beep(1200, .4, 'sine', .07, 300);
+    startEscape();
   }, () => {
     crimeNoise(player.pos.x, player.pos.z, 25, 20);
     if (R() < .8 && ud.house && ud.house.alarmed) triggerAlarm(ud.house);
@@ -2535,7 +2879,7 @@ function hireCompanion(free) {
 /* ============ ДИГГЕРСТВО ============ */
 function startDig(mesh) {
   if (!inv.shovel) { toast('Нужна лопата! Купи на чёрном рынке'); return; }
-  state.dig = { mesh, t: 0, need: 2.6, x: player.pos.x, z: player.pos.z };
+  state.dig = { mesh, t: 0, need: charSel === 'mole' ? 1.4 : 2.6, x: player.pos.x, z: player.pos.z };
   toast('Копаем...');
 }
 
@@ -2904,6 +3248,356 @@ function scanNpc(n) {
   });
 }
 
+/* ============ v2.6 ГРАНАТЫ ============ */
+const bombs = [];
+const explosions = [];
+let shake = 0;
+const vibrate = (ms) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+function throwBomb() {
+  if (state.mode !== 'play' || drone.active || player.car) return;
+  if (inv.bomb <= 0) { toast('Нет взрывчатки! Купи на чёрном рынке'); return; }
+  inv.bomb--;
+  const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(.16, 10, 8), new THREE.MeshStandardMaterial({ color: 0x1c1e26, roughness: .4, metalness: .6 }));
+  const lite = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xff6b35, transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+  lite.scale.set(1.1, 1.1, 1); mesh.add(lite);
+  mesh.position.set(player.pos.x + fx * .8, player.pos.y - .4, player.pos.z + fz * .8);
+  scene.add(mesh);
+  bombs.push({ mesh, x: mesh.position.x, y: mesh.position.y, z: mesh.position.z, vx: fx * 9, vy: 4.4, vz: fz * 9, fuse: 2.4 });
+  beep(900, .08, 'square', .04, -300);
+  updateHUD();
+}
+function updateBombs(dt) {
+  for (let i = bombs.length - 1; i >= 0; i--) {
+    const b = bombs[i];
+    b.vy -= 17 * dt;
+    b.x += b.vx * dt; b.z += b.vz * dt; b.y += b.vy * dt;
+    if (b.y < .18) { b.y = .18; b.vy = -b.vy * .35; b.vx *= .55; b.vz *= .55; }
+    if (Math.abs(b.x) > 176 || Math.abs(b.z) > 176) { b.fuse = Math.min(b.fuse, .05); }
+    b.mesh.position.set(b.x, b.y, b.z);
+    b.fuse -= dt;
+    if (b.fuse <= 0) { explodeAt(b.x, b.z, b.y); scene.remove(b.mesh); bombs.splice(i, 1); }
+  }
+  for (let i = explosions.length - 1; i >= 0; i--) {
+    const e = explosions[i];
+    e.t += dt;
+    const k = e.t / .55;
+    e.mesh.scale.setScalar(.6 + k * 7.5);
+    e.mesh.material.opacity = Math.max(0, .85 - k * .9);
+    e.light.intensity = Math.max(0, 60 * (1 - k));
+    e.ring.scale.setScalar(.6 + k * 11);
+    e.ring.material.opacity = Math.max(0, .6 - k * .7);
+    if (k >= 1) { scene.remove(e.mesh); scene.remove(e.light); scene.remove(e.ring); scene.remove(e.crater); explosions.splice(i, 1); }
+  }
+  if (shake > 0) shake = Math.max(0, shake - dt * 2.2);
+}
+function explodeAt(x, z, y) {
+  const R_ = 7;
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffb066, transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+  mesh.position.set(x, Math.max(.9, y), z); scene.add(mesh);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(.7, 1.05, 22), new THREE.MeshBasicMaterial({ color: 0xffd9a0, transparent: true, opacity: .6, side: THREE.DoubleSide, depthWrite: false, fog: false }));
+  ring.rotation.x = -Math.PI / 2; ring.position.set(x, .08, z); scene.add(ring);
+  const light = new THREE.PointLight(0xffb066, 60, 26, 1.6); light.position.set(x, 2.2, z); scene.add(light);
+  const crater = new THREE.Mesh(new THREE.CircleGeometry(2.1, 18), new THREE.MeshBasicMaterial({ color: 0x0b0d10, transparent: true, opacity: .8, depthWrite: false }));
+  crater.rotation.x = -Math.PI / 2; crater.position.set(x, .05, z); scene.add(crater);
+  explosions.push({ mesh, ring, light, crater, t: 0 });
+  setTimeout(() => { scene.remove(crater); }, 26000);
+  shake = .9;
+  vibrate(120);
+  beep(60, .5, 'square', .12, -30);
+  flashScreen('БУМ!');
+  for (const c of cops.slice()) { if (!c.dead && Math.hypot(c.x - x, c.z - z) < R_) killCop(c); }
+  for (const n of npcs.slice()) { if (!n.dead && Math.hypot(n.x - x, n.z - z) < R_ && (n.guard || R() < .5)) killNPC(n); }
+  const dp = Math.hypot(player.pos.x - x, player.pos.z - z);
+  if (dp < 5.2) {
+    const dmg = Math.round(48 - dp * 8);
+    health.hp -= Math.max(6, dmg);
+    health.lastHurt = state.time;
+    health.bleed = Math.max(health.bleed, 8);
+    if (dp < 3) health.leg = Math.max(health.leg, 25);
+    toast('Тебя зацепило взрывом!');
+    updateHUD();
+    if (health.hp <= 0) { die('Подорвался на своей же бомбе'); return; }
+  }
+  for (const h of houses) {
+    if (h.alarmed && Math.hypot(h.cx - x, h.cz - z) < 16) {
+      h.alarmed = false;
+      if (h.alarmMesh) { h.alarmMesh.visible = false; h.alarmMesh = null; }
+    }
+  }
+  crimeNoise(x, z, 60, 30);
+  state.rep = Math.min(100, state.rep + 2);
+  pushNews(R() < .5 ? 'Взрыв в ночном квартале: очевидцы сняли шар огня на телефоны. Мэрия требует порядка' : 'Криминальный взрыв: пострадала витрина, пропажа — только нервы', true);
+}
+
+/* ============ v2.6 МЕТРО: БЫСТРОЕ ПЕРЕМЕЩЕНИЕ ============ */
+function openMetro() {
+  state.prevMode = state.mode;
+  state.mode = 'metro';
+  renderMetro();
+  $('metroOverlay').style.display = 'flex';
+  hideBtn();
+  beep(520, .12, 'sine', .05, 180);
+}
+function closeMetro() { $('metroOverlay').style.display = 'none'; state.mode = 'play'; updateHUD(); }
+function renderMetro() {
+  const box = $('metroLines');
+  box.innerHTML = '';
+  const here = metroStations.findIndex(s => Math.hypot(s.exit.x - player.pos.x, s.exit.z - player.pos.z) < 12);
+  metroStations.forEach((s, i) => {
+    const d = Math.round(Math.hypot(s.x - player.pos.x, s.z - player.pos.z));
+    const row = document.createElement('div');
+    row.className = 'row';
+    const price = metroPrice();
+    row.innerHTML = '<div><div class="nm">🚇 МЕТРО «' + s.name + '»</div><div class="ds">' +
+      (i === here ? 'ты здесь · ' : 'идти ~' + d + ' м · ') + (price ? 'билет $' + price : 'для тебя бесплатно') + '</div></div>';
+    const b = document.createElement('button');
+    b.className = 'buyBtn gold';
+    b.textContent = i === here ? 'ЗДЕСЬ' : 'ЕХАТЬ';
+    b.disabled = i === here || state.money < price || state.metroCd > 0;
+    b.onclick = () => metroGo(i);
+    row.appendChild(b);
+    box.appendChild(row);
+  });
+  $('metroNote').textContent = state.metroCd > 0
+    ? 'Станция закрыта на посадку: ' + Math.ceil(state.metroCd) + ' с'
+    : (starsCount() >= 2 ? '⚠ При 2★ и выше метро перекрывают — не поедешь' : 'В вагоне тебя не обыскивают: сумка остаётся при тебе');
+  $('metroClock').textContent = 'Розыск: ' + '★'.repeat(starsCount() || 0) + ' · поезд придёт за 1–3 с';
+}
+function metroPrice() { return charSel === 'mole' ? 0 : 60; }
+function metroGo(i) {
+  const s = metroStations[i];
+  if (!s) return;
+  if (starsCount() >= 2) { toast('Станции закрыты по розыску!'); return; }
+  const price = metroPrice();
+  if (state.money < price) { toast('Нет денег на билет'); return; }
+  state.money -= price;
+  metroStations.forEach(o => { o.rideT = 1.2 + R() * 1.2; });
+  state.metroCd = 22;
+  player.pos.set(s.exit.x, 1.6, s.exit.z);
+  phys.vy = 0; phys.onGround = true; phys.air = false;
+  state.ride = null; state.inBunker = false;
+  closeMetro();
+  flashScreen('МЕТРО');
+  beep(300, .3, 'sine', .06, 400);
+  vibrate(40);
+  if (R() < .25 && starsCount() >= 1) { pushNews('Полицейская облава в метро: платформы прочёсывают, искали именно такого', true); policeCalled(); }
+  else pushNews('В метро — новый пассажир: камера узнала лицо, но вагон уже ушёл');
+  toast('Ты на станции «' + s.name + '»');
+  updateHUD(); saveGame();
+}
+
+/* ============ v2.6 ИГРАЛЬНЫЕ АВТОМАТЫ ============ */
+const SLOT_ICONS = ['🍒', '💎', '🪙', '🔔', '🍀', '⭐'];
+const SLOT_PAY = { '🍒': 6, '💎': 14, '🪙': 9, '🔔': 5, '🍀': 11, '⭐': 8 };
+let slotSpin = null;
+function openSlots(mesh) {
+  state.prevMode = state.mode;
+  state.mode = 'slots';
+  slotSpin = { mesh, reels: ['🍒', '🍒', '🍒'], bet: 100, spinning: false, msg: 'Крути барабаны. Три в ряд — джекпот. Сигнализация может завыть.' };
+  renderSlots();
+  $('slotsOverlay').style.display = 'flex';
+  hideBtn();
+}
+function closeSlots() { $('slotsOverlay').style.display = 'none'; slotSpin = null; state.mode = 'play'; updateHUD(); }
+function renderSlots() {
+  if (!slotSpin) return;
+  if (state.money < slotSpin.bet) slotSpin.bet = Math.max(50, Math.min(slotSpin.bet, Math.round(state.money)));
+  const r = $('slotReels');
+  r.innerHTML = slotSpin.reels.map(x => '<div class="reel">' + x + '</div>').join('');
+  $('slotMsg').textContent = slotSpin.msg;
+  $('slotBet').textContent = '$' + slotSpin.bet;
+  $('slotBank').textContent = '$' + Math.round(state.money);
+  document.querySelectorAll('#slotBets .betBtn').forEach(b => {
+    b.classList.toggle('sel', +b.dataset.bet === slotSpin.bet);
+    b.disabled = state.money < +b.dataset.bet || slotSpin.spinning;
+  });
+  $('slotGo').disabled = slotSpin.spinning || state.money < slotSpin.bet;
+}
+function slotSpinNow() {
+  if (!slotSpin || slotSpin.spinning || state.money < slotSpin.bet) return;
+  state.money -= slotSpin.bet;
+  slotSpin.spinning = true;
+  state.slots++;
+  beep(760, .08, 'square', .05);
+  let ticks = 0;
+  const iv = setInterval(() => {
+    if (!slotSpin) { clearInterval(iv); return; }
+    ticks++;
+    slotSpin.reels = slotSpin.reels.map(() => SLOT_ICONS[(Math.random() * SLOT_ICONS.length) | 0]);
+    renderSlots();
+    if (ticks >= 14) {
+      clearInterval(iv);
+      slotFinish();
+    }
+  }, 80);
+}
+function slotFinish() {
+  const s = slotSpin;
+  if (!s) return;
+  s.spinning = false;
+  if (charSel === 'shark' && R() < .3) { const lucky = SLOT_ICONS[(R() * SLOT_ICONS.length) | 0]; s.reels = [lucky, lucky, s.reels[2]]; }
+  const [a, b, c] = s.reels;
+  let win = 0;
+  if (a === b && b === c) win = Math.round(s.bet * (SLOT_PAY[a] || 6));
+  else if (a === b || b === c || a === c) win = Math.round(s.bet * 1.4);
+  if (win) {
+    state.money += win;
+    state.slotWins++;
+    s.msg = 'ВЫИГРЫШ $' + win + '!' + (a === b && b === c ? ' ДЖЕКПОТ — автомат зажёг все лампы!' : ' Две в точку, третью не хватило.');
+    beep(1050, .3, 'sine', .07, 400);
+    vibrate(60);
+    if (a === b && b === c) {
+      state.rep = Math.min(100, state.rep + 3);
+      pushNews('В казино «Золотая Фишка» автомат выплатил джекпот $' + win + ': владелец нервничает', true);
+      if (R() < .5) triggerAlarm(null);
+    }
+  } else {
+    state.slotLoss += s.bet;
+    s.msg = 'Мимо. Автомат молчит — фишки уже в кассе.';
+    beep(180, .25, 'square', .06, -60);
+  }
+  if (R() < (charSel === 'shark' ? .05 : .12)) { triggerAlarm(null); s.msg += ' Охрана косится на тебя.'; }
+  renderSlots(); updateHUD(); saveGame(); checkWin();
+}
+
+/* ============ v2.6 АПТЕЧНЫЙ ТЕРМИНАЛ ============ */
+function useHeal() {
+  if (health.hp >= 100 && !health.leg && !health.bleed) { toast('Ты целый. Терминал скучает'); return; }
+  const price = 250;
+  if (state.money < price) { toast('Нужно $' + price + ' на процедуру'); return; }
+  state.money -= price;
+  health.hp = 100; health.leg = 0; health.arm = 0; health.bleed = 0;
+  state.heals++;
+  flashScreen('АПТЕЧКА');
+  beep(880, .25, 'sine', .06, 250);
+  toast('Медтерминал «ЗЕЛЁНЫЙ КЛИН»: 100% HP, травмы сняты');
+  crimeNoise(player.pos.x, player.pos.z, 8, 1);
+  updateHUD(); saveGame();
+}
+
+/* ============ v2.6 БЛОКПОСТЫ НА ДОРОГАХ ============ */
+const checkpoints = [];
+function spawnCheckpoint() {
+  const vert = R() < .5;
+  const road = ROADS[(R() * ROADS.length) | 0];
+  let along = Math.round(((player.pos.x + (R() - .5) * 120) / 10)) * 10;
+  along = Math.max(-80, Math.min(80, along));
+  const x = vert ? road : along, z = vert ? along : road;
+  if (checkpoints.some(c => Math.hypot(c.x - x, c.z - z) < 45)) return;
+  const grp = new THREE.Group(); scene.add(grp);
+  const barMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: .7 });
+  const warnMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+  const bars = [];
+  for (let i = -1; i <= 1; i += 2) {
+    const bx = x + (vert ? i * 2.6 : 0), bz = z + (vert ? 0 : i * 2.6);
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(vert ? 1.1 : 5.2, .95, vert ? 5.2 : 1.1), barMat);
+    bar.position.set(bx, .5, bz); bar.castShadow = true; grp.add(bar);
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(vert ? 1.2 : 5.3, .18, vert ? 5.3 : 1.2), warnMat);
+    stripe.position.set(bx, .86, bz); grp.add(stripe);
+    colliders.push({ minX: bx - (vert ? .6 : 2.7), maxX: bx + (vert ? .6 : 2.7), minZ: bz - (vert ? 2.7 : .6), maxZ: bz + (vert ? 2.7 : .6), y0: 0, y1: 1.2, ref: bar });
+    bars.push({ mesh: bar, stripe, col: colliders[colliders.length - 1] });
+  }
+  const lamp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0x3b82f6, transparent: true, opacity: .95, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+  lamp.scale.set(4.6, 4.6, 1); lamp.position.set(x, 2.6, z); grp.add(lamp);
+  const cop = spawnNPC(x + (vert ? 4.5 : 0), z + (vert ? 0 : 4.5), { hx: x, hz: z, hr: 6, guard: true, shirt: 0x1d4ed8 });
+  if (cop) { cop.mesh.traverse(o => { if (o.material && o.material.color) o.material.color.set(0x1d4ed8); }); }
+  checkpoints.push({ grp, x, z, vert, bars, busted: false, t: 0 });
+  pushNews('На дороге ' + (vert ? 'вертикальной' : 'горизонтальной') + ' — ночной блокпост: патруль проверяет сумки', true);
+  toast('Копы выставили блокпост!');
+}
+function updateCheckpoints(dt) {
+  for (let i = checkpoints.length - 1; i >= 0; i--) {
+    const c = checkpoints[i];
+    c.t += dt;
+    c.grp.children.forEach((o, k) => { if (o.isSprite) o.material.opacity = .55 + .4 * Math.abs(Math.sin(c.t * 4)); });
+    const d = Math.hypot(player.pos.x - c.x, player.pos.z - c.z);
+    if (!c.busted) {
+      if (player.car && d < 4.6 && Math.abs(player.car.speed) > 7) {
+        c.busted = true;
+        state.checkpointsBusted++;
+        for (const b of c.bars) {
+          const ci = colliders.indexOf(b.col); if (ci >= 0) colliders.splice(ci, 1);
+          b.mesh.visible = false; b.stripe.visible = false;
+        }
+        state.heat = Math.min(100, state.heat + 18);
+        health.hp -= Math.abs(player.car.speed) > 14 ? 8 : 0;
+        if (health.hp <= 0) { die('Не прошёл блокпост'); return; }
+        flashScreen('БЛОКПОСТ ПРОБИТ');
+        vibrate(90);
+        beep(140, .35, 'square', .1);
+        crimeNoise(c.x, c.z, 40, 12);
+        pushNews('Прорыв блокпоста: патрульная машина повреждена, водитель скрылся в переулках', true);
+        updateHUD();
+      } else if (!player.car && d < 4.2) {
+        c.busted = true;
+        toast('Блокпост: тебя окликнули!');
+        policeCalled();
+      }
+    }
+    if (c.t > 70 || (starsCount() < 2 && c.t > 26)) {
+      for (const b of c.bars) { const ci = colliders.indexOf(b.col); if (ci >= 0) colliders.splice(ci, 1); }
+      scene.remove(c.grp);
+      checkpoints.splice(i, 1);
+    }
+  }
+}
+function clearCheckpoints() {
+  for (const c of checkpoints) {
+    for (const b of c.bars) { const ci = colliders.indexOf(b.col); if (ci >= 0) colliders.splice(ci, 1); }
+    scene.remove(c.grp);
+  }
+  checkpoints.length = 0;
+}
+
+/* ============ v2.6 ПРОРЫВ ПОСЛЕ ХРАНИЛИЩА ============ */
+function startEscape() {
+  state.escape = { t: 38, spawnT: 1.2 };
+  state.heat = Math.max(state.heat, 82);
+  sirenOn();
+  flashScreen('ТРЕВОГА В КАЗИНО');
+  $('escapePanel').style.display = 'block';
+  toast('ОХРАНА ПОДНЯЛА ТРЕВОГУ! Прорывайся 38 секунд');
+  pushNews('Хранилище «Золотой Фишки» вскрыто! Охрана кидается на звук сирены, город смотрит прямой эфир', true);
+  vibrate([90, 40, 90]);
+}
+function updateEscape(dt) {
+  const e = state.escape;
+  if (!e) return;
+  e.t -= dt;
+  e.spawnT -= dt;
+  if (e.spawnT <= 0 && cops.length + copCars.length < 7) { e.spawnT = 4.2; spawnCopCar(); if (starsCount() >= 2) spawnCopCar(); }
+  $('escapePanel').innerHTML = '🚨 ПРОРЫВ ИЗ КАЗИНО<br><b>' + Math.ceil(e.t) + ' СЕК</b>';
+  if (e.t <= 0) {
+    state.escape = null;
+    $('escapePanel').style.display = 'none';
+    state.escapes++;
+    const bonus = 2500 + Math.round(state.rep * 12);
+    state.money += bonus;
+    state.rep = Math.min(100, state.rep + 6);
+    toast('ПРОРЫВ УДАЛСЯ! Бонус от «крыши»: +$' + bonus);
+    beep(1100, .4, 'sine', .07, 400);
+    pushNews('Ему снова удалось: вора с хранилищем не поймали. Казино обещает награду за наводку', true);
+    clearPolice();
+    updateHUD(); saveGame(); checkWin();
+  }
+}
+function cancelEscape(reason) {
+  if (!state.escape) return;
+  state.escape = null;
+  $('escapePanel').style.display = 'none';
+  toast(reason || 'Прорыв сорван — тебя достали');
+}
+$('metroClose').addEventListener('click', closeMetro);
+$('slotGo').addEventListener('click', () => { audio(); slotSpinNow(); });
+$('slotsClose').addEventListener('click', closeSlots);
+document.querySelectorAll('#slotBets .betBtn').forEach(b => b.addEventListener('click', () => {
+  if (!slotSpin) return;
+  slotSpin.bet = +b.dataset.bet;
+  renderSlots();
+  beep(700, .05, 'sine', .04);
+}));
+
 /* ============ МИНИ-ИГРА ВЗЛОМА ============ */
 const mg = { on: false, ang: 0, zoneAng: 0, pins: 2, need: 2, done: 0, size: 30, speed: 2.5, strikes: 0, onWin: null, onFail: null };
 const strikesEls = document.querySelectorAll('.strike');
@@ -2996,6 +3690,9 @@ function resolveAction() {
   else if (kind === 'auctionZone') auctionSell();
   else if (kind === 'inkas') crackInkas(mesh);
   else if (kind === 'scanNpc') scanNpc(focus.npc);
+  else if (kind === 'metro') openMetro();
+  else if (kind === 'slot') openSlots(mesh);
+  else if (kind === 'heal') useHeal();
 }
 function takeLoot(mesh) {
   const ud = mesh.userData;
@@ -3027,6 +3724,7 @@ function policeCalled() {
   sirenOn();
   spawnCopCar();
   if (starsCount() >= 3) spawnCopCar();
+  if (starsCount() >= 2 && checkpoints.length < 2) spawnCheckpoint();
   toast('Полиция выехала!');
 }
 
@@ -3121,6 +3819,17 @@ function driveCar(car, steer, throttle, dt) {
 function updateNPCs(dt) {
   for (const n of npcs) {
     if (n.dead) continue;
+    if (n.rec > 0) {
+      n.rec -= dt;
+      if (!n.recSpr) {
+        n.recSpr = new THREE.Sprite(new THREE.SpriteMaterial({ map: recTex(), transparent: true, depthWrite: false, fog: false }));
+        n.recSpr.scale.set(.62, .62, 1); n.recSpr.position.set(.5, 2.1, 0);
+        n.mesh.add(n.recSpr);
+      }
+      n.recSpr.visible = true;
+      n.recSpr.material.opacity = n.rec > 5 ? 1 : .35 + .65 * Math.abs(Math.sin(state.time * 5));
+      if (n.rec <= 0) n.recSpr.visible = false;
+    } else if (n.recSpr && n.recSpr.visible) n.recSpr.visible = false;
     if (n.stun > 0) { n.stun -= dt; continue; }
     const dp = Math.hypot(n.x - player.pos.x, n.z - player.pos.z);
     const playerInZone = Math.hypot(player.pos.x - n.hx, player.pos.z - n.hz) < n.hr + 3;
@@ -3202,6 +3911,7 @@ function updateCops(dt) {
   }
 }
 function clearPolice() {
+  clearCheckpoints();
   for (const c of cops) scene.remove(c.mesh);
   cops.length = 0;
   for (const c of copCars) scene.remove(c.mesh);
@@ -3303,6 +4013,19 @@ function updateWorldState(dt) {
     state.alarmT -= dt;
     if (state.alarmT <= 0) { state.alarmT = 0; policeCalled(); }
   }
+  if (state.metroCd > 0) {
+    state.metroCd = Math.max(0, state.metroCd - dt);
+    if (state.metroCd === 0 && $('metroOverlay').style.display === 'flex') renderMetro();
+  }
+  state.cpT = (state.cpT || 0) - dt;
+  if (state.cpT <= 0) {
+    state.cpT = 14;
+    const want = starsCount() >= 3 ? 3 : starsCount() >= 2 ? 2 : 0;
+    if (want > checkpoints.length) spawnCheckpoint();
+  }
+  for (const st of metroStations) st.mesh.material.opacity = .2 + .18 * Math.abs(Math.sin(state.time * 1.6));
+  state.autosaveT += dt;
+  if (state.autosaveT > 25) { state.autosaveT = 0; saveGame(); }
   if (contract.active && state.time - contract.taken > 150) {
     clearContract();
     toast('Заказ истёк — клиент недоволен');
@@ -3342,12 +4065,15 @@ const TOOLS = [
   { id: 'rifle', name: 'Автомат АК', desc: '30 патронов, перезарядка 2.4с', price: 3500 },
   { id: 'companion', name: 'Напарник Гоша', desc: 'Ходит за тобой, оглушает копов', price: 800 },
   { id: 'drone', name: 'Квадрокоптер-шпион', desc: 'Разведка с воздуха: метки врагов сквозь стены, батарея 40с', price: 1200 },
+  { id: 'bomb', name: 'Самодельная бомба', desc: 'Бросок на G / кнопка 🧨: сносит копов, охрану и сигнализации', price: 600 },
+  { id: 'keycard', name: 'Ключ-карта отеля', desc: 'Открывает любую дверь магазина без взлома (1 шт = 1 дверь)', price: 900 },
 ];
 const SKILL_DEFS = [
   { id: 'speed', name: 'Бегун', desc: '+8% скорость за уровень' },
   { id: 'lock', name: 'Взломщик', desc: 'Шире зона в мини-играх' },
   { id: 'quiet', name: 'Тень', desc: 'Свидетели видят хуже' },
   { id: 'bag', name: 'Вор-обнос', desc: '+2 слота сумки' },
+  { id: 'nerve', name: 'Хладнокровие', desc: '−12% розыска от шумов, +3% к цене продажи' },
 ];
 function openShop() {
   if (state.mode !== 'play') return;
@@ -3410,6 +4136,8 @@ function renderShop() {
 }
 function buyTool(id) {
   if (id === 'pistol') { inv.pistol = 1; gunState.mag = 0; toast('Пистолет твой! Кнопка ОГОНЬ активна'); }
+  else if (id === 'keycard') { inv.keycard = (inv.keycard || 0) + 1; toast('Ключ-карта в кармане: двери открываются без взлома'); }
+  else if (id === 'bomb') { inv.bomb = (inv.bomb || 0) + 1; toast('Бомба у тебя. Бросок — на G или кнопке 🧨'); }
   else if (id === 'rifle') { inv.rifle = 1; toast('АК твой!'); }
   else if (id === 'companion') { inv.companion = 1; hireCompanion(); }
   else {
@@ -3420,7 +4148,7 @@ function buyTool(id) {
 $('shopSellBtn').addEventListener('click', () => {
   if (!player.bag.length) return;
   let sum = player.bag.reduce((a, b) => a + b.price, 0);
-  const bonus = Math.round(sum * state.rep / 200);
+  const bonus = Math.round(sum * (state.rep / 200 + .03 * (skills.nerve || 0)));
   sum += bonus;
   state.money += sum;
   toast('Продано на $' + sum + (bonus ? ' (бонус за репутацию +$' + bonus + ')' : ''));
@@ -3471,7 +4199,11 @@ document.querySelectorAll('[data-admin]').forEach(b => b.addEventListener('click
   else if (a === 'heat') { state.heat = 0; clearPolice(); toast('Розыск снят'); }
   else if (a === 'gear') { inv.lockpick += 5; inv.crowbar += 5; inv.jammer += 5; inv.spray += 5; inv.ammo += 90; toast('Снаряжение выдано'); }
   else if (a === 'tp') { state.inBunker = false; player.pos.set(marketPos.x, 1.6, marketPos.z + 5); phys.vy = 0; phys.onGround = true; phys.air = false; toast('Телепорт на рынок'); }
-  else if (a === 'skill') { skills.speed++; skills.lock++; skills.quiet++; skills.bag++; toast('Все скиллы +1'); }
+  else if (a === 'skill') { skills.speed++; skills.lock++; skills.quiet++; skills.bag++; skills.nerve++; toast('Все скиллы +1'); }
+  else if (a === 'bomb') { inv.bomb += 9; toast('Ящик взрывчатки твой'); }
+  else if (a === 'rep') { state.rep = 100; toast('Репутация 100 — контракты 3★'); }
+  else if (a === 'casino') { const c = houses.find(h => h.theme === 'casino'); if (c) { state.inBunker = false; player.pos.set(c.cx, 1.6, c.cz + 11); phys.vy = 0; phys.onGround = true; phys.air = false; toast('Ты у казино'); } }
+  else if (a === 'metro') { const st = metroStations[0]; if (st) { state.inBunker = false; player.pos.set(st.exit.x, 1.6, st.exit.z); phys.vy = 0; phys.onGround = true; phys.air = false; toast('Ты у метро «' + st.name + '»'); } }
   else if (a === 'close') { closeAdmin(); return; }
   saveGame(); updateHUD();
 }));
@@ -3485,6 +4217,7 @@ function busted() {
   player.bag = [];
   const murder = state.murders > 0;
   const serious = murder || s >= 3;
+  cancelEscape('Прорыв сорван — тебя скрутили у выхода');
   clearPolice();
   state.ride = null; state.dig = null; player.car = null; state.inBunker = false;
   hideBtn();
@@ -3558,6 +4291,7 @@ function freeFromJail() {
 function die(reason) {
   if (state.mode === 'dead') return;
   state.mode = 'dead';
+  cancelEscape();
   clearPolice();
   jailCounting = false;
   $('jailOverlay').style.display = 'none';
@@ -3568,12 +4302,13 @@ function die(reason) {
   const lost = Math.round(state.money * .25);
   state.money -= lost;
   player.bag = [];
+  bombs.length = 0;
   showEnd('☠ ВЫ ПОГИБЛИ', 'Причина: ' + reason + '. Больница выставила счёт: -$' + lost + '. Сумка изъята.', false);
   updateHUD();
 }
 function showEnd(title, text, won) {
   $('endTitle').textContent = title;
-  $('endStats').textContent = 'Баланс: $' + state.money;
+  $('endStats').textContent = 'Баланс: $' + Math.round(state.money) + ' · репутация ' + state.rep + '/100' + (state.runStats ? ' · ' + state.runStats : '');
   $('endText').textContent = text;
   $('endScreen').classList.toggle('won', !!won);
   $('endScreen').style.display = 'flex';
@@ -3582,6 +4317,7 @@ function showEnd(title, text, won) {
 function winGame() {
   if (state.won) return;
   state.won = true;
+  state.runStats = 'автоматов кручено: ' + state.slots + ' · прорывов из хранилища: ' + state.escapes + ' · блокпостов пробито: ' + state.checkpointsBusted;
   pushNews('Сенсация: в Ночном Городе появился легендарный вор — собрано $' + GOAL, true);
   saveGame();
   showEnd('🏆 ЛЕГЕНДА!', 'Цель $' + GOAL + ' достигнута! Город знает тебя. Грабить можно дальше — прогресс сохранён.', true);
@@ -3628,11 +4364,13 @@ const KITS = {
   spy:   { name:'🛸 Шпион', items:{ lockpick:1, drone:1 } },
   hacker:{ name:'💻 Хакер', items:{ jammer:2, lockpick:2 } },
   acro:  { name:'🤸 Акробат', items:{ spray:2, medkit:1 } },
+  boom:  { name:'🧨 Подрывник', items:{ bomb:2, crowbar:1 } },
+  dig:   { name:'⛏ Копатель', items:{ shovel:1, lockpick:1, jammer:1 } },
 };
-const SKILL_INFO = { speed:['🏃 СКОРОСТЬ'], lock:['🔓 ВЗЛОМ'], quiet:['🤫 ТИХОСТЬ'], bag:['🎒 СУМКА'] };
-const editor = { skin: 0, kit: 'lock', pts: { speed:0, lock:0, quiet:0, bag:0 } };
-const SP_TOTAL = 3;
-function spUsed() { return editor.pts.speed + editor.pts.lock + editor.pts.quiet + editor.pts.bag; }
+const SKILL_INFO = { speed:['🏃 СКОРОСТЬ'], lock:['🔓 ВЗЛОМ'], quiet:['🤫 ТИХОСТЬ'], bag:['🎒 СУМКА'], nerve:['🧊 ХЛАД'] };
+const editor = { skin: 0, kit: 'lock', pts: { speed:0, lock:0, quiet:0, bag:0, nerve:0 } };
+const SP_TOTAL = 4;
+function spUsed() { return editor.pts.speed + editor.pts.lock + editor.pts.quiet + editor.pts.bag + (editor.pts.nerve || 0); }
 function drawPortrait() {
   const cv = $('portrait');
   if (!cv) return;
@@ -3640,7 +4378,7 @@ function drawPortrait() {
   const grd = c.createLinearGradient(0, 0, 0, 150);
   grd.addColorStop(0, '#101a2e'); grd.addColorStop(1, '#05080e');
   c.fillStyle = grd; c.fillRect(0, 0, 150, 150);
-  const jac = { thug:'#b45309', cracker:'#1d4ed8', ghost:'#6d28d9' }[charSel] || '#334155';
+  const jac = { thug:'#b45309', cracker:'#1d4ed8', ghost:'#6d28d9', mole:'#4d3319', shark:'#0f766e' }[charSel] || '#334155';
   c.fillStyle = jac;
   c.beginPath(); c.roundRect(38, 92, 74, 58, 10); c.fill();
   c.fillStyle = SKINS[editor.skin];
@@ -3691,10 +4429,12 @@ function renderEditor() {
   drawPortrait();
 }
 function updateStartUI() {
+  refreshSlots();
   const sv = loadSave();
   if (sv) {
     const ch = CHARS.find(c => c.id === sv.char) || {};
-    $('saveInfo').textContent = 'Сохранение: $' + (sv.money || 0) + (ch.name ? ' · ' + ch.name : '');
+    $('saveInfo').textContent = 'СЛОТ ' + (saveSlot === 0 ? 'АВТО' : saveSlot + 1) + ': $' + (sv.money || 0) +
+      (ch.name ? ' · ' + ch.name : '') + ' · репутация ' + (sv.rep || 0) + '/100';
     $('btnStart').textContent = 'ПРОДОЛЖИТЬ';
     $('btnReset').style.display = 'inline-block';
   } else {
@@ -3712,12 +4452,31 @@ function applySave(sv) {
   if (sv.won) state.won = true;
   if (typeof sv.rep === 'number') state.rep = sv.rep;
   if (typeof sv.dataFiles === 'number') state.dataFiles = sv.dataFiles;
+  if (typeof sv.bombs === 'number') state.bombs = sv.bombs;
+  if (typeof sv.slots === 'number') state.slots = sv.slots;
+  if (typeof sv.slotWins === 'number') state.slotWins = sv.slotWins;
+  if (typeof sv.escapes === 'number') state.escapes = sv.escapes;
+  if (typeof sv.heals === 'number') state.heals = sv.heals;
+  if (typeof sv.checkpointsBusted === 'number') state.checkpointsBusted = sv.checkpointsBusted;
   if (sv.editor) {
     editor.skin = sv.editor.skin || 0;
     editor.kit = sv.editor.kit || 'lock';
-    editor.pts = Object.assign({ speed:0, lock:0, quiet:0, bag:0 }, sv.editor.pts);
+    editor.pts = Object.assign({ speed:0, lock:0, quiet:0, bag:0, nerve:0 }, sv.editor.pts);
     renderEditor();
   }
+}
+function resetToDefaults() {
+  state.money = 0; state.rep = 0; state.won = false; state.dataFiles = 0; state.murders = 0;
+  state.bombs = 0; state.slots = 0; state.slotWins = 0; state.escapes = 0; state.heals = 0; state.checkpointsBusted = 0;
+  for (const k in inv) inv[k] = 0;
+  inv.lockpick = 1; inv.spray = 1;
+  for (const k in skills) skills[k] = 0;
+  Object.assign(skills, editor.pts);
+  Object.assign(inv, KITS[editor.kit].items);
+  player.bag = [];
+  health.hp = 100; health.leg = 0; health.arm = 0; health.bleed = 0;
+  charSel = CHARS[0].id;
+  renderChars();
 }
 let worldReady = false, pendingStart = false;
 function startGame() {
@@ -3736,14 +4495,20 @@ function startGame() {
   player.yaw = Math.PI * .8; player.pitch = 0;
   phys.vy = 0; phys.onGround = true; phys.air = false;
   if (inv.companion && !companion) hireCompanion(true);
+  state.autosaveT = 0; state.cpT = 8; state.metroCd = 0;
+  for (const st of metroStations) st.rideT = 0;
   const gd = gunDef();
   if (gd) gunState.mag = Math.min(gd.mag, inv.ammo);
   saveGame();
   updateHUD();
-  toast('Ночь. Богатые дома — север, порт — восток, поезда — юг');
+  toast('Ночь. Богатые дома — север, порт — восток, поезда — юг. Метро: три станции, билет $60');
+  pushNews('NEWS 4D: ночная смена началась. Патрули стоят на кольце, блокпосты — при тревоге');
 }
 $('btnStart').addEventListener('click', startGame);
-$('btnReset').addEventListener('click', () => { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} location.reload(); });
+$('btnReset').addEventListener('click', () => {
+  try { for (let i = 0; i < 3; i++) localStorage.removeItem(slotKey(i)); } catch (e) {}
+  location.reload();
+});
 $('btnAdminOpen').addEventListener('click', openAdmin);
 
 /* ============ ЦИКЛ ============ */
@@ -3793,6 +4558,9 @@ function animate() {
     updateWorldState(dt);
     updateDrone(dt);
     updateNews(dt);
+    updateBombs(dt);
+    updateCheckpoints(dt);
+    updateEscape(dt);
     updateFocus();
   } else if (state.mode === 'mg') {
     updateMG(dt);
@@ -3809,6 +4577,12 @@ function animate() {
     camera.rotation.y = player.yaw;
     camera.rotation.x = player.pitch;
     camera.rotation.z = 0;
+    if (shake > 0) {
+      const k = shake * .35;
+      camera.position.x += (Math.random() - .5) * k;
+      camera.position.y += (Math.random() - .5) * k;
+      camera.rotation.z += (Math.random() - .5) * k * .12;
+    }
   }
   moonLight.position.set(player.pos.x - 30, 45, player.pos.z - 20);
   moonLight.target.position.set(player.pos.x, 0, player.pos.z);
